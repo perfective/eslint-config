@@ -25,6 +25,7 @@ export function jestDomConfig(files: Glob[] = jestFiles): Linter.Config {
             'jest-dom/prefer-in-document': 'off',
             'jest-dom/prefer-pressed': 'warn',
             'jest-dom/prefer-required': 'warn',
+            'jest-dom/prefer-to-be-invalid': 'warn',
             'jest-dom/prefer-to-have-attribute': 'warn',
             'jest-dom/prefer-to-have-class': 'warn',
             'jest-dom/prefer-to-have-style': 'warn',

@@ -32,6 +32,9 @@ the https://github.com/testing-library/eslint-plugin-jest-dom/pull/107[fix] is p
 | `link:{eslint-jest-dom-rules}/prefer-required.md[jest-dom/prefer-required]` [recommended] [fixable]
 | Warning
 
+| `link:{eslint-jest-dom-rules}/prefer-to-be-invalid.md[jest-dom/prefer-to-be-invalid]` [fixable]
+| Warning
+
 | `link:{eslint-jest-dom-rules}/prefer-to-have-attribute.md[jest-dom/prefer-to-have-attribute]` [recommended] [fixable]
 | Warning
 
