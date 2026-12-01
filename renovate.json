@@ -1,6 +1,6 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-    "extends": ["config:recommended", "security:minimumReleaseAgeNpm"],
+    "extends": ["config:recommended", "security:minimumReleaseAgeNpm", "helpers:pinGitHubActionDigests"],
     "ignorePresets": ["group:monorepos", "group:recommended"],
     "labels": ["dependencies"],
     "automerge": false,
@@ -20,9 +20,18 @@
             "dependencyDashboardApproval": true
         },
         {
-            "description": "GitHub Actions: low-risk, weekly batch visibility",
+            "description": "GitHub Actions: pinned to commit SHAs, updated weekly after a 3-day wait; the renovate/github-actions- branches skip Dependency Review",
             "matchManagers": ["github-actions"],
-            "extends": ["schedule:weekly"]
+            "extends": ["schedule:weekly"],
+            "minimumReleaseAge": "3 days",
+            "additionalBranchPrefix": "github-actions-"
+        },
+        {
+            "description": "Reusable workflows of perfective/ts.build: no wait; the maintainer reviews each pin update",
+            "matchManagers": ["github-actions"],
+            "matchPackageNames": ["perfective/ts.build"],
+            "minimumReleaseAge": "0 days",
+            "schedule": ["at any time"]
         }
     ]
 }
