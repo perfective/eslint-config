@@ -12,10 +12,14 @@ npm gets the package from `./dist` (`npm publish ./dist`), not from the reposito
 
 - Before you edit and before you commit, run `git status --short` and `git branch --show-current`.
   Keep local changes that are not part of your task.
-- For local Codex work, use the existing `codex` branch when available,
-  unless the maintainer specifies a different branch.
-  Commit completed changes, and do not push.
-  The branch and push rules for the Claude workflows do not apply to local Codex work.
+- Agents work in a separate Git worktree, not in the shared checkout of the maintainer.
+  Do not switch the branch of the shared checkout.
+  Put the worktree outside the repository directory, for example
+  `git worktree add -b feature/<name> ../eslint-config-worktrees/<name> main`.
+  Prettier formats each file under the repository root and does not read `.git/info/exclude`.
+  Thus, a worktree inside the repository gets changes from `npm run lint`.
+  Run `npm ci` in each new worktree.
+  After the pull request is merged, remove the worktree with `git worktree remove <dir>`.
 - Run all commands from the repository root: the rule audit reads files with relative paths.
 - On a new checkout, run `npm ci`.
 - Before you change source, rule docs, or the audit, read [src/AGENTS.md](src/AGENTS.md).
@@ -86,6 +90,9 @@ This list shows which workflow runs for each event.
   or when a maintainer adds the `claude-review` label.
   Claude reviews the update and can push one follow-up commit.
   See "Renovate PRs".
+- `renovate/github-actions-*` pull requests pin the actions.
+  The maintainer reviews them.
+  `dependency-review.yaml` does not skip those branches yet.
 - `Publish PR` (`publish-pr.yaml`) runs when a maintainer adds the `claude` label
   to an open issue with the title `Release @perfective/eslint-config vX.Y.Z`,
   or writes `@claude` on a Publish PR (a `publish-vX.Y.Z` branch in this repository).
@@ -253,8 +260,19 @@ An exception that the audit does not use also causes a failure.
 
 ### Branches
 
-- Do all work on the agent's dev branch (for example, `cursor` or `claude`), and commit completed work there.
-  The maintainer rebases or cherry-picks as necessary.
+- Do all work on a feature branch from `main`.
+  Each feature branch becomes one pull request.
+  The maintainer squash-merges the pull request into `main`.
+- Each feature branch name starts with `feature/`:
+    - For a GitHub issue, use `feature/issue-<number>`, for example `feature/issue-12`.
+    - For other work, use `feature/<type>-<topic>`.
+      Start the topic with the type of change, for example `feature/docs-branch-workflow`.
+- Branches that tools make keep their own names:
+  Renovate (`renovate/...`), Cursor (`cursor/...`), and Publish PRs (`publish-vX.Y.Z`).
+  Claude CI issue branches use `feature/issue-<number>-...`.
+- A Publish branch always has the name `publish-vX.Y.Z`, also for a local release.
+  The workflows find a Publish PR from this name.
+- Do not use one long-lived branch for each agent.
 - Never commit to `main`, force-push, tag, release, or run `npm publish`.
 - Make backport branches (`vX.Y.x`, for example `v0.34.x`, remote or local) only when necessary.
   CI also runs on these branches.
@@ -329,7 +347,6 @@ Update `MIGRATION_GUIDE.adoc` for a minor release or for a patch release that ha
 
 An agent prepares this commit with the `prepare-release` skill, only when the maintainer asks.
 An agent that can push and open pull requests opens the release pull request (`Publish vX.Y.Z`) and stops there.
-For local Codex work, commit on the local branch and report the proposed PR body.
 The maintainer merges the PR, signs and pushes the tag, and creates the GitHub Release.
 The tag push starts `publish.yaml`, which publishes the package to npm.
 
