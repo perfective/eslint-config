@@ -713,11 +713,14 @@ async function effectiveRules(linterConfigs: Linter.Config[]): Promise<Effective
     });
     const fileConfigs = await Promise.all(representativeFiles.map(async file => ({
         file,
-        config: await eslint.calculateConfigForFile(file) as Linter.Config,
+        config: await eslint.calculateConfigForFile(file),
     })));
     const rules: Map<string, Set<Severity>> = new Map();
     const languageRules: Map<string, Map<Language, Set<Severity>>> = new Map();
     fileConfigs.forEach(({ file, config }) => {
+        if (config === undefined) {
+            throw new Error(`The configuration ignores the representative file ${file}`);
+        }
         recordFileRules(rules, languageRules, languageOf(file), config);
     });
     return {
@@ -733,7 +736,7 @@ function recordFileRules(
     rules: Map<string, Set<Severity>>,
     languageRules: Map<string, Map<Language, Set<Severity>>>,
     language: Language,
-    config: Linter.Config,
+    config: ESLint.CalculatedConfig,
 ): void {
     Object.entries(config.rules ?? {}).forEach(([rule, setting]) => {
         recordRule(rules, languageRules, language, rule, severity(setting));
