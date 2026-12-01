@@ -91,8 +91,7 @@ This list shows which workflow runs for each event.
   Claude reviews the update and can push one follow-up commit.
   See "Renovate PRs".
 - `renovate/github-actions-*` pull requests pin the actions.
-  The maintainer reviews them.
-  `dependency-review.yaml` does not skip those branches yet.
+  Dependency Review skips them, and the maintainer reviews them.
 - `Publish PR` (`publish-pr.yaml`) runs when a maintainer adds the `claude` label
   to an open issue with the title `Release @perfective/eslint-config vX.Y.Z`,
   or writes `@claude` on a Publish PR (a `publish-vX.Y.Z` branch in this repository).
