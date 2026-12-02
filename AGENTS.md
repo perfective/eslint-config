@@ -211,9 +211,10 @@ refer to `specs/cursor-review.adoc` in `perfective/ts.build`.
   When Cursor answered after the window or did not answer, delete the request comment and rerun the job,
   or push a new head.
 - Fork pull requests are skipped, so they do not use the maintainer's Cursor usage.
-- A head that `cursor[bot]` pushed is skipped.
+- The job skips events sent by `cursor[bot]`.
+  The reusable job checks `github.event.sender.login`.
   Thus, a review that pushes a commit cannot start a chain of reviews.
-  The next push by another author gets a review.
+  A later event from another sender, including a reopen of that same head, can request a review.
 - Cursor posts the review as `cursor[bot]`.
   The maintainer handles the findings.
   perfective/eslint-config#115 adds the automatic fix loop.
