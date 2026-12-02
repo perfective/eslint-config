@@ -1,0 +1,19 @@
+name: Cursor Review
+on:
+    # `pull_request_target` runs this file from the default branch,
+    # also when the pull request targets a feature or backport branch,
+    # so a PR cannot change the request or read the token.
+    # The called job never checks out or runs PR code.
+    pull_request_target:
+        types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+    request:
+        permissions:
+            issues: read # Read the PR comments
+            pull-requests: read # Read the PR comments
+        uses: perfective/ts.build/.github/workflows/reusable-cursor-review.yaml@fb44537864da43ddbd2cf63e520d119e5c7e60e3 # main
+        secrets:
+            CURSOR_REVIEW_TOKEN: ${{ secrets.CURSOR_REVIEW_TOKEN }}
