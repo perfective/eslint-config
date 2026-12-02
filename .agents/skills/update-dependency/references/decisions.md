@@ -124,6 +124,34 @@ List the removal in the commit body; it goes into the CHANGELOG at the next rele
   The CHANGELOG records "_Supports TypeScript vX.Y_" for such updates.
 - Dropping a Node.js version is a maintainer decision (**NEEDS HUMAN**).
 
+## Configuration section of the report
+
+The report has a **Configuration** section when the update changes rules or their options:
+
+- The option changes and the behavior changes from the notes.
+- The files in this repository that the changes affect:
+  `src/config/<plugin>`, its `index.adoc`, and `src/config/rule-metadata.snapshot.ts`.
+- For each change, whether this update applied it, or what work remains.
+- The checks that the config no longer enforces, when a rule is removed or turned off.
+
+If the update changes no rules and no options, the report does not need this section.
+
+## The `help wanted` label
+
+Add `help wanted` when the verdict is **NEEDS HUMAN**.
+Remove it when the verdict is not **NEEDS HUMAN**.
+Renovate does not add this label in this repository (`renovate.json` adds `dependencies` only).
+
+Use exactly one of these commands, with single quotes:
+
+```bash
+gh pr edit <number> --add-label 'help wanted'
+gh pr edit <number> --remove-label 'help wanted'
+```
+
+On a PR that Claude opens in the same run, add the label with `gh pr create --label 'help wanted'`.
+The workflows allow only these commands.
+
 ## Commit message
 
 ```text
