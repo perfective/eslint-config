@@ -26,7 +26,10 @@ jobs:
         runs-on: ubuntu-latest
         # The publish step can wait 40 minutes for a pending publish,
         # 5 minutes for an earlier attempt, and 40 minutes for this publish.
-        timeout-minutes: 90
+        # The job stays up after those waits, so the step can exit and the pending record can upload.
+        # The publish step has no timeout of its own.
+        # A step timeout would cancel it during a wait, before that record is written.
+        timeout-minutes: 120
         environment: npm
         # One publish at a time for all tags, so two runs cannot read and move a dist-tag at the same time.
         # `verify` and `build` run in `package`, so they still run in parallel for different tags.
@@ -57,6 +60,8 @@ jobs:
             # npm can accept a publish and show it only after its publish-time scan.
             # A timeout records the version and dist-tag.
             # The next publish waits until npm shows both before it selects a dist-tag.
+            # This step has no `timeout-minutes`.
+            # A step timeout would cancel it during a wait, before the pending record is written.
             - name: Publish package
               working-directory: ${{ runner.temp }}
               env:
@@ -216,9 +221,18 @@ jobs:
                               else "tag" end
                           ' <<<"${meta}"
                       }
+                      # A failed delete leaves the record in place.
+                      # This job must not select a dist-tag while that record still matches the registry.
+                      delete_pending() {
+                          if ! gh api --method DELETE "repos/${REPO}/actions/artifacts/${id}" > /dev/null; then
+                              echo "::error::GitHub cannot delete the pending npm publish." \
+                                  "This job does not select a dist-tag."
+                              return 1
+                          fi
+                      }
                       state="$(pending_state)"
                       if [ "${state}" = ready ]; then
-                          gh api --method DELETE "repos/${REPO}/actions/artifacts/${id}" > /dev/null || true
+                          delete_pending || return
                           return 0
                       fi
                       if [ "${state}" = tag ]; then
@@ -233,7 +247,7 @@ jobs:
                           if meta="$(metadata)"; then
                               state="$(pending_state)"
                               if [ "${state}" = ready ]; then
-                                  gh api --method DELETE "repos/${REPO}/actions/artifacts/${id}" > /dev/null || true
+                                  delete_pending || return
                                   return 0
                               fi
                               if [ "${state}" = tag ]; then
@@ -270,6 +284,8 @@ jobs:
                   fi
 
                   # The `latest` version before this publish, when this publish starts a new line.
+                  # Set when the registry wait times out, so the summary below still runs.
+                  registry_wait=
                   previous=
                   if [ "$(has_version)" = true ]; then
                       echo "::notice::${NAME}@${VERSION} is already on npm."
@@ -336,14 +352,9 @@ jobs:
                       echo "::notice::Publishing ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
                       npm publish --provenance --ignore-scripts --tag "${dist_tag}" ./dist
                       if ! wait_for "${dist_tag}" 40; then
-                          mkdir -p npm-publish-pending
-                          jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" \
-                              '{version:$version, dist_tag:$dist_tag}' > npm-publish-pending/pending.json
-                          echo "::error::After 40 minutes, npm does not show ${NAME}@${VERSION} with ${dist_tag}." \
-                              "The publish-time scan can still be pending." \
-                              "The next publish waits until npm shows ${VERSION} with ${dist_tag}" \
-                              "before it selects a dist-tag."
-                          exit 1
+                          # The summary below is written before this step fails,
+                          # so the previous line is named before the next publish moves `latest`.
+                          registry_wait=timeout
                       fi
                   fi
 
@@ -385,6 +396,14 @@ jobs:
                           echo '```'
                       fi
                   }
+                  if [ "${registry_wait}" = timeout ]; then
+                      {
+                          echo "npm accepted ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
+                          echo "The registry has not shown it yet."
+                          echo "Run the commands below before the next publish."
+                          echo
+                      } >> "${GITHUB_STEP_SUMMARY}"
+                  fi
                   all="$(unsupported '')"
                   {
                       echo "### Deprecate the unsupported versions"
@@ -411,6 +430,17 @@ jobs:
                       fi
                       deprecate_command "${all}"
                   } >> "${GITHUB_STEP_SUMMARY}"
+
+                  if [ "${registry_wait}" = timeout ]; then
+                      mkdir -p npm-publish-pending
+                      jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" \
+                          '{version:$version, dist_tag:$dist_tag}' > npm-publish-pending/pending.json
+                      echo "::error::After 40 minutes, npm does not show ${NAME}@${VERSION} with ${dist_tag}." \
+                          "The publish-time scan can still be pending." \
+                          "The next publish waits until npm shows ${VERSION} with ${dist_tag}" \
+                          "before it selects a dist-tag."
+                      exit 1
+                  fi
 
             # Runs while this job still holds the `publish` lock, and only after npm has accepted the version.
             - name: Record a pending publish

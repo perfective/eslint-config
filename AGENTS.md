@@ -515,14 +515,17 @@ Release procedure:
       for up to 40 minutes.
       npm can accept a publish and show it only after its publish-time scan,
       and the next publish must select its dist-tag from the state after this one.
-      When the wait times out, the job records that version and dist-tag, then fails.
+      When the wait times out, the job writes the step summary,
+      records that version and dist-tag, then fails.
       The next publish waits until the registry shows both before it selects a dist-tag.
     - A rerun of the job first waits up to 5 minutes for an earlier attempt's publish to appear.
       When the version appears, the job skips the publish and writes the deprecation command.
       The wait is short, because it holds the `publish` lock,
       also after an attempt that failed before the publish.
       After a too-short wait, `npm publish` fails, because npm refuses a version that it already accepted.
-      The job has a 90-minute timeout.
+      The job has a 120-minute timeout.
+      That leaves time after the waits for the step to exit and for the pending record to upload.
+      The publish step has no timeout of its own.
     - After the publish, the job writes an `npm deprecate` command to the step summary.
       When the version starts a new line, the summary also names the newest version of the previous line.
       It gives the `npm dist-tag add` command that starts the LTS line of that version,
