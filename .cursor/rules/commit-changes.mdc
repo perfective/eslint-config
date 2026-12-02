@@ -7,8 +7,9 @@ alwaysApply: true
 
 When you change files in this repository, commit those changes before finishing the task.
 
-- Commit on the agent's dev branch (for example `cursor`).
-  Never commit to `main`.
+- Commit on a feature branch in a separate worktree.
+  Follow "Branch rules" and "Worktrees" in `AGENTS.md`.
+  Never commit to `main` or to a `vX.Y.x` branch.
 - Stage the changes from the task.
   Leave unrelated files and secrets unstaged.
   Do not commit generated `dist/` or `*.tsbuildinfo` files.
