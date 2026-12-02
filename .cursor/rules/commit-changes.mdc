@@ -7,8 +7,10 @@ alwaysApply: true
 
 When you change files in this repository, commit those changes before finishing the task.
 
-- Commit on a feature branch in a separate worktree.
-  Follow "Branch rules" and "Worktrees" in `AGENTS.md`.
+- Commit on a feature branch for new work,
+  or on the existing branch of the PR that you follow up (for example, `renovate/...`).
+  Follow "Branches" (under "Git and releases") in `AGENTS.md`.
+  A local agent works in a separate worktree (see "Start work" in `AGENTS.md`).
   Never commit to `main` or to a `vX.Y.x` branch.
 - Stage the changes from the task.
   Leave unrelated files and secrets unstaged.
