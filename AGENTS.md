@@ -158,11 +158,12 @@ It sets no concurrency group and does not use `secrets: inherit`.
 A called workflow uses the `vars` of the caller, so these are not inputs.
 
 The `npm` job stays in `publish.yaml`.
-It is a copy of the `npm` job in `perfective/ts.build` at the pinned commit.
+It is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
 A later change to that job needs the same change here,
 until the job moves into `reusable-publish.yaml`
 (see the roadmap of `perfective/ts.build`).
 Only the `npm` job has `id-token: write`.
+It also has `actions: write`, to record a pending publish after a registry timeout.
 It runs in the `npm` environment, with the `publish` concurrency group (`queue: max`).
 It does not check out or install the repository.
 The `verify` and `build` jobs of different tags still run at the same time.
@@ -514,14 +515,14 @@ Release procedure:
       for up to 40 minutes.
       npm can accept a publish and show it only after its publish-time scan,
       and the next publish must select its dist-tag from the state after this one.
-      When the wait times out, the job fails.
-      Do not approve another publish until npm shows the version, then rerun the job.
+      When the wait times out, the job records that version and dist-tag, then fails.
+      The next publish waits until the registry shows both before it selects a dist-tag.
     - A rerun of the job first waits up to 5 minutes for an earlier attempt's publish to appear.
       When the version appears, the job skips the publish and writes the deprecation command.
       The wait is short, because it holds the `publish` lock,
       also after an attempt that failed before the publish.
       After a too-short wait, `npm publish` fails, because npm refuses a version that it already accepted.
-      The job has a 60-minute timeout.
+      The job has a 90-minute timeout.
     - After the publish, the job writes an `npm deprecate` command to the step summary.
       When the version starts a new line, the summary also names the newest version of the previous line.
       It gives the `npm dist-tag add` command that starts the LTS line of that version,
@@ -542,7 +543,7 @@ Release procedure:
       the caller and the callee both need `id-token: write`.
       Keep the `npm` job in this file, with the `npm` environment and the `publish` concurrency group,
       until it moves into `reusable-publish.yaml` (see the roadmap of `perfective/ts.build`).
-      The `npm` job here is a copy of the job in `perfective/ts.build` at the pinned commit.
+      The `npm` job here is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
       A later change there needs the same change here.
 5. The maintainer makes the GitHub Release manually from the signed tag.
    For a prerelease, the maintainer marks the GitHub Release as a prerelease.
