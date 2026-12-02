@@ -171,7 +171,7 @@ jobs:
             # When resuming, the existing Publish branch, so Claude reads its files
             # and the commit tool adds a commit on top of that branch.
             - name: Checkout repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: ${{ needs.prepare.outputs.resume == 'true' && needs.prepare.outputs.branch || '' }}
                   fetch-depth: 0
