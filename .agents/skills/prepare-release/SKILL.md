@@ -47,9 +47,12 @@ Group the commits:
 - dependency updates (`Patch` / `Update` / `Upgrade`) with their rule changes from the commit bodies;
 - configuration changes (rules enabled, disabled, removed, severity changes);
 - API changes (exports, function signatures, sub-paths);
-- documentation and tooling changes (CHANGELOG only when relevant to consumers).
+- documentation and tooling changes (CHANGELOG only when relevant to consumers);
+- npm dist-tag changes.
 
 Leave out CI, workflow, Renovate, and `AGENTS.md` changes.
+Keep an npm dist-tag change: it is consumer-relevant
+(for example, a legacy line uses `lts-*` instead of `backport-X.Y`).
 When there are no consumer-relevant changes since the last release, stop: **NEEDS HUMAN**.
 
 ## 2. Choose the version
@@ -166,6 +169,6 @@ The maintainer's next steps:
 2. Squash-merge it with the title `Publish vX.Y.Z`.
 3. Tag the merged commit on `main`: `git tag -s vX.Y.Z` and push the tag.
    `publish.yaml` publishes `@perfective/eslint-config` from that signed tag push
-   (`npm publish --provenance ./dist`, dist-tag `latest`, `backport-X.Y`, or `next`).
+   (`npm publish --provenance --ignore-scripts ./dist`, dist-tag `latest`, `lts-*`, or `next`).
 4. Create the GitHub Release manually from the signed tag.
    The workflow does not create it.

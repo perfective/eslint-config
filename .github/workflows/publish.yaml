@@ -4,166 +4,420 @@ on:
         tags:
             - 'v*'
 
-# npm trusted publishing is bound to this file name (`publish.yaml`), not to the trigger.
+# For `workflow_call`, npm checks the caller workflow filename, not the workflow that runs `npm publish`.
+# When the called workflow runs `npm publish`, the caller and the callee both need `id-token: write`.
+# The `npm` job stays in this file.
 permissions: {}
 
-concurrency:
-    group: publish-${{ github.ref }}
-    cancel-in-progress: false
-
 jobs:
-    verify:
-        name: Verify the tag
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
+    # `contents: read` is the ceiling for `verify` and `build`. Only `npm` has `id-token: write`.
+    package:
         permissions:
             contents: read
-        outputs:
-            sha: ${{ steps.tag.outputs.sha }}
-            version: ${{ steps.tag.outputs.version }}
-            dist_tag: ${{ steps.tag.outputs.dist_tag }}
+        uses: perfective/ts.build/.github/workflows/reusable-publish.yaml@fb44537864da43ddbd2cf63e520d119e5c7e60e3 # main
+        with:
+            run-tests: true
 
-        steps:
-            # The tag is checked through the GitHub API:
-            # `actions/checkout` does not keep the annotated tag object, and GitHub verifies the signature.
-            - name: Check the tag
-              id: tag
-              working-directory: ${{ runner.temp }}
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  REPO: ${{ github.repository }}
-                  TAG: ${{ github.ref_name }}
-              run: |
-                  set -euo pipefail
-                  if [[ ! "${TAG}" =~ ^v([0-9]+)\.([0-9]+)\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-                      echo "::error::${TAG} is not a vX.Y.Z or vX.Y.Z-<prerelease> tag."
-                      exit 1
-                  fi
-                  major="${BASH_REMATCH[1]}"
-                  minor="${BASH_REMATCH[2]}"
-                  backport="v${major}.${minor}.x"
-                  version="${TAG#v}"
-
-                  ref="$(gh api "repos/${REPO}/git/ref/tags/${TAG}")"
-                  if [ "$(jq -r '.object.type' <<<"${ref}")" != "tag" ]; then
-                      echo "::error::${TAG} is a lightweight tag. Push a signed annotated tag: git tag -s ${TAG}."
-                      exit 1
-                  fi
-                  tag="$(gh api "repos/${REPO}/git/tags/$(jq -r '.object.sha' <<<"${ref}")")"
-                  if [ "$(jq -r '.verification.verified' <<<"${tag}")" != "true" ]; then
-                      echo "::error::GitHub does not verify the signature of ${TAG}:" \
-                          "$(jq -r '.verification.reason' <<<"${tag}")."
-                      exit 1
-                  fi
-                  if [ "$(jq -r '.object.type' <<<"${tag}")" != "commit" ]; then
-                      echo "::error::${TAG} does not point to a commit."
-                      exit 1
-                  fi
-                  sha="$(jq -r '.object.sha' <<<"${tag}")"
-
-                  # Publish only commits that are on `main` or on the backport branch of this version.
-                  # The npm dist-tag `latest` is for a non-prerelease on `main` only.
-                  # A backport release uses `backport-X.Y`, which is not a semver range.
-                  dist_tag=
-                  for branch in main "${backport}"; do
-                      status="$(gh api "repos/${REPO}/compare/${branch}...${sha}" --jq '.status' 2>/dev/null || true)"
-                      if [ "${status}" = "identical" ] || [ "${status}" = "behind" ]; then
-                          if [ "${branch}" = main ]; then
-                              dist_tag=latest
-                          else
-                              dist_tag="backport-${major}.${minor}"
-                          fi
-                          break
-                      fi
-                  done
-                  if [ -z "${dist_tag}" ]; then
-                      echo "::error::${TAG} points to ${sha}, which is not on main or ${backport}."
-                      exit 1
-                  fi
-
-                  package="$(gh api "repos/${REPO}/contents/package.json?ref=${sha}" \
-                      -H 'Accept: application/vnd.github.raw')"
-                  if [ "$(jq -r '.version' <<<"${package}")" != "${version}" ]; then
-                      echo "::error::package.json has version $(jq -r '.version' <<<"${package}"), not ${version}."
-                      exit 1
-                  fi
-
-                  if [[ "${version}" == *-* ]]; then
-                      dist_tag=next
-                  fi
-                  {
-                      echo "sha=${sha}"
-                      echo "version=${version}"
-                      echo "dist_tag=${dist_tag}"
-                  } >> "${GITHUB_OUTPUT}"
-
-            # Fails before publishing when the changelog has no section for this version.
-            - name: Check the CHANGELOG.adoc section
-              working-directory: ${{ runner.temp }}
-              env:
-                  GH_TOKEN: ${{ github.token }}
-                  REPO: ${{ github.repository }}
-                  SHA: ${{ steps.tag.outputs.sha }}
-                  VERSION: ${{ steps.tag.outputs.version }}
-              run: |
-                  set -euo pipefail
-                  gh api "repos/${REPO}/contents/CHANGELOG.adoc?ref=${SHA}" \
-                      -H 'Accept: application/vnd.github.raw' > CHANGELOG.adoc
-                  # The `== vX.Y.Z` section, without leading blank lines.
-                  # `sed` drops the leading blank lines; `$(...)` drops the trailing ones.
-                  notes="$(awk -v heading="== v${VERSION}" '
-                      $0 == heading { found = 1; next }
-                      found && /^== / { exit }
-                      found' CHANGELOG.adoc \
-                      | sed -e '/./,$!d')"
-                  if [ -z "${notes}" ]; then
-                      echo "::error::CHANGELOG.adoc has no == v${VERSION} section."
-                      exit 1
-                  fi
-
+    # Only this job can get an OIDC token.
+    # It does not check out or install the repository, and it runs no package scripts.
     npm:
         name: Publish NPM package
-        needs: verify
+        needs: package
         runs-on: ubuntu-latest
-        timeout-minutes: 15
+        # The publish step can wait 40 minutes for a pending publish,
+        # 5 minutes for an earlier attempt, and 40 minutes for this publish.
+        timeout-minutes: 90
+        environment: npm
+        # One publish at a time for all tags, so two runs cannot read and move a dist-tag at the same time.
+        # `verify` and `build` run in `package`, so they still run in parallel for different tags.
+        concurrency:
+            group: publish
+            cancel-in-progress: false
+            # Keep each pending publish: the default queue keeps one, and a newer one cancels it.
+            queue: max
         permissions:
             id-token: write # Required for OIDC (npm trusted publishing and provenance)
-            contents: read
+            actions: write # Record a pending publish, and let the next job read it
 
         steps:
-            - name: Checkout repository
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+            - name: Download the package
+              uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
               with:
-                  ref: ${{ needs.verify.outputs.sha }}
+                  name: dist
+                  path: ${{ runner.temp }}/dist
 
             - name: Setup Node.js
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: '26.13.1'
                   registry-url: 'https://registry.npmjs.org'
 
-            - name: Install dependencies
-              run: npm ci
-
-            - name: Run linters
-              run: npm run lint:build
-
-            - name: Run tests
-              run: npm run test:build
-
-            - name: Build package
-              run: npm run dist
-
             # A rerun skips the version npm already has.
+            # The step keeps the `publish` lock until npm shows the new version with its dist-tag.
+            # npm can accept a publish and show it only after its publish-time scan.
+            # A timeout records the version and dist-tag.
+            # The next publish waits until npm shows both before it selects a dist-tag.
             - name: Publish package
+              working-directory: ${{ runner.temp }}
               env:
-                  VERSION: ${{ needs.verify.outputs.version }}
-                  DIST_TAG: ${{ needs.verify.outputs.dist_tag }}
+                  NAME: ${{ needs.package.outputs.name }}
+                  VERSION: ${{ needs.package.outputs.version }}
+                  BRANCH: ${{ needs.package.outputs.branch }}
+                  MAJOR: ${{ needs.package.outputs.major }}
+                  MINOR: ${{ needs.package.outputs.minor }}
+                  ATTEMPT: ${{ github.run_attempt }}
+                  GH_TOKEN: ${{ github.token }}
+                  REPO: ${{ github.repository }}
+                  RUN_ID: ${{ github.run_id }}
               run: |
                   set -euo pipefail
-                  name="$(jq -r '.name' package.json)"
-                  if npm view "${name}@${VERSION}" version > /dev/null 2>&1; then
-                      echo "::notice::${name}@${VERSION} is already on npm."
-                      exit 0
+                  if [ "$(jq -r '.name' dist/package.json)" != "${NAME}" ] \
+                      || [ "$(jq -r '.version' dist/package.json)" != "${VERSION}" ]; then
+                      echo "::error::dist/package.json is not ${NAME}@${VERSION}."
+                      exit 1
                   fi
-                  npm publish --provenance --tag "${DIST_TAG}" ./dist
+                  # npm applies `publishConfig` (for example, `registry`) before the OIDC exchange,
+                  # also with --ignore-scripts.
+                  # npm writes the dist-tag from a top-level `tag` instead of `--tag`.
+                  # This package has neither, so the artifact must not have them.
+                  for field in publishConfig tag; do
+                      if [ "$(jq --arg field "${field}" 'has($field)' dist/package.json)" != "false" ]; then
+                          echo "::error::dist/package.json has ${field}."
+                          exit 1
+                      fi
+                  done
+
+                  # The semver package that npm itself bundles: the job installs nothing.
+                  semver="$(npm root --global)/npm/node_modules/semver"
+                  registry="$(npm config get registry)"
+                  # Prints {"versions": [...], "dist-tags": {...}} from the package document of the registry.
+                  # `npm view` reads the `latest` version, and prints nothing with exit code 0 when there is none.
+                  # `?write=true` skips the registry cache.
+                  # A failed request or a document without versions or dist-tags stops the job.
+                  metadata() {
+                      node -e '
+                          const [registry, name] = process.argv.slice(1);
+                          const base = registry.replace(/\/?$/u, "/");
+                          const url = new URL(`${name.replace("/", "%2f")}?write=true`, base);
+                          const isObject = value => typeof value === "object" && value !== null
+                              && !Array.isArray(value);
+                          (async () => {
+                              const response = await fetch(url, { headers: { accept: "application/json" } });
+                              if (!response.ok) {
+                                  throw new Error(`${url} returned HTTP ${response.status}.`);
+                              }
+                              const packument = await response.json();
+                              if (!isObject(packument.versions) || Object.keys(packument.versions).length === 0
+                                  || !isObject(packument["dist-tags"])) {
+                                  throw new Error(`${url} has no versions or no dist-tags.`);
+                              }
+                              console.log(JSON.stringify({
+                                  versions: Object.keys(packument.versions),
+                                  "dist-tags": packument["dist-tags"],
+                              }));
+                          })().catch(error => {
+                              console.error(error.message);
+                              process.exit(1);
+                          });
+                      ' "${registry}" "${NAME}"
+                  }
+                  has_version() {
+                      jq --arg version "${VERSION}" '.versions | index($version) != null' <<<"${meta}"
+                  }
+                  # The exact key: `npm view <package> dist-tags.lts-v0.5` would split the tag on the dot.
+                  tag_version() {
+                      jq -r --arg tag "$1" '.["dist-tags"][$tag] // empty' <<<"${meta}"
+                  }
+                  # Reads `meta` until npm shows VERSION (and the dist-tag $1 at VERSION, when $1 is set),
+                  # for at most $2 minutes. A failed read during the wait is retried.
+                  wait_for() {
+                      local deadline=$((SECONDS + $2 * 60))
+                      while true; do
+                          if meta="$(metadata)" && [ "$(has_version)" = true ] \
+                              && { [ -z "$1" ] || [ "$(tag_version "$1")" = "${VERSION}" ]; }; then
+                              return 0
+                          fi
+                          if [ "${SECONDS}" -ge "${deadline}" ]; then
+                              return 1
+                          fi
+                          sleep 30
+                      done
+                  }
+                  # The LTS dist-tag of the line of major $1 and minor $2.
+                  # At v0, a minor version change is a breaking change, so each minor is its own line.
+                  lts_tag() {
+                      if [ "$1" = 0 ]; then
+                          echo "lts-v0.$2"
+                      else
+                          echo "lts-v$1"
+                      fi
+                  }
+                  # The LTS dist-tag of the line of the stable version $1.
+                  lts_tag_of() {
+                      local major minor
+                      IFS=. read -r major minor _ <<<"$1"
+                      lts_tag "${major}" "${minor}"
+                  }
+                  # Prints `true` when $1 is newer than $2. A missing module or an invalid version stops the job.
+                  newer() {
+                      node -e '
+                          const semver = require(process.argv[1]);
+                          console.log(semver.gt(process.argv[2], process.argv[3]));
+                      ' "${semver}" "$1" "$2"
+                  }
+
+                  # The newest unexpired `npm-publish-pending` artifact from another run.
+                  # A timeout there released the `publish` lock while npm still hid that version.
+                  # This job waits until the registry shows that version and dist-tag,
+                  # and it does not select a dist-tag before then.
+                  await_pending_publish() {
+                      local list artifact id version tag state deadline
+                      if ! list="$(gh api \
+                          "repos/${REPO}/actions/artifacts?name=npm-publish-pending&per_page=100")"; then
+                          echo "::error::GitHub cannot list a pending npm publish."
+                          return 1
+                      fi
+                      artifact="$(jq --arg run "${RUN_ID}" '
+                          [.artifacts[]
+                            | select(.name == "npm-publish-pending")
+                            | select(.expired | not)
+                            | select((.workflow_run.id | tostring) != $run)]
+                          | sort_by(.created_at)
+                          | last // empty
+                      ' <<<"${list}")"
+                      if [ -z "${artifact}" ]; then
+                          return 0
+                      fi
+                      id="$(jq -r '.id' <<<"${artifact}")"
+                      if ! gh api "repos/${REPO}/actions/artifacts/${id}/zip" > pending.zip; then
+                          echo "::error::GitHub cannot download the pending npm publish."
+                          return 1
+                      fi
+                      if ! read -r version tag < <(python3 -c '
+                  import json, sys, zipfile
+                  with zipfile.ZipFile(sys.argv[1]) as archive:
+                      record = json.loads(archive.read(archive.namelist()[0]))
+                  print(record["version"], record["dist_tag"])
+                  ' pending.zip); then
+                          echo "::error::The pending npm publish record cannot be read."
+                          return 1
+                      fi
+                      if [ -z "${version}" ] || [ -z "${tag}" ]; then
+                          echo "::error::The pending npm publish record is empty."
+                          return 1
+                      fi
+                      if [ "${version}" = "${VERSION}" ]; then
+                          return 0
+                      fi
+                      pending_state() {
+                          jq -r --arg version "${version}" --arg tag "${tag}" '
+                              if (.versions | index($version) == null) then "missing"
+                              elif .["dist-tags"][$tag] == $version then "ready"
+                              else "tag" end
+                          ' <<<"${meta}"
+                      }
+                      state="$(pending_state)"
+                      if [ "${state}" = ready ]; then
+                          gh api --method DELETE "repos/${REPO}/actions/artifacts/${id}" > /dev/null || true
+                          return 0
+                      fi
+                      if [ "${state}" = tag ]; then
+                          echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it." \
+                              "This job does not select a dist-tag."
+                          return 1
+                      fi
+                      echo "::notice::Waiting until npm shows ${version} with ${tag}" \
+                          "before selecting a dist-tag."
+                      deadline=$((SECONDS + 40 * 60))
+                      while true; do
+                          if meta="$(metadata)"; then
+                              state="$(pending_state)"
+                              if [ "${state}" = ready ]; then
+                                  gh api --method DELETE "repos/${REPO}/actions/artifacts/${id}" > /dev/null || true
+                                  return 0
+                              fi
+                              if [ "${state}" = tag ]; then
+                                  echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it." \
+                                      "This job does not select a dist-tag."
+                                  return 1
+                              fi
+                          fi
+                          if [ "${SECONDS}" -ge "${deadline}" ]; then
+                              echo "::error::After 40 minutes, npm does not show ${version} with ${tag}." \
+                                  "This job does not select a dist-tag from stale registry data."
+                              return 1
+                          fi
+                          sleep 30
+                      done
+                  }
+
+                  # The `publish` group runs one publish at a time, so the metadata cannot change after this read,
+                  # except by the scan of an earlier attempt of this run or of a pending publish.
+                  meta="$(metadata)"
+                  if ! await_pending_publish; then
+                      exit 1
+                  fi
+                  if [ "$(has_version)" != true ] && [ "${ATTEMPT}" != 1 ]; then
+                      # An earlier attempt can have published the version while npm still scans it.
+                      # The wait is short, because it holds the `publish` lock also after an attempt that failed
+                      # before `npm publish`.
+                      # After a too-short wait, `npm publish` fails: npm refuses a version that it already accepted.
+                      echo "::notice::Attempt ${ATTEMPT}:" \
+                          "waiting up to 5 minutes for an earlier publish of ${VERSION}."
+                      if ! wait_for '' 5; then
+                          meta="$(metadata)"
+                      fi
+                  fi
+
+                  # The `latest` version before this publish, when this publish starts a new line.
+                  previous=
+                  if [ "$(has_version)" = true ]; then
+                      echo "::notice::${NAME}@${VERSION} is already on npm."
+                      # A rerun after the wait of an earlier attempt timed out writes the summary of that publish.
+                      # When this version has `latest`, the previous `latest` is the newest lower stable version.
+                      # It needs the commands of a new line while its line has no `lts-*` dist-tag.
+                      if [ "$(tag_version latest)" = "${VERSION}" ]; then
+                          lower="$(node -e '
+                              const semver = require(process.argv[1]);
+                              const versions = JSON.parse(process.argv[2]).versions
+                                  .filter(version => semver.prerelease(version) === null
+                                      && semver.lt(version, process.argv[3]));
+                              console.log(semver.rsort(versions)[0] ?? "");
+                          ' "${semver}" "${meta}" "${VERSION}")"
+                          if [ -n "${lower}" ] \
+                              && [ "$(lts_tag_of "${lower}")" != "$(lts_tag "${MAJOR}" "${MINOR}")" ] \
+                              && [ -z "$(tag_version "$(lts_tag_of "${lower}")")" ]; then
+                              previous="${lower}"
+                          fi
+                      fi
+                  else
+                      if [[ "${VERSION}" == *-* ]]; then
+                          dist_tag=next
+                      else
+                          latest="$(tag_version latest)"
+                          is_newer=true
+                          if [ -n "${latest}" ]; then
+                              is_newer="$(newer "${VERSION}" "${latest}")"
+                          fi
+                          if [ "${is_newer}" = true ]; then
+                              # The highest stable version, from `main` or from a `vX.Y.x` branch.
+                              dist_tag=latest
+                              if [ -n "${latest}" ] \
+                                  && [ "$(lts_tag_of "${latest}")" != "$(lts_tag "${MAJOR}" "${MINOR}")" ]; then
+                                  previous="${latest}"
+                              fi
+                          elif [ "${BRANCH}" = main ]; then
+                              echo "::error::${VERSION} from main is lower than latest (${latest})."
+                              exit 1
+                          else
+                              dist_tag="$(lts_tag "${MAJOR}" "${MINOR}")"
+                              # `latest` already supports its own line, so a lower version of that line
+                              # is not an LTS release: its LTS dist-tag would keep it supported,
+                              # and a deprecation would list the newer versions of the line.
+                              if [ "${dist_tag}" = "$(lts_tag_of "${latest}")" ]; then
+                                  echo "::error::${VERSION} is in the line of latest (${latest})," \
+                                      "so it cannot get ${dist_tag}." \
+                                      "Only the newest minor of an LTS major gets backports, and v0 lines are minors."
+                                  exit 1
+                              fi
+                          fi
+                      fi
+                      # `npm publish --tag` always moves the dist-tag, so a version that is not newer must not get it.
+                      current="$(tag_version "${dist_tag}")"
+                      if [ -n "${current}" ]; then
+                          is_newer="$(newer "${VERSION}" "${current}")"
+                          if [ "${is_newer}" != true ]; then
+                              echo "::error::The npm dist-tag ${dist_tag} is ${current}," \
+                                  "which is not lower than ${VERSION}." \
+                                  "The job does not publish ${VERSION}, so ${dist_tag} does not move backward."
+                              exit 1
+                          fi
+                      fi
+                      echo "::notice::Publishing ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
+                      npm publish --provenance --ignore-scripts --tag "${dist_tag}" ./dist
+                      if ! wait_for "${dist_tag}" 40; then
+                          mkdir -p npm-publish-pending
+                          jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" \
+                              '{version:$version, dist_tag:$dist_tag}' > npm-publish-pending/pending.json
+                          echo "::error::After 40 minutes, npm does not show ${NAME}@${VERSION} with ${dist_tag}." \
+                              "The publish-time scan can still be pending." \
+                              "The next publish waits until npm shows ${VERSION} with ${dist_tag}" \
+                              "before it selects a dist-tag."
+                          exit 1
+                      fi
+                  fi
+
+                  # Trusted publishing cannot run `npm deprecate` or `npm dist-tag`,
+                  # so the maintainer runs the commands with their own login.
+                  # Only the versions that `latest` and the `lts-*` dist-tags point to stay supported.
+                  # The command names the exact versions of this state, not a range:
+                  # a range such as `>1.3.2 <2.1.0` would also deprecate a 1.3.3
+                  # that a later run publishes to `lts-v1`.
+                  # Prints each version below the highest supported version that no supported dist-tag points to,
+                  # and that is not $1.
+                  # Prereleases above it (for example, `next`) stay.
+                  unsupported() {
+                      node -e '
+                          const semver = require(process.argv[1]);
+                          const meta = JSON.parse(process.argv[2]);
+                          const supported = new Set(Object.entries(meta["dist-tags"])
+                              .filter(([tag]) => tag === "latest" || tag.startsWith("lts-"))
+                              .map(([, version]) => version));
+                          if (supported.size === 0) {
+                              throw new Error("No latest or lts-* dist-tag.");
+                          }
+                          if (process.argv[3] !== "") {
+                              supported.add(process.argv[3]);
+                          }
+                          const highest = semver.rsort([...supported])[0];
+                          console.log(semver.sort(meta.versions)
+                              .filter(version => semver.lt(version, highest) && !supported.has(version))
+                              .join(" || "));
+                      ' "${semver}" "${meta}" "$1"
+                  }
+                  deprecate_command() {
+                      if [ -z "$1" ]; then
+                          echo "No version needs a deprecation."
+                      else
+                          echo '```sh'
+                          echo "npm deprecate '${NAME}@$1' \\"
+                          echo "    'Unsupported. Use ${NAME}@latest or an lts-* dist-tag.'"
+                          echo '```'
+                      fi
+                  }
+                  all="$(unsupported '')"
+                  {
+                      echo "### Deprecate the unsupported versions"
+                      echo
+                      echo "Run the commands with your npm login."
+                      echo "They name the versions that were unsupported after this run."
+                      echo
+                      if [ -n "${previous}" ]; then
+                          # A new line takes `latest`, and the previous line has no `lts-*` dist-tag yet.
+                          keep="$(unsupported "${previous}")"
+                          previous_tag="$(lts_tag_of "${previous}")"
+                          echo "${VERSION} starts a new line."
+                          echo "To keep the previous line as LTS, give ${previous} its dist-tag first,"
+                          echo "then deprecate the versions without ${previous}:"
+                          echo
+                          echo '```sh'
+                          echo "npm dist-tag add '${NAME}@${previous}' ${previous_tag}"
+                          echo '```'
+                          echo
+                          deprecate_command "${keep}"
+                          echo
+                          echo "To end the previous line, deprecate ${previous} too:"
+                          echo
+                      fi
+                      deprecate_command "${all}"
+                  } >> "${GITHUB_STEP_SUMMARY}"
+
+            # Runs while this job still holds the `publish` lock, and only after npm has accepted the version.
+            - name: Record a pending publish
+              if: failure()
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: npm-publish-pending
+                  path: ${{ runner.temp }}/npm-publish-pending/pending.json
+                  if-no-files-found: ignore
+                  retention-days: 5
