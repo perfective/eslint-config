@@ -151,7 +151,7 @@ The body:
 - lists the maintainer's next steps (below).
 
 Add `help wanted` when there are **NEEDS HUMAN** items (see "The `help wanted` label" in `AGENTS.md`).
-An agent that may not push or open pull requests (for example, a local Codex session)
+An agent that may not push or open pull requests (for example, a local agent)
 commits on its branch and reports the same body instead.
 
 Stop after opening the pull request. Do not tag, create a GitHub Release, or publish to npm.
