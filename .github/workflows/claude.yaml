@@ -143,7 +143,7 @@ jobs:
             # On a Renovate PR, check out its head, so the installed dependencies match the PR's lockfile.
             # Other runs install from the default branch: the PR code of other authors never runs before the action.
             - name: Checkout repository
-              uses: actions/checkout@v7
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   ref: >-
                       ${{ (github.event.issue.user.login || github.event.pull_request.user.login) == 'renovate[bot]'
