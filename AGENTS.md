@@ -76,7 +76,10 @@ Before you commit, run `git diff --check`, and stage only the files of your chan
 This list shows which workflow runs for each event.
 
 - `CI` (`ci.yaml`) runs on each pull request, and on each push to `main` or to a `vX.Y.x` branch.
-  Its `Build` job runs `npm ci`, then `lint:build`, `test:build`, and `dist`, on Node.js 22.x, 24.x, and 26.x.
+  It calls `reusable-ci.yaml` of `perfective/ts.build`.
+  The job installs with `npm ci --ignore-scripts`,
+  then runs `lint:build`, `test:build`, and `dist`, on Node.js 22.x, 24.x, and 26.x.
+  The checks are `build / Build (22.x)`, `build / Build (24.x)`, and `build / Build (26.x)`.
 - `Claude` (`claude.yaml`) runs when a maintainer adds the `claude` label to an issue
   that is not a release issue, or writes `@claude` in an issue, a comment, or a review.
   On an issue, Claude opens a PR.
@@ -97,7 +100,8 @@ This list shows which workflow runs for each event.
 
 Common setup:
 
-- The workflows use `actions/checkout@v7`, `actions/setup-node@v7`, and `anthropics/claude-code-action@v1`.
+- `CI` uses the actions pinned in `reusable-ci.yaml` of `perfective/ts.build`.
+  The other workflows use `actions/checkout@v7`, `actions/setup-node@v7`, and `anthropics/claude-code-action@v1`.
 - The Claude jobs use Node.js `26.13.1`, the `CLAUDE_CODE_OAUTH_TOKEN` secret, and the Claude GitHub App.
 - npm publishing uses trusted publishing (OIDC). There is no npm token.
 - `main` requires signed commits.
@@ -110,6 +114,23 @@ Common setup:
   run from the default branch.
   A change to them has an effect on these events only after it is on `main`
   (`claude.yaml` and `publish-pr.yaml`).
+
+### CI caller
+
+`ci.yaml` calls `reusable-ci.yaml` of `perfective/ts.build`.
+The caller grants only `contents: read`.
+It passes `run-tests: true` and leaves `node-versions` at the default (Node.js 22.x, 24.x, and 26.x).
+It sets no concurrency group and does not use `secrets: inherit`.
+It has no `pull_request_review` or `pull_request_review_comment` trigger.
+
+Pin the full commit SHA, with a comment.
+Do not use a branch, a tag without the SHA, or a bare SHA.
+Until a release of `perfective/ts.build` contains the file,
+pin the full merge commit SHA and comment it `# main`.
+After the first release that contains the file,
+change the pin to that release's commit SHA and the comment to `# vX.Y.Z`.
+An update of the pin is a workflow change.
+The maintainer examines it.
 
 ## Architecture
 
