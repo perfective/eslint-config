@@ -283,7 +283,9 @@ jobs:
                          past tense, one bullet per dependency, nested bullets per rule change, with rule links,
                          API changes and notable configuration changes as their own bullets,
                          two blank lines between versions, consumer-relevant changes only
-                         (rule changes, peer dependency bumps, new or changed exports; no CI or workflow changes).
+                         (rule changes, peer dependency bumps, new or changed exports).
+                         Leave out CI and workflow changes, except an npm dist-tag change:
+                         the move from `backport-X.Y` to `lts-*` belongs in this changelog.
                          Add any missing link attributes to the header of the file.
                       4. For a minor version, add a `== From vA.B.0 to v${{ env.VERSION }}` section
                          at the top of `MIGRATION_GUIDE.adoc`:
@@ -322,7 +324,9 @@ jobs:
                          and `git diff origin/main...HEAD`.
                       2. Find what is still wrong: a failed CI check, a gap in the `== v${{ env.VERSION }}` section
                          of `CHANGELOG.adoc` (against the commits since `${{ steps.bump.outputs.last-tag }}`,
-                         leaving out the `Publish v${{ env.VERSION }}` commit itself),
+                         leaving out the `Publish v${{ env.VERSION }}` commit itself;
+                         include an npm dist-tag change, including the move from `backport-X.Y` to `lts-*`,
+                         and leave out other CI and workflow changes),
                          `MIGRATION_GUIDE.adoc` without a migration that the release needs,
                          `README.adoc` and `README.md` out of sync (or with `package.json` peer ranges),
                          a `ROADMAP.adoc` item delivered but not removed,

@@ -115,12 +115,16 @@ This list shows which workflow runs for each event.
   It prepares the Publish PR, or adds a fix-up commit to it.
   See "Releases".
 - `Publish` (`publish.yaml`) runs on a push of a `v*` tag, and publishes `./dist` to npm.
-  See "Releases".
+  It calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`,
+  and it keeps the `npm` job.
+  See "Releases" and "Publish caller".
   Do not rename `publish.yaml`: npm trusted publishing uses this file name.
 
 Common setup:
 
 - `CI` uses the actions pinned in `reusable-ci.yaml` of `perfective/ts.build`.
+  `Publish` uses the actions pinned in `reusable-publish.yaml` for `verify` and `build`,
+  and it pins the actions in the `npm` job.
   `Cursor Review` and `Workflow Change` call reusable workflows and do not check out the repository.
   The other workflows use `actions/checkout@v7`, `actions/setup-node@v7`, and `anthropics/claude-code-action@v1`.
 - The Claude jobs use Node.js `26.13.1`, the `CLAUDE_CODE_OAUTH_TOKEN` secret, and the Claude GitHub App.
@@ -156,6 +160,31 @@ After the first release that contains the file,
 change the pin to that release's commit SHA and the comment to `# vX.Y.Z`.
 An update of the pin is a workflow change.
 The maintainer examines it.
+`publish.yaml` uses the same pin as `ci.yaml`.
+
+### Publish caller
+
+`publish.yaml` calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`.
+The `package` job grants only `contents: read`.
+It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.13.1).
+It sets no concurrency group and does not use `secrets: inherit`.
+`verify` reads `vars.RELEASE_SIGNING_KEYS` and `vars.RELEASE_SIGNING_GPG_KEYS` of this repository.
+A called workflow uses the `vars` of the caller, so these are not inputs.
+
+The `npm` job stays in `publish.yaml`.
+It is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
+A later change to that job needs the same change here,
+until the job moves into `reusable-publish.yaml`
+(see the roadmap of `perfective/ts.build`).
+Only the `npm` job has `id-token: write`.
+It also has `actions: write`, to record a pending publish after a registry timeout.
+It runs in the `npm` environment, with the `publish` concurrency group (`queue: max`).
+It does not check out or install the repository.
+The `verify` and `build` jobs of different tags still run at the same time.
+
+Pin `reusable-publish.yaml` with the same rule as the CI caller.
+Until a release of `perfective/ts.build` contains the file,
+pin the full commit SHA of `main` and comment it `# main`.
 
 ### Cursor Review
 
@@ -459,7 +488,8 @@ An exception that the audit does not use also causes a failure.
   (``Align `<package>` rules with v<version>``).
   It includes all new, deprecated, removed, and re-documented rules of the plugin.
 - The changelog includes only changes for consumers:
-  rule changes, peer dependency changes, and new or changed exports (not infrastructure-only changes).
+  rule changes, peer dependency changes, new or changed exports, and npm dist-tag changes
+  (not infrastructure-only changes).
 - While the package version is `0.x`, use these SemVer rules:
     - Increase the minor version for a breaking change.
       Newly enabled rules and new major versions of peer dependencies are breaking changes.
@@ -560,26 +590,133 @@ Release procedure:
 3. The maintainer signs the tag on the merged commit and pushes it
    (`git tag -s vX.Y.Z`, then `git push origin vX.Y.Z`).
 4. The tag push starts `publish.yaml`.
-   Its `verify` job makes sure that:
-    - The tag is annotated and signed (GitHub-verified).
-    - The tag points to a commit on `main`, or on the `vX.Y.x` branch of the same minor version.
-    - The tag agrees with the `package.json` version.
-    - `CHANGELOG.adoc` has a `== vX.Y.Z` section.
-
-    Then the `npm` job runs `lint:build`, `test:build`, and `dist`,
-    and runs `npm publish --provenance --tag <dist-tag> ./dist` (npm trusted publishing).
-    If the version is already on npm, the job does not publish it again.
-    The job selects the npm dist-tag:
-    - `latest` is only for a non-prerelease tag on `main`.
-    - A non-prerelease tag on `vX.Y.x` (not on `main`) uses `backport-X.Y`
-      (for example, `backport-0.34`, which is not a semver range).
-    - A prerelease tag (`vX.Y.Z-<id>`) uses `next`.
-      Prerelease tags are not in use until approximately v1.0.
-
+   It calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`,
+   and it keeps the `npm` job.
+    - The tag must be annotated and verified by GitHub.
+      Its signer key must be in the `RELEASE_SIGNING_KEYS` repository variable,
+      one key on each line: `SHA256:...` for an SSH key, or the fingerprint of a GPG key.
+      GitHub verifies a signature from the registered key of any user,
+      so `verified` alone does not name the signer.
+    - The job verifies the signature again and reads the key from that check, not from the signature header:
+      `ssh-keygen -Y check-novalidate` for SSH, and the `VALIDSIG` status of `gpg --verify` for GPG.
+      The issuer fingerprint in a GPG signature is only a hint, and an unhashed one is not signed.
+      For GPG, the `RELEASE_SIGNING_GPG_KEYS` repository variable has the armored public keys.
+      The fingerprint of the signing subkey or of its primary key must be in `RELEASE_SIGNING_KEYS`.
+      gpg must report `GOODSIG`, and no bad, expired, or revoked signature.
+    - The signed tag object must have the name of the pushed tag and point to the commit of the run.
+      Thus, a rerun of `verify` fails if the tag now points to a different commit.
+      A rerun of only the failed `npm` job reuses the outputs and the artifact of `package`,
+      and publishes the artifact of the verified commit.
+      A rerun of a failed `build` reuses the earlier `verify` result,
+      so a fresh check of the tag and the signing-key allowlist needs a rerun of `verify`,
+      or of the whole workflow.
+      A rerun of a failed job in `package` reruns that job and the jobs that depend on it,
+      `npm` included.
+    - The tag commit must be on `main` or on the legacy `vX.Y.x` branch of this version.
+      Only a 404 for the `vX.Y.x` branch means that the branch does not exist:
+      any other comparison error stops the job.
+    - The tag version must be the same as the version in `package.json`.
+      The version must have a `== vX.Y.Z` section in `CHANGELOG.adoc`.
+    - The `build` job runs `npm ci --ignore-scripts`, `npm run lint:build`, `npm run test:build`, and `npm run dist`.
+      This caller passes `run-tests: true`.
+      It uploads `dist/` as an artifact in the same run, and the `npm` job downloads it.
+      The artifact is kept for 30 days, the longest wait for an environment approval.
+      The `build` job has no `id-token` permission, because the build runs the code of the dev dependencies.
+    - The `npm` job runs in the `npm` environment.
+      It only downloads the artifact, checks its name and version,
+      rejects a `publishConfig` and a top-level `tag`,
+      and publishes it with provenance through GitHub OIDC and `--ignore-scripts`.
+      It does not check out or install the repository.
+    - The job skips versions that are already on npm.
+    - All `npm` jobs use one `publish` concurrency group with `queue: max`.
+      Thus, only one publish runs at a time, and a waiting publish is not canceled.
+      The `verify` and `build` jobs of different tags still run at the same time.
+      They run in `package`, which is outside the `publish` group.
+    - The `npm` job selects the dist-tag inside the `publish` group,
+      from the branch and the dist-tags on npm (refer to the dist-tags list below).
+      `npm publish --tag` always moves the dist-tag.
+      Thus, when the version of the selected dist-tag is the same or newer, the job fails and does not publish.
+      A stable version from `main` that is lower than `latest` also fails.
+      A lower stable version from a legacy `vX.Y.x` branch in the line of `latest` fails too:
+      `latest` already supports its line, so that version is not an LTS release.
+      The job compares the versions with the `semver` package that npm bundles.
+      npm writes the dist-tag from a top-level `tag` in the manifest instead of `--tag`,
+      so the artifact must not have one.
+    - The job reads the versions and the dist-tags from the package document of the registry with `?write=true`,
+      which skips the registry cache.
+      It does not use `npm view`.
+      `npm view` reads the `latest` version and prints nothing with exit code 0 when there is none,
+      and `dist-tags.lts-v0.34` splits the tag on the dot.
+      When the request fails, or the document has no versions or no dist-tags, the job fails:
+      a registry error cannot look like a missing version.
+      When the comparison fails, the job fails too.
+    - After the publish, the job keeps the `publish` lock until the registry shows the version at its dist-tag,
+      for up to 40 minutes.
+      npm can accept a publish and show it only after its publish-time scan,
+      and the next publish must select its dist-tag from the state after this one.
+      When the wait times out, the job records that version and dist-tag, then fails.
+      The next publish waits until the registry shows both before it selects a dist-tag.
+    - A rerun of the job first waits up to 5 minutes for an earlier attempt's publish to appear.
+      When the version appears, the job skips the publish and writes the deprecation command.
+      The wait is short, because it holds the `publish` lock,
+      also after an attempt that failed before the publish.
+      After a too-short wait, `npm publish` fails, because npm refuses a version that it already accepted.
+      The job has a 90-minute timeout.
+    - After the publish, the job writes an `npm deprecate` command to the step summary.
+      When the version starts a new line, the summary also names the newest version of the previous line.
+      It gives the `npm dist-tag add` command that starts the LTS line of that version,
+      a deprecation command without that version, and a deprecation command that ends the line.
+      A rerun that finds the version on npm with `latest` writes the same commands
+      while the previous line has no `lts-*` dist-tag.
+      The command names each version below the highest supported version
+      that `latest` and the `lts-*` dist-tags do not point to.
+      It names exact versions, not a range,
+      so a version that a later run publishes to an `lts-*` dist-tag does not match it.
+      Trusted publishing cannot deprecate, so the maintainer runs the command with their own npm login.
+      Deprecated versions still install from lockfiles and exact pins, with a warning.
+    - Do not change the filename `publish.yaml` or the environment name `npm`.
+      npm trusted publishing uses the filename.
+      For `workflow_call`, npm checks the caller workflow filename,
+      not the workflow that runs `npm publish`.
+      When the called workflow runs `npm publish`,
+      the caller and the callee both need `id-token: write`.
+      Keep the `npm` job in this file, with the `npm` environment and the `publish` concurrency group,
+      until it moves into `reusable-publish.yaml` (see the roadmap of `perfective/ts.build`).
+      The `npm` job here is a copy of the `npm` job in `publish.yaml` of `perfective/ts.build`.
+      A later change there needs the same change here.
 5. The maintainer makes the GitHub Release manually from the signed tag.
    For a prerelease, the maintainer marks the GitHub Release as a prerelease.
    GitHub Actions must not make the release (`GITHUB_TOKEN` releases are not part of this procedure;
    see `perfective/ts.build#41`).
+
+npm dist-tags:
+
+- A stable release from `main` uses `latest` when it is above the current `latest`.
+  A stable release from a legacy `vX.Y.x` branch also uses `latest` when it is above the current `latest`.
+- A lower stable release from a legacy `vX.Y.x` branch uses `lts-`.
+  While the package is `0.x`, the dist-tag is `lts-v0.<minor>` (for example, `lts-v0.34`),
+  because a minor version is its own line.
+  From v1, the dist-tag is `lts-v<major>` (for example, `lts-v1`),
+  and only the newest minor of that major gets backports.
+  This package no longer publishes `backport-X.Y`.
+- A prerelease (`vX.Y.Z-<id>`, planned for approximately v1.0) uses `next`.
+- Only the versions of `latest` and the `lts-*` dist-tags are supported, and the other versions are deprecated.
+  No LTS lines are planned before v1.0.
+  To start an LTS line, give its dist-tag to the newest version of the line
+  with `npm dist-tag add '@perfective/eslint-config@<version>' lts-<line>`.
+  Do it when a new line takes `latest`, before the deprecation command of that publish:
+  the job cannot add a dist-tag, and an earlier release from `vX.Y.x` cannot start the line,
+  because the line was the line of `latest` then.
+  The step summary of that publish has both commands.
+  To end an LTS line, do these steps:
+    1. Read the version of its dist-tag with `npm view @perfective/eslint-config dist-tags --json`.
+    2. Remove the dist-tag with `npm dist-tag rm @perfective/eslint-config lts-<line>`.
+    3. Read the dist-tags again.
+       Two dist-tags can point to one version:
+       when `latest` or another `lts-*` dist-tag still points to the version, stop here.
+    4. Otherwise, deprecate that version
+       with `npm deprecate '@perfective/eslint-config@<version>' '<message>'`.
+       An earlier deprecation command does not name it, because it was supported then.
 
 ### Dependency updates
 
