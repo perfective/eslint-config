@@ -211,5 +211,12 @@ In that run:
   Use exactly `gh pr edit <number> --add-label 'help wanted'` or `gh pr edit <number> --remove-label 'help wanted'`:
   the workflows allow only these commands.
   Add `help wanted` for **NEEDS HUMAN**.
-  Remove it for any other verdict.
-  Renovate does not add this label in this repository, so a clear verdict removes it.
+  Remove it only when the verdict is not **NEEDS HUMAN**
+  and every outstanding maintainer decision on the PR is settled.
+  Read the open review threads before you remove the label
+  (the pull request page with WebFetch, and `gh pr view <number> --comments`).
+  A Cursor finding still waits when its thread is open
+  and the newest trusted comment has **NEEDS HUMAN**,
+  or when the finding has no reply that settles it.
+  If you cannot confirm that those threads are settled, keep the label.
+  Renovate does not add this label in this repository.

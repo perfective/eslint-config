@@ -139,7 +139,12 @@ If the update changes no rules and no options, the report does not need this sec
 ## The `help wanted` label
 
 Add `help wanted` when the verdict is **NEEDS HUMAN**.
-Remove it when the verdict is not **NEEDS HUMAN**.
+Remove it only when the verdict is not **NEEDS HUMAN**
+and every outstanding maintainer decision on the PR is settled.
+A Cursor finding still waits when its thread is open
+and the newest trusted comment has **NEEDS HUMAN**,
+or when the finding has no reply that settles it.
+If you cannot confirm that those threads are settled, keep the label.
 Renovate does not add this label in this repository (`renovate.json` adds `dependencies` only).
 
 Use exactly one of these commands, with single quotes:

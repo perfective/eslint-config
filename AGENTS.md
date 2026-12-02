@@ -121,7 +121,8 @@ Common setup:
 - `CI`, `Claude`, `Dependency Review`, and `Cursor Fix` call reusable workflows of `perfective/ts.build`.
   Those workflows pin `actions/checkout`, `actions/setup-node`, and `anthropics/claude-code-action`
   to a commit SHA.
-  `Publish PR` and `Publish` still use `actions/checkout@v7` and `actions/setup-node@v7`.
+  `Publish PR` and `Publish` pin `actions/checkout` to `3d3c42e5aac5ba805825da76410c181273ba90b1` (`# v7`).
+  `Publish PR` and `Publish` still use `actions/setup-node@v7`.
   `Publish PR` still uses `anthropics/claude-code-action@v1`.
 - The Claude, Dependency Review, and Cursor Fix jobs use Node.js `26.13.1`,
   the `CLAUDE_CODE_OAUTH_TOKEN` organization secret of `perfective`, and the Claude GitHub App.
@@ -130,7 +131,9 @@ Common setup:
   Do not copy it to a repository secret, and do not remove the organization grant.
   The callers do not use `secrets: inherit`.
 - Those three reusable workflows install with `npm ci --ignore-scripts` and `npm install --ignore-scripts`.
-  They set `npm_config_ignore_scripts: 'true'`, so the npm commands that Claude runs do not run scripts either.
+  They set `npm_config_ignore_scripts: 'true'`.
+  That suppresses lifecycle hooks such as `pretest`, `posttest`, `prepare`, and `postinstall`.
+  An invoked script still runs: `npm test` runs `test`, and `npm run lint` runs `lint`.
   Each checkout sets `persist-credentials: false`.
   Each npm command of a workflow step runs through `isolated_npm`
   (`env -i` with only `PATH`, `HOME`, `CI`, and `npm_config_ignore_scripts`).
@@ -573,9 +576,10 @@ Other agents must read the `SKILL.md` files directly.
 
 - `Dependency Review` reviews the PR with `update-dependency`
   when Renovate opens or updates the PR, or when a maintainer adds the `claude-review` label.
-  It skips `renovate/github-actions-*` branches, including when that label is present.
-  The job runs on `pull_request`, so it runs the workflow file of the PR.
-  The job matches the branch name, because Renovate adds labels after it opens the PR.
+  The caller job skips a `renovate/github-actions-*` branch, the `claude-review` label included.
+  `pull_request` runs the workflow file of the pull request, and a pin update changes that file.
+  The caller `if` keeps that workflow from running with the write token and the Claude secret.
+  The reusable workflow repeats the same branch check.
 - Before the review, the `supersede` job cancels the older unfinished Dependency Review runs of the PR.
   That job is outside the `claude-<number>` lock.
   It does not cancel a Claude or Cursor Fix job on the branch.
@@ -743,8 +747,13 @@ The `help wanted` label shows that a PR waits for a maintainer decision, and has
 - Renovate does not add it.
   `renovate.json` adds only the `dependencies` label, and `vulnerability` for security updates.
 - Claude adds it when its review or follow-up ends with **NEEDS HUMAN** items.
-  Claude removes it when a later run has no such items
-  (for example, after it applies the maintainer's decisions from the PR thread).
+  Claude removes it only when a later run has no such items
+  and every outstanding maintainer decision on the PR is settled.
+  A Cursor finding still waits when its thread is open
+  and the newest trusted comment has **NEEDS HUMAN**,
+  or when the finding has no reply that settles it.
+  Keep the label while any such thread is open.
+  If you cannot confirm that the threads are settled, keep the label.
 - The workflows allow only these exact commands, with single quotes:
   `gh pr edit <number> --add-label 'help wanted'`
   and `gh pr edit <number> --remove-label 'help wanted'`,
