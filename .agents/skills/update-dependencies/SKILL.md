@@ -48,6 +48,9 @@ Stop and report at the first:
 
 ## 4. Report
 
-End with a table of the processed updates (package, from → to, commit, rule changes, NEEDS HUMAN items)
+End with a table of the processed updates
+(package, from → to, commit, rule and configuration changes, NEEDS HUMAN items)
 and the list of updates not processed and why.
+For a dependency that changes rules or options, include the **Configuration** section
+from `update-dependency/references/decisions.md`.
 Do not push, merge, tag, or publish; the maintainer prepares releases with the `prepare-release` skill.

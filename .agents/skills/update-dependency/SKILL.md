@@ -48,7 +48,9 @@ For each version, read the release notes:
 
 - `gh release view <tag> --repo <owner>/<repo>` (find the repo with `npm view <package> repository.url`),
 - the package `CHANGELOG.md`,
-- the compare view or commits (`gh api repos/<owner>/<repo>/compare/<from>...<to>`) when the notes are thin.
+- the compare view or the commits, when the notes are thin:
+  `https://github.com/<owner>/<repo>/compare/<from>...<to>` (with WebFetch).
+  The workflows do not allow `gh api`.
 
 Record for each version: new rules, deprecated rules, removed rules, new or changed options, new autofixes,
 changed defaults, peer/engine changes, and security fixes, with the URLs you used.
@@ -153,6 +155,7 @@ End with a short report:
 
 - versions reviewed (installed → target) and the URLs of the notes;
 - rule changes made (enabled, disabled, severity changes, removed, deprecated);
+- the **Configuration** section from `references/decisions.md` when the update changes rules or options;
 - **NEEDS HUMAN** items, each stating exactly what to verify or decide;
 - the commit hash and the verification results.
 
@@ -204,6 +207,16 @@ In that run:
   or **NEEDS HUMAN** (with the number of items to decide, listed in the report).
   Follow it with the paste-ready `Commit message` and `Extended description` blocks from step 8,
   then the rest of the report.
-- Label the PR by the verdict (see "The `help wanted` label" in `AGENTS.md`):
-  add `help wanted` for **NEEDS HUMAN** (`gh pr edit <number> --add-label "help wanted"`),
-  and remove it for any other verdict (`gh pr edit <number> --remove-label "help wanted"`).
+- Label the PR by the verdict (see "The `help wanted` label" in `AGENTS.md` and in `references/decisions.md`).
+  Use exactly `gh pr edit <number> --add-label 'help wanted'` or `gh pr edit <number> --remove-label 'help wanted'`:
+  the workflows allow only these commands.
+  Add `help wanted` for **NEEDS HUMAN**.
+  Remove it only when the verdict is not **NEEDS HUMAN**
+  and every outstanding maintainer decision on the PR is settled.
+  Read the open review threads before you remove the label
+  (the pull request page with WebFetch, and `gh pr view <number> --comments`).
+  A Cursor finding still waits when its thread is open
+  and the newest trusted comment has **NEEDS HUMAN**,
+  or when the finding has no reply that settles it.
+  If you cannot confirm that those threads are settled, keep the label.
+  Renovate does not add this label in this repository.
