@@ -100,6 +100,15 @@ This list shows which workflow runs for each event.
   See "Renovate PRs".
 - `renovate/github-actions-*` pull requests pin the actions.
   Dependency Review skips them, and the maintainer reviews them.
+- `Cursor Review` (`cursor-review.yaml`) runs on `pull_request_target`
+  (`opened`, `reopened`, and `synchronize`) for each pull request.
+  It calls `reusable-cursor-review.yaml` of `perfective/ts.build`.
+  The check is `request / Request the Cursor review`.
+  See "Cursor Review".
+- `Workflow Change` (`workflow-change.yaml`) runs on the same events, with no `paths` filter.
+  It calls `reusable-workflow-change.yaml` of `perfective/ts.build`.
+  The check is `flag / Flag workflow changes`.
+  See "Workflow Change".
 - `Publish PR` (`publish-pr.yaml`) runs when a maintainer adds the `claude` label
   to an open issue with the title `Release @perfective/eslint-config vX.Y.Z`,
   or writes `@claude` on a Publish PR (a `publish-vX.Y.Z` branch in this repository).
@@ -112,6 +121,7 @@ This list shows which workflow runs for each event.
 Common setup:
 
 - `CI` uses the actions pinned in `reusable-ci.yaml` of `perfective/ts.build`.
+  `Cursor Review` and `Workflow Change` call reusable workflows and do not check out the repository.
   The other workflows use `actions/checkout@v7`, `actions/setup-node@v7`, and `anthropics/claude-code-action@v1`.
 - The Claude jobs use Node.js `26.13.1`, the `CLAUDE_CODE_OAUTH_TOKEN` secret, and the Claude GitHub App.
 - npm publishing uses trusted publishing (OIDC). There is no npm token.
@@ -120,11 +130,15 @@ Common setup:
   The Claude workflows disallow `git commit` and `git push` in Claude's Bash tool.
   `Claude` and `Dependency Review` also disallow `git merge`, `git rebase`, and `git pull`.
   A merge commit cannot go through the signed-commit tool, so Claude does not merge or rebase in CI.
-- The workflows do not use a personal access token.
+- The workflows do not use a personal access token,
+  except Cursor Review, which posts its comment with `CURSOR_REVIEW_TOKEN`.
+  That token is a secret of the `cursor-review` environment only (see "Cursor Review").
 - Workflows that `issues`, `issue_comment`, `workflow_run`, `schedule`, or `workflow_dispatch` events start
   run from the default branch.
-  A change to them has an effect on these events only after it is on `main`
-  (`claude.yaml` and `publish-pr.yaml`).
+  `Cursor Review` and `Workflow Change` use `pull_request_target`, so they also run from the default branch,
+  also when the pull request targets a feature or backport branch.
+  A change to these workflows has an effect only after it is on `main`
+  (`claude.yaml`, `publish-pr.yaml`, `cursor-review.yaml`, and `workflow-change.yaml`).
 
 ### CI caller
 
@@ -142,6 +156,129 @@ After the first release that contains the file,
 change the pin to that release's commit SHA and the comment to `# vX.Y.Z`.
 An update of the pin is a workflow change.
 The maintainer examines it.
+
+### Cursor Review
+
+`cursor-review.yaml` calls `reusable-cursor-review.yaml` of `perfective/ts.build`
+at the same commit as `ci.yaml`.
+The caller passes `CURSOR_REVIEW_TOKEN` by name.
+The reusable workflow declares that secret with `required: true`.
+The caller does not use `secrets: inherit`.
+The caller job does not set `environment`.
+The reusable job keeps `environment: cursor-review`.
+The caller sets no concurrency group.
+The reusable job keeps `cursor-review-<number>`.
+The caller has no `pull_request_review` or `pull_request_review_comment` trigger.
+The check is `request / Request the Cursor review`.
+It requests a Cursor review of each new head of a pull request
+from a branch in this repository, drafts included.
+For the design, the security model, and the setup steps,
+refer to `specs/cursor-review.adoc` in `perfective/ts.build`.
+
+- The job posts one `@cursoragent review` comment for each head SHA.
+  The comment has the review-only instructions and a hidden `cursor-review` marker with the SHA.
+  A re-run does not post a second comment for the same head.
+  Only a marker in a comment from the owner of the token counts.
+- Cursor ignores `@cursoragent` comments from `github-actions[bot]`.
+  Thus, the job posts the comment with the maintainer's fine-grained token, `CURSOR_REVIEW_TOKEN`.
+  The review uses the maintainer's included Cursor usage.
+  The Cloud Agents API is not used, because its runs bill from prepaid credit.
+- The token has access to this repository only, with Issues: write and Pull requests: write.
+  A comment on a pull request needs Pull requests: write.
+  With Issues: write only, GitHub refuses the comment with a 403.
+  With Pull requests: write, the token can also approve a pull request as the maintainer.
+  Thus, keep the token only as a secret of the `cursor-review` environment, which allows only `main`.
+  Do not store it as a repository secret or as an organization secret.
+  The job uses `pull_request_target`, so it runs from the default branch (`main`),
+  also when the pull request targets a feature or backport branch.
+  A workflow that a pull request changes cannot read the token.
+  The job never checks out or runs pull request code.
+- The caller grants only `issues: read` and `pull-requests: read`.
+  The reusable job cannot raise those permissions.
+- The job fails when the token is missing or when Cursor does not acknowledge the request within 30 seconds.
+- Cursor's acknowledgement does not quote the request, has no reaction on it, and has no head SHA.
+  Thus, the job counts only a `cursor[bot]` comment created in the first 30 seconds after the request.
+  Cursor answers in 5 to 8 seconds, and its summary for an earlier head usually comes minutes later.
+  The check shows that Cursor answers the maintainer's requests,
+  not that it accepted the request for this head.
+  For the evidence, refer to `specs/cursor-review.adoc` in `perfective/ts.build`.
+- The comment tells Cursor to start its summary with `Reviewed <SHA>.`.
+  The wait step never counts a comment with this line for another head.
+  No workflow requires the line yet.
+- A rerun uses the time of the same request.
+  When Cursor answered within the window, rerun the job and keep the request comment:
+  a new request starts a second Cursor review.
+  When Cursor answered after the window or did not answer, delete the request comment and rerun the job,
+  or push a new head.
+- Fork pull requests are skipped, so they do not use the maintainer's Cursor usage.
+- A head that `cursor[bot]` pushed is skipped.
+  Thus, a review that pushes a commit cannot start a chain of reviews.
+  The next push by another author gets a review.
+- Cursor posts the review as `cursor[bot]`.
+  The maintainer handles the findings.
+  perfective/eslint-config#115 adds the automatic fix loop.
+
+When an agent opens a pull request, the description has a **Review focus** section.
+The section lists what the reviewer must check, not what the pull request does.
+For example: "The caller passes only `CURSOR_REVIEW_TOKEN`, and it grants only the permissions of the reusable job."
+Keep the section short, and include only the risks of this change.
+
+- The request comment tells Cursor to also check the points in this section.
+- The section can only add checks.
+  The review-only rules come from the reusable workflow on `main` of `perfective/ts.build`.
+  A pull request description cannot change them.
+- Renovate writes the descriptions of its pull requests, so Renovate pull requests have no Review focus section.
+- If a pull request has no Review focus section, Cursor does a general review.
+
+### Workflow Change
+
+`workflow-change.yaml` calls `reusable-workflow-change.yaml` of `perfective/ts.build`
+at the same commit as `ci.yaml`.
+The caller has no `paths` filter.
+It passes no secrets and does not use `secrets: inherit`.
+The caller job does not set `environment` and sets no concurrency group.
+The reusable job keeps `workflow-change-<number>`, with `cancel-in-progress: false` and `queue: max`.
+A later push does not cancel the run that adds the `workflow-change` label.
+The caller has no `pull_request_review` or `pull_request_review_comment` trigger.
+The caller grants `contents: read`, `pull-requests: write`, and `issues: write`.
+The check is `flag / Flag workflow changes`.
+`watched_path` in the reusable workflow is the only list of watched paths:
+`.github/workflows/**`, `.claude/**`, `.agents/**`, `.cursor/**`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`,
+`renovate.json`, and `.github/CODEOWNERS`.
+The job passes when the head changes none of them.
+It runs on each pull request.
+A pull request from a branch in this repository runs its own version of its `pull_request` workflows,
+with the repository secrets.
+The agent configuration on a pull request branch also changes what the agents do:
+
+- On a pull request event, the Claude action restores `.claude/`, `.mcp.json`, `CLAUDE.md`, and `AGENTS.md`
+  from the base branch, for each value of `restrict_untrusted_prs`.
+  That input does not turn off this restore.
+  For an untrusted pull request author, it also turns off git hooks and Git LFS downloads, adds the denied commands,
+  and restores the tool config: `.npmrc`, `bunfig.toml`, `node_modules`, and the command fields of `package.json`.
+  But `.claude/skills` is a link to `.agents/skills`, so Claude loads the skills of the pull request branch.
+- A Publish PR run that starts from the release issue has no pull request context, so the action restores nothing.
+  Thus, a hook in `.claude/settings.json` on the `publish-vX.Y.Z` branch runs in that run, with the App token.
+- Cursor reads `.cursor/` and `AGENTS.md` from the pull request head.
+- Renovate reads `renovate.json` from `main`, so a change takes effect after the merge.
+- `.github/CODEOWNERS` sets who must approve a pull request when branch protection requires a code-owner review.
+  GitHub reads it from the base branch, so a change takes effect after the merge.
+  The Claude App can change it, because the file is not under `.github/workflows/`.
+
+The maintainer must examine each of these changes.
+
+- When the head changes a watched file, the job labels the pull request `workflow-change` and fails.
+  The step summary lists the changed files and the commits that change them.
+- If nobody expected the change, rotate `CLAUDE_CODE_OAUTH_TOKEN` and the other repository secrets.
+- The job uses `pull_request_target`, so it runs from the default branch (`main`),
+  also when the pull request targets a feature or backport branch.
+  It never checks out or runs pull request code, and it uses no secrets.
+  Keep it that way: a checkout of the pull request head in this job runs pull request code with a write token.
+- The job judges the head SHA of its event, not the current head of the pull request.
+  A later push that drops a watched change gets a passing run, and the `workflow-change` label stays.
+- The check does not turn green after the maintainer examines the change.
+- Do not make `flag / Flag workflow changes` a required check.
+  It fails on a watched change, so a required check would block that pull request.
 
 ## Architecture
 
@@ -341,7 +478,8 @@ An exception that the audit does not use also causes a failure.
        Write the title in the style of a commit subject.
        In the body, link the issue (`Closes #<number>`),
        summarize the changes (one list item for each rule change),
-       and list the **NEEDS HUMAN** items.
+       list the **NEEDS HUMAN** items,
+       and add a **Review focus** section (see "Cursor Review").
 
 - On an existing PR, push follow-up commits to its branch, and reply in the PR.
 - After Claude opens a PR for an issue, ask for follow-up work with `@claude` on the PR, not on the issue.
@@ -554,6 +692,11 @@ Other agents must read the `SKILL.md` files directly.
   so a later request does not cancel a waiting job.
 - `Dependency Review` uses its own `dependency-review-<number>` group and can overlap an `@claude` run on a Renovate PR.
   In that group, a new review run cancels the run that is in progress (`cancel-in-progress: true`).
+- The Cursor Review caller sets no concurrency group.
+  The reusable job keeps `cursor-review-<number>`, and a newer head cancels the waiting request.
+- The Workflow Change caller sets no concurrency group.
+  The reusable job keeps `workflow-change-<number>`, with `queue: max`.
+  A newer run does not cancel the running one, so a revert push cannot drop the label.
 
 ### Squash commit message
 
@@ -624,7 +767,9 @@ The `help wanted` label shows that a PR waits for a maintainer decision, and has
 
 A Claude issue PR is a PR that the `Claude` workflow opened for an issue
 (the author is `claude[bot]`, and the branch is `feature/issue-<number>-...` in this repository).
-`Dependency Review` is the only automated review, and no workflow reviews a PR after Claude.
+Cursor Review requests a review of each head, including a Claude issue PR.
+The maintainer handles those findings until perfective/eslint-config#115.
+`Dependency Review` reviews the dependency update.
 The maintainer reviews the `Dependency Review` results, Claude issue PRs, and Publish PRs.
 
 - Open the PR ready for review, not as a draft.
@@ -656,6 +801,11 @@ also for text that they post with `gh`, an MCP connector, or a personal token.
   The `Claude` workflow checks the raw text for the mention, including inside backticks.
   A backticked mention can start the workflow and lead to a "Claude did not run" failure.
   Refer to Claude by name when you are not requesting a run.
+- A workflow that posts under the maintainer's account also adds a signature.
+  The Cursor Review comment ends with `*Posted by GitHub Actions (Cursor Review workflow)*`.
+  Its `@cursoragent` mention starts the review, so it is the one exception to the next rule.
+- In other text, refer to the agents by name without an `@` mention.
+  The `Claude` and Publish PR workflows check the raw text for `@claude`, including text in backticks.
 
 ## Code Review Rules
 
