@@ -138,7 +138,7 @@ Common setup:
   `Publish PR` pins `actions/checkout` to `3d3c42e5aac5ba805825da76410c181273ba90b1` (`# v7`),
   `actions/setup-node` to `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (`# v7`),
   and `anthropics/claude-code-action` to `79726e053e92242dd7646f03bbe761ca2a2a6aa6` (`# v1`).
-- The Claude, Dependency Review, and Cursor Fix jobs use Node.js `26.13.1`,
+- The Claude, Dependency Review, and Cursor Fix jobs use Node.js `26.14.0`,
   the `CLAUDE_CODE_OAUTH_TOKEN` organization secret of `perfective`, and the Claude GitHub App.
   Each caller passes that secret by name.
   It stays an organization secret.
@@ -214,7 +214,7 @@ The maintainer examines it.
 
 `publish.yaml` calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`.
 The `package` job grants only `contents: read`.
-It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.13.1).
+It passes `run-tests: true` and leaves `node-version` at the default (Node.js 26.14.0).
 It sets no concurrency group and does not use `secrets: inherit`.
 `verify` reads `vars.RELEASE_SIGNING_KEYS` and `vars.RELEASE_SIGNING_GPG_KEYS` of this repository.
 A called workflow uses the `vars` of the caller, so these are not inputs.
