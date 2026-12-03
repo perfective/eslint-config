@@ -210,7 +210,7 @@ jobs:
                               return 1
                           fi
                           IFS=$'\t' read -r event path branch head_repo repo_id < <(jq -r '
-                              [.event, .path, .head_branch, .head_repository_id, .repository_id]
+                              [.event, .path, .head_branch, .head_repository.id, .repository.id]
                               | @tsv
                           ' <<<"${run}")
                           if [ "${event}" = push ] \
@@ -328,9 +328,9 @@ jobs:
                       fi
                   fi
 
-                  # The `latest` version before this publish, when this publish starts a new line.
                   # Set when the registry wait times out, so the summary below still runs.
                   registry_wait=
+                  # The `latest` version before this publish, when this publish starts a new line.
                   previous=
                   if [ "$(has_version)" = true ]; then
                       echo "::notice::${NAME}@${VERSION} is already on npm."
