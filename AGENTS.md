@@ -135,8 +135,9 @@ Common setup:
   `Publish` uses the actions pinned in `reusable-publish.yaml` for `verify` and `build`,
   and it pins the actions in the `npm` job.
   `Cursor Review` and `Workflow Change` call reusable workflows and do not check out the repository.
-  `Publish PR` pins `actions/checkout` to `3d3c42e5aac5ba805825da76410c181273ba90b1` (`# v7`).
-  It still uses `actions/setup-node@v7` and `anthropics/claude-code-action@v1`.
+  `Publish PR` pins `actions/checkout` to `3d3c42e5aac5ba805825da76410c181273ba90b1` (`# v7`),
+  `actions/setup-node` to `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (`# v7`),
+  and `anthropics/claude-code-action` to `79726e053e92242dd7646f03bbe761ca2a2a6aa6` (`# v1`).
 - The Claude, Dependency Review, and Cursor Fix jobs use Node.js `26.13.1`,
   the `CLAUDE_CODE_OAUTH_TOKEN` organization secret of `perfective`, and the Claude GitHub App.
   Each caller passes that secret by name.
