@@ -57,12 +57,23 @@ It does not create the GitHub Release.
 
 ## 1. Collect the changes
 
-The last release is the version in `package.json` (tag `v<version>`).
-`gh release view --json tagName` shows the latest GitHub Release;
-locally, `git describe --tags --abbrev=0 --match 'v*'` also works.
+The last release is the previous tag.
+`npm version` does not create a tag, so do not read that tag from `package.json`
+after this release's version is already written there.
+
+In the Publish PR workflow, `publish-pr.yaml` sets `package.json` to the new version before this skill runs.
+On a local run, use the same tag.
+The last release is:
 
 ```bash
-git log --reverse --format='%h %s%n%b' v<version>..HEAD
+git describe --tags --abbrev=0 --match 'v*'
+```
+
+Use the version in `package.json` (tag `v<version>`) only when step 3 still has to set it.
+Then `package.json` is still the last release, and that tag is the same one.
+
+```bash
+git log --reverse --format='%h %s%n%b' <last-tag>..HEAD
 ```
 
 Group the commits:
