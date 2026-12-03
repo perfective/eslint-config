@@ -229,13 +229,13 @@ The callers do not use `secrets: inherit`.
 
 Pin the full commit SHA, with a comment.
 Do not use a branch, a tag without the SHA, or a bare SHA.
-Until a release of `perfective/ts.build` contains the file,
-pin the full merge commit SHA and comment it `# main`.
-After the first release that contains the file,
-change the pin to that release's commit SHA and the comment to `# vX.Y.Z`.
+Pin the commit of a `perfective/ts.build` release tag and comment it with the version, for example `# v0.24.0`.
+Renovate reads that comment as a tag and proposes the newer releases.
+Use a `# main` pin only for a file that no release contains yet,
+and change it to the release form after the first release that contains the file.
 An update of the pin is a workflow change.
 The maintainer examines it.
-`publish-pr.yaml`, `issue-queue.yaml`, and `publish.yaml` use the same pin as `ci.yaml`.
+All callers use the same pin.
 
 ### Publish caller
 
@@ -258,9 +258,7 @@ It runs in the `npm` environment, with the `publish` concurrency group (`queue: 
 It does not check out or install the repository.
 The `verify` and `build` jobs of different tags still run at the same time.
 
-Pin `reusable-publish.yaml` with the same rule as the other callers.
-Until a release of `perfective/ts.build` contains the file,
-pin the full commit SHA of `main` and comment it `# main`.
+Pin `reusable-publish.yaml` with the same rule and the same release as the other callers.
 
 ### Cursor Review
 
