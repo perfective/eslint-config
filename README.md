@@ -10,9 +10,9 @@ In addition to the core [ESLint rules](https://eslint.org/docs/latest/rules/),
 and [ESlint Stylistic](https://eslint.style) plugin rules,
 `@perfective/eslint-config` includes configurations for the ESLint plugins:
 
+- [`@eslint-community/eslint-plugin-eslint-comments`](https://eslint-community.github.io/eslint-plugin-eslint-comments/);
 - [`eslint-plugin-array-func`](https://github.com/freaktechnik/eslint-plugin-array-func);
 - [`eslint-plugin-cypress`](https://github.com/cypress-io/eslint-plugin-cypress) _(optional)_;
-- [`@eslint-community/eslint-plugin-eslint-comments`](https://eslint-community.github.io/eslint-plugin-eslint-comments/);
 - [`eslint-plugin-import-x`](https://github.com/un-ts/eslint-plugin-import-x);
 - [`eslint-plugin-jest`](https://github.com/jest-community/eslint-plugin-jest) _(optional)_;
 - [`eslint-plugin-jest-dom`](https://github.com/testing-library/eslint-plugin-jest-dom) _(optional)_;
