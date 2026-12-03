@@ -709,16 +709,30 @@ Release procedure:
       for up to 40 minutes.
       npm can accept a publish and show it only after its publish-time scan,
       and the next publish must select its dist-tag from the state after this one.
-      `npm publish` writes the pending record as soon as it returns, including when it exits with an error.
+      The job writes the pending record as soon as `npm publish` returns.
+      A 4xx rejection removes it
+      (`E401`, `ENEEDAUTH`, `E404`, `E403`, `E400`, and `E422`),
+      except `E403` for "cannot publish over the previously published versions",
+      which means npm already has the version.
+      A lost response keeps the record
+      (`ETIMEDOUT`, `ECONNRESET`, `EAI_AGAIN`, and `E5xx`).
       The upload uses `if: always()`, so a cancellation still uploads the record.
       The record is removed when the registry shows the version and its dist-tag.
+      When a lost response kept a record that starts a new line,
+      the record stores the previous `latest`.
+      The job writes the LTS commands before it exits,
+      and the next publish writes them again before it deletes the record.
       When the wait times out, the job writes the step summary from the expected registry state
       (this version and its dist-tag), then fails.
       The summary says to confirm that the dist-tag has moved before `npm deprecate`,
       because the previous version stays supported while it still holds that tag.
       The next publish accepts a record only from a `push` of `publish.yaml`
       for a `v*` tag in this repository.
-      It waits until the registry shows both before it selects a dist-tag.
+      `refs/tags/` plus that name must exist and point at the run's commit.
+      A branch whose name starts with `v` is not accepted.
+      A rerun keeps the same run id, so the record of an earlier attempt is accepted.
+      The job waits until the registry shows both the version and its dist-tag
+      before it selects a dist-tag.
       A version that is listed while its dist-tag still points elsewhere
       is polled until the 40-minute deadline, and the error names the last tag value.
       A record of this version is waited on, and this job does not publish that version again.
@@ -731,6 +745,8 @@ Release procedure:
       Delete it:
       `gh api --method DELETE repos/perfective/eslint-config/actions/artifacts/<id>`
     - A rerun of the job first waits up to 5 minutes for an earlier attempt's publish to appear.
+      If that wait ends and the registry read fails, the job stops.
+      It does not publish from the registry data taken before the wait.
       When the version appears, the job skips the publish and writes the deprecation command.
       The wait is short, because it holds the `publish` lock,
       also after an attempt that failed before the publish.

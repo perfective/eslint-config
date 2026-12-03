@@ -58,7 +58,7 @@ jobs:
             # A rerun skips the version npm already has.
             # The step keeps the `publish` lock until npm shows the new version with its dist-tag.
             # npm can accept a publish and show it only after its publish-time scan.
-            # `npm publish` records the version and dist-tag before that wait.
+            # The job records the version and dist-tag before that wait.
             # The next publish waits until npm shows both before it selects a dist-tag.
             # This step has no `timeout-minutes`.
             - name: Publish package
@@ -72,7 +72,6 @@ jobs:
                   ATTEMPT: ${{ github.run_attempt }}
                   GH_TOKEN: ${{ github.token }}
                   REPO: ${{ github.repository }}
-                  RUN_ID: ${{ github.run_id }}
               run: |
                   set -euo pipefail
                   if [ "$(jq -r '.name' dist/package.json)" != "${NAME}" ] \
@@ -173,25 +172,100 @@ jobs:
                           console.log(semver.gt(process.argv[2], process.argv[3]));
                       ' "${semver}" "$1" "$2"
                   }
+                  # Echoes the commit of refs/tags/$1.
+                  # Returns 1 when that tag does not exist, and 2 when GitHub cannot be read.
+                  tag_commit_sha() {
+                      local ref_json obj_type obj_sha status=0
+                      ref_json="$(gh api "repos/${REPO}/git/ref/tags/${1}" 2>tag-ref.err)" || status=$?
+                      if [ "${status}" != 0 ]; then
+                          if grep -q '404' tag-ref.err || grep -q 'Not Found' tag-ref.err \
+                              || grep -q 'Not Found' <<<"${ref_json}"; then
+                              return 1
+                          fi
+                          return 2
+                      fi
+                      obj_type="$(jq -r '.object.type' <<<"${ref_json}")" || return 2
+                      obj_sha="$(jq -r '.object.sha' <<<"${ref_json}")" || return 2
+                      if [ "${obj_type}" = tag ]; then
+                          obj_sha="$(gh api --jq '.object.sha' "repos/${REPO}/git/tags/${obj_sha}")" || return 2
+                      fi
+                      if [ -z "${obj_sha}" ] || [ "${obj_sha}" = null ]; then
+                          return 2
+                      fi
+                      echo "${obj_sha}"
+                  }
+                  # Prints each version below the highest supported version that no supported dist-tag points to,
+                  # and that is not $1.
+                  # Prereleases above it (for example, `next`) stay.
+                  unsupported() {
+                      node -e '
+                          const semver = require(process.argv[1]);
+                          const meta = JSON.parse(process.argv[2]);
+                          const supported = new Set(Object.entries(meta["dist-tags"])
+                              .filter(([tag]) => tag === "latest" || tag.startsWith("lts-"))
+                              .map(([, version]) => version));
+                          if (supported.size === 0) {
+                              throw new Error("No latest or lts-* dist-tag.");
+                          }
+                          if (process.argv[3] !== "") {
+                              supported.add(process.argv[3]);
+                          }
+                          const highest = semver.rsort([...supported])[0];
+                          console.log(semver.sort(meta.versions)
+                              .filter(version => semver.lt(version, highest) && !supported.has(version))
+                              .join(" || "));
+                      ' "${semver}" "${meta}" "$1"
+                  }
+                  deprecate_command() {
+                      if [ -z "$1" ]; then
+                          echo "No version needs a deprecation."
+                      else
+                          echo '```sh'
+                          echo "npm deprecate '${NAME}@$1' \\"
+                          echo "    'Unsupported. Use ${NAME}@latest or an lts-* dist-tag.'"
+                          echo '```'
+                      fi
+                  }
+                  # Writes the LTS commands for a new line.
+                  # $1 is the published version. $2 is the `latest` it displaced.
+                  append_previous_line() {
+                      local published="$1" displaced="$2" keep displaced_tag
+                      keep="$(unsupported "${displaced}")" || return 1
+                      displaced_tag="$(lts_tag_of "${displaced}")" || return 1
+                      echo "${published} starts a new line."
+                      echo "To keep the previous line as LTS, give ${displaced} its dist-tag first,"
+                      echo "then deprecate the versions without ${displaced}:"
+                      echo
+                      echo '```sh'
+                      echo "npm dist-tag add '${NAME}@${displaced}' ${displaced_tag}"
+                      echo '```'
+                      echo
+                      deprecate_command "${keep}"
+                      echo
+                      echo "To end the previous line, deprecate ${displaced} too:"
+                      echo
+                  }
 
                   # The newest unexpired `npm-publish-pending` artifact from a publish of a `v*` tag.
+                  # A rerun keeps the run id, so an earlier attempt of this run is included.
                   # A timeout there released the `publish` lock while npm still hid that version.
                   # A record from another workflow, branch, or fork is ignored.
+                  # `refs/tags/` plus the head branch must point at the run's commit.
                   # This job waits until the registry shows that version and dist-tag,
                   # and it does not select a dist-tag before then.
                   await_pending_publish() {
                       local list candidates candidate id run_id version tag state deadline next observed
-                      local run event path branch head_repo repo_id
+                      local run event path branch head_repo repo_id head_sha tag_sha tag_status
+                      local record_previous
                       if ! list="$(gh api \
                           "repos/${REPO}/actions/artifacts?name=npm-publish-pending&per_page=100")"; then
                           echo "::error::GitHub cannot list a pending npm publish."
                           return 1
                       fi
-                      candidates="$(jq -c --arg run "${RUN_ID}" '
+                      candidates="$(jq -c '
                           [.artifacts[]
                             | select(.name == "npm-publish-pending")
                             | select(.expired | not)
-                            | select((.workflow_run.id | tostring) != $run)
                             | select(.workflow_run.head_repository_id == .workflow_run.repository_id)]
                           | sort_by(.created_at)
                           | reverse
@@ -209,14 +283,29 @@ jobs:
                                   "This job does not select a dist-tag."
                               return 1
                           fi
-                          IFS=$'\t' read -r event path branch head_repo repo_id < <(jq -r '
-                              [.event, .path, .head_branch, .head_repository.id, .repository.id]
+                          IFS=$'\t' read -r event path branch head_repo repo_id head_sha < <(jq -r '
+                              [.event, .path, .head_branch, .head_repository.id, .repository.id,
+                                  (.head_sha // "")]
                               | @tsv
                           ' <<<"${run}")
+                          # A `v*` branch is not a tag. The ref must point at this run's commit.
+                          tag_status=1
+                          tag_sha=
                           if [ "${event}" = push ] \
                               && [ "${path}" = .github/workflows/publish.yaml ] \
                               && [[ "${branch}" == v* ]] \
-                              && [ "${head_repo}" = "${repo_id}" ]; then
+                              && [ "${head_repo}" = "${repo_id}" ] \
+                              && [ -n "${head_sha}" ]; then
+                              tag_status=0
+                              tag_sha="$(tag_commit_sha "${branch}")" || tag_status=$?
+                              if [ "${tag_status}" -gt 1 ]; then
+                                  echo "::error::GitHub cannot read refs/tags/${branch}" \
+                                      "(artifact ${id}, run ${run_id})." \
+                                      "This job does not select a dist-tag."
+                                  return 1
+                              fi
+                          fi
+                          if [ "${tag_status}" = 0 ] && [ "${tag_sha}" = "${head_sha}" ]; then
                               break
                           fi
                           id=
@@ -230,11 +319,11 @@ jobs:
                               "(artifact ${id}, run ${run_id})."
                           return 1
                       fi
-                      if ! read -r version tag < <(python3 -c '
+                      if ! read -r version tag record_previous < <(python3 -c '
                   import json, sys, zipfile
                   with zipfile.ZipFile(sys.argv[1]) as archive:
                       record = json.loads(archive.read(archive.namelist()[0]))
-                  print(record["version"], record["dist_tag"])
+                  print(record["version"], record["dist_tag"], record.get("previous") or "")
                   ' pending.zip); then
                           echo "::error::The pending npm publish record cannot be read" \
                               "(artifact ${id}, run ${run_id})."
@@ -268,9 +357,27 @@ jobs:
                               return 1
                           fi
                       }
+                      # A lost response stored the `latest` this version displaced.
+                      # Write those commands before the record is deleted.
+                      confirm_pending() {
+                          local listed=""
+                          if [ -n "${record_previous}" ]; then
+                              {
+                                  echo "### Deprecate the unsupported versions"
+                                  echo
+                                  echo "${version} is on npm with ${tag}."
+                                  echo "Run these commands before the next publish moves ${tag}."
+                                  echo
+                                  append_previous_line "${version}" "${record_previous}" || return 1
+                                  listed="$(unsupported '')" || return 1
+                                  deprecate_command "${listed}"
+                              } >> "${GITHUB_STEP_SUMMARY}" || return 1
+                          fi
+                          delete_pending
+                      }
                       state="$(pending_state)"
                       if [ "${state}" = ready ]; then
-                          delete_pending || return
+                          confirm_pending || return
                           return 0
                       fi
                       # The version can appear before its dist-tag moves.
@@ -288,7 +395,7 @@ jobs:
                               meta="${next}"
                               state="$(pending_state)"
                               if [ "${state}" = ready ]; then
-                                  delete_pending || return
+                                  confirm_pending || return
                                   return 0
                               fi
                               if [ "${state}" = tag ]; then
@@ -325,10 +432,14 @@ jobs:
                       echo "::notice::Attempt ${ATTEMPT}:" \
                           "waiting up to 5 minutes for an earlier publish of ${VERSION}."
                       if ! wait_for '' 5; then
-                          # A failed read keeps the last `meta`. The summary still has to parse it.
-                          if next="$(metadata)"; then
-                              meta="${next}"
+                          # Do not publish from the snapshot taken before this wait.
+                          if ! next="$(metadata)"; then
+                              echo "::error::The registry read failed after the wait" \
+                                  "for an earlier publish of ${VERSION}." \
+                                  "This job does not publish from the data taken before the wait."
+                              exit 1
                           fi
+                          meta="${next}"
                       fi
                   fi
 
@@ -400,14 +511,47 @@ jobs:
                       fi
                       echo "::notice::Publishing ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
                       # npm can accept the version and still exit with an error, for example a response timeout.
-                      # The record is written before any later command,
+                      # The job writes the record before any later command,
                       # so a failure or a cancellation can still upload it.
+                      # A 4xx rejection removes it. A lost response keeps it.
                       publish_status=0
-                      npm publish --provenance --ignore-scripts --tag "${dist_tag}" ./dist || publish_status=$?
+                      set +e
+                      npm publish --provenance --ignore-scripts --tag "${dist_tag}" ./dist \
+                          > >(tee npm-publish.out) 2> >(tee npm-publish.err >&2)
+                      publish_status=$?
+                      set -e
+                      wait || true
                       mkdir -p npm-publish-pending
-                      jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" \
-                          '{version:$version, dist_tag:$dist_tag}' > npm-publish-pending/pending.json
+                      jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" --arg previous "${previous}" \
+                          '{version:$version, dist_tag:$dist_tag, previous:$previous}' \
+                          > npm-publish-pending/pending.json
+                      if [ "${publish_status}" != 0 ] \
+                          && ! grep -q 'cannot publish over the previously published versions' npm-publish.err \
+                          && grep -Eq 'code E(401|NEEDAUTH|404|403|400|422)([^0-9]|$)' npm-publish.err; then
+                          rm -f npm-publish-pending/pending.json
+                          echo "::error::npm rejected ${NAME}@${VERSION} (${publish_status})." \
+                              "The pending record is removed, so a later publish is not blocked."
+                          exit 1
+                      fi
                       if [ "${publish_status}" != 0 ]; then
+                          if [ -n "${previous}" ]; then
+                              # `meta` is still the read from before this publish.
+                              # The commands name the versions that are unsupported after this publish.
+                              meta="$(jq --arg v "${VERSION}" --arg t "${dist_tag}" \
+                                  '.versions |= (. + [$v] | unique) | .["dist-tags"][$t] = $v' <<<"${meta}")"
+                              {
+                                  echo "npm accepted ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
+                                  echo "The registry has not shown it yet."
+                                  echo "Confirm that ${dist_tag} has moved to ${VERSION} before you run npm deprecate."
+                                  echo "The previous version stays supported while it still holds ${dist_tag}."
+                                  echo
+                                  echo "### Deprecate the unsupported versions"
+                                  echo
+                                  append_previous_line "${VERSION}" "${previous}" || exit 1
+                                  listed="$(unsupported '')" || exit 1
+                                  deprecate_command "${listed}"
+                              } >> "${GITHUB_STEP_SUMMARY}" || exit 1
+                          fi
                           echo "::error::npm publish exited ${publish_status} for ${NAME}@${VERSION}." \
                               "npm may already have accepted the version." \
                               "The pending record stays," \
@@ -429,38 +573,6 @@ jobs:
                   # The command names the exact versions of this state, not a range:
                   # a range such as `>1.3.2 <2.1.0` would also deprecate a 1.3.3
                   # that a later run publishes to `lts-v1`.
-                  # Prints each version below the highest supported version that no supported dist-tag points to,
-                  # and that is not $1.
-                  # Prereleases above it (for example, `next`) stay.
-                  unsupported() {
-                      node -e '
-                          const semver = require(process.argv[1]);
-                          const meta = JSON.parse(process.argv[2]);
-                          const supported = new Set(Object.entries(meta["dist-tags"])
-                              .filter(([tag]) => tag === "latest" || tag.startsWith("lts-"))
-                              .map(([, version]) => version));
-                          if (supported.size === 0) {
-                              throw new Error("No latest or lts-* dist-tag.");
-                          }
-                          if (process.argv[3] !== "") {
-                              supported.add(process.argv[3]);
-                          }
-                          const highest = semver.rsort([...supported])[0];
-                          console.log(semver.sort(meta.versions)
-                              .filter(version => semver.lt(version, highest) && !supported.has(version))
-                              .join(" || "));
-                      ' "${semver}" "${meta}" "$1"
-                  }
-                  deprecate_command() {
-                      if [ -z "$1" ]; then
-                          echo "No version needs a deprecation."
-                      else
-                          echo '```sh'
-                          echo "npm deprecate '${NAME}@$1' \\"
-                          echo "    'Unsupported. Use ${NAME}@latest or an lts-* dist-tag.'"
-                          echo '```'
-                      fi
-                  }
                   if [ "${registry_wait}" = timeout ]; then
                       # `meta` is the last successful read, from before this version was visible.
                       # The commands name the versions that are unsupported after this publish.
@@ -484,20 +596,7 @@ jobs:
                       echo
                       if [ -n "${previous}" ]; then
                           # A new line takes `latest`, and the previous line has no `lts-*` dist-tag yet.
-                          keep="$(unsupported "${previous}")"
-                          previous_tag="$(lts_tag_of "${previous}")"
-                          echo "${VERSION} starts a new line."
-                          echo "To keep the previous line as LTS, give ${previous} its dist-tag first,"
-                          echo "then deprecate the versions without ${previous}:"
-                          echo
-                          echo '```sh'
-                          echo "npm dist-tag add '${NAME}@${previous}' ${previous_tag}"
-                          echo '```'
-                          echo
-                          deprecate_command "${keep}"
-                          echo
-                          echo "To end the previous line, deprecate ${previous} too:"
-                          echo
+                          append_previous_line "${VERSION}" "${previous}"
                       fi
                       deprecate_command "${all}"
                   } >> "${GITHUB_STEP_SUMMARY}"
@@ -510,7 +609,8 @@ jobs:
                       exit 1
                   fi
 
-            # The file is written as soon as `npm publish` returns, and removed when the registry shows the version.
+            # The job writes the file as soon as `npm publish` returns.
+            # A 4xx rejection removes it. The registry wait removes it when the version and its dist-tag are shown.
             # `always()` also runs when the job is cancelled. A missing file uploads nothing.
             - name: Record a pending publish
               if: always()
