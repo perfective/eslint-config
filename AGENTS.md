@@ -235,10 +235,7 @@ After the first release that contains the file,
 change the pin to that release's commit SHA and the comment to `# vX.Y.Z`.
 An update of the pin is a workflow change.
 The maintainer examines it.
-`publish-pr.yaml` and `issue-queue.yaml` pin the merge commit that added
-`reusable-publish-pr.yaml` and `reusable-issue-queue.yaml`, commented `# main`.
-The other callers keep their pin until a release of `perfective/ts.build` contains their files.
-`publish.yaml` uses the same pin as `ci.yaml`.
+`publish-pr.yaml`, `issue-queue.yaml`, and `publish.yaml` use the same pin as `ci.yaml`.
 
 ### Publish caller
 

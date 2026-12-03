@@ -25,7 +25,7 @@ jobs:
             id-token: write # Claude GitHub App token (its PRs trigger CI, unlike GITHUB_TOKEN)
             actions: read # Read the CI results of the Publish PR
             checks: read # Read check runs for `gh pr checks`
-        uses: perfective/ts.build/.github/workflows/reusable-publish-pr.yaml@11424f6b93686da30421a8fab708b8cf2182445c # main
+        uses: perfective/ts.build/.github/workflows/reusable-publish-pr.yaml@f9112ccf2cd89dd7a044e34104519ca817fdbd0f # main
         with:
             package-name: '@perfective/eslint-config'
             # The same verification inputs as `claude.yaml`. Publish PR has no WebFetch rules.
