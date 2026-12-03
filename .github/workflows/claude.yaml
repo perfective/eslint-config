@@ -16,7 +16,7 @@ jobs:
             issues: write
             id-token: write
             actions: read
-        uses: perfective/ts.build/.github/workflows/reusable-claude.yaml@fb44537864da43ddbd2cf63e520d119e5c7e60e3 # main
+        uses: perfective/ts.build/.github/workflows/reusable-claude.yaml@c2acd326be9963282d2867fb1f35d3a21af56b45 # main
         with:
             package-name: '@perfective/eslint-config'
             verify-scripts: 'lint lint:build test test:build dist'
