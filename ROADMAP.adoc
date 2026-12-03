@@ -6,13 +6,6 @@ Recheck the referenced files before acting and remove resolved items.
 
 == Package metadata
 
-`package.json` declares `eslint-plugin-rxjs-x` as a peer and development dependency,
-but `peerDependenciesMeta` marks the old `eslint-plugin-rxjs` name as optional.
-The public sub-path remains `rxjs`, and its plugin namespace is `rxjs-x`.
-The maintainer requested that the metadata mismatch be recorded for a separate fix.
-
-Proposed follow-up: align the optional peer key in the manifest and lockfile,
-then inspect the generated `dist/package.json`.
 Consider a focused packaging check that optional peer metadata keys exist in `peerDependencies`
 and that every declared sub-path points to generated JavaScript and declaration files.
 The existing rule audit checks rules and their docs, not these packaging relationships.
@@ -20,13 +13,11 @@ The existing rule audit checks rules and their docs, not these packaging relatio
 == Import resolver
 
 `eslint-plugin-import-x` replaced `eslint-plugin-import` (issue #48),
-but `eslint-import-resolver-typescript` stays on v3.10.1
-and `src/config/import/import-config.ts` uses the legacy `import-x/resolver` setting.
-The maintainer requested a separate pull request for the resolver update, if possible.
+and `eslint-import-resolver-typescript` is on v4,
+but `src/config/import/import-config.ts` still uses the legacy `import-x/resolver` setting.
 
-Proposed follow-up: upgrade `eslint-import-resolver-typescript` to v4
-and move the setting to `import-x/resolver-next` (`createTypeScriptImportResolver()`),
-updating the peer dependency range, the lockfile, and the import rule documentation.
+Proposed follow-up: move the setting to `import-x/resolver-next` (`createTypeScriptImportResolver()`),
+and update the import rule documentation.
 
 == Release and maintenance policy alignment
 
@@ -40,17 +31,6 @@ while the root guide and single-dependency skill omit that category from their o
 Align those lists when revising the maintenance workflow.
 The manifest pins ESLint plugins but still uses ranges for several development tools;
 clarify the scope of the root guide's exact-version requirement before changing those ranges.
-
-[[automated-pr-review]]
-== Automated PR review
-
-The Codex review loop is removed, so no workflow reviews Renovate PRs or Claude issue PRs after Claude.
-
-* Choose a second reviewer that runs on subscription pricing.
-Cursor Bugbot and Cursor Automations bill outside the seat usage, so they do not qualify.
-The Cursor CLI in GitHub Actions qualifies only if a test run with `CURSOR_API_KEY` uses the included usage.
-Otherwise, use a review-only Claude job.
-* Then add a fix loop for the findings (Claude fixes in rounds 1 and 2) and resolve the fixed threads.
 
 == Agent guidance maintenance
 

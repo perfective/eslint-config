@@ -13,7 +13,7 @@ and https://eslint.style[ESLint Stylistic] plugin rules,
 * `link:https://github.com/freaktechnik/eslint-plugin-array-func[eslint-plugin-array-func]`;
 * `link:https://github.com/cypress-io/eslint-plugin-cypress[eslint-plugin-cypress]` _(optional)_;
 * `link:https://eslint-community.github.io/eslint-plugin-eslint-comments/[@eslint-community/eslint-plugin-eslint-comments]`;
-* `link:https://github.com/import-js/eslint-plugin-import[eslint-plugin-import]`;
+* `link:https://github.com/un-ts/eslint-plugin-import-x[eslint-plugin-import-x]`;
 * `link:https://github.com/jest-community/eslint-plugin-jest[eslint-plugin-jest]` _(optional)_;
 * `link:https://github.com/testing-library/eslint-plugin-jest-dom[eslint-plugin-jest-dom]` _(optional)_;
 * `link:https://github.com/gajus/eslint-plugin-jsdoc[eslint-plugin-jsdoc]`;
@@ -37,6 +37,8 @@ from issues that will be fixed automatically.
 IMPORTANT: `@perfective/eslint-config` only support ES module syntax.
 If your project uses CommonJS by default
 you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it in ESM mode.
+
+NOTE: `@perfective/eslint-config` requires ESLint v10 and Node.js `^22.22.2 || >=24.15.0`.
 
 . Install `@perfective/eslint-config` as a dev dependency:
 +
@@ -180,6 +182,9 @@ a nominal type for glob patterns.
 — a glob pattern for JSX files.
 ** `typescriptFiles: Glob[]`
 — a list of glob patterns for TypeScript source files.
+** `ecmaFiles: Glob[]`
+— a list of glob patterns for JavaScript and TypeScript files.
+The global language options, the `eslint` rules, and the required plugin configs apply only to these files.
 ** `tsxFiles: Glob`
 — a glob pattern for TSX files.
 ** `typescriptDeclarationFiles: Glob`
@@ -207,6 +212,9 @@ Cypress uses to load test files.
 ** `typescriptLanguageOptions(): Linter.LanguageOptions`
 — creates ESLint `languageOptions` object for TypeScript files.
 +
+Each of these functions sets `globals` to the browser and Node.js (ES module) globals
+from the `link:https://github.com/sindresorhus/globals[globals]` package, all `'readonly'`.
++
 * `type LinterConfig = Linter.Config | (() => Linter.Config)`
 — an ESLint flat config or a function that returns one.
 ** `linterConfig(config: LinterConfig): Linter.Config`
@@ -230,9 +238,9 @@ Overrides some rules for `perfectiveEslintConfig` for compatibility with Cypress
 === `@perfective/eslint-config/import`
 
 * `interface ImportNoExtraneousDependencies`
-— configuration options for the `import/no-extraneous-dependencies` rule.
+— configuration options for the `import-x/no-extraneous-dependencies` rule.
 ** `importNoExtraneousDependencies(overrides: Partial<ImportNoExtraneousDependencies> = {}): ImportNoExtraneousDependencies`
-— returns configuration options for the `import/no-extraneous-dependencies` rule.
+— returns configuration options for the `import-x/no-extraneous-dependencies` rule.
 
 === `@perfective/eslint-config/jest`
 
@@ -269,8 +277,9 @@ Allows to splice `internal` scope packages imports between the global and relati
 
 === `@perfective/eslint-config/typescript-eslint`
 
-* `typescriptEslintDependentConfig(plugin: ESLint.Plugin, rules: Linter.RulesRecord, files: Glob[] = typescriptFiles): Linter.Config`
-— a function to create a flat config for a given `plugin` that requires TypeScript ESLint plugin.
+* `typescriptEslintDependentConfig(plugins: Record<string, ESLint.Plugin>, rules: Linter.RulesRecord, files: Glob[] = typescriptFiles): Linter.Config`
+— a function to create a flat config for the given `plugins` (keyed by their namespace)
+with rules that require TypeScript ESLint plugin.
 +
 * `interface TypescriptEslintNamingConvention`
 — configuration options for the
@@ -292,8 +301,9 @@ Allows to splice `internal` scope packages imports between the global and relati
 
 * `interface UnicornPreventAbbreviations`
 — configuration options for the
-`link:https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prevent-abbreviations.md[unicorn/prevent-abbreviation]` rule.
+`link:https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/name-replacements.md[unicorn/name-replacements]` rule
+(previously `unicorn/prevent-abbreviations`).
 ** `type UnicornPreventAbbreviationReplacements`
-— nominal type for the `replacements` option of the `unicorn/prevent-abbreviation` rule.
+— nominal type for the `replacements` option of the `unicorn/name-replacements` rule.
 ** `unicornPreventAbbreviations(replacements: UnicornPreventAbbreviationReplacements = {}, options: Partial<Pick<UnicornPreventAbbreviations, 'checkProperties'>> = {}): UnicornPreventAbbreviations`
-— creates configuration for the `unicorn/prevent-abbreviation` rule with the given replacements and options.
+— creates configuration for the `unicorn/name-replacements` rule with the given replacements and options.
