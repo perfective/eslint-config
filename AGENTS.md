@@ -714,9 +714,13 @@ Release procedure:
       The record is removed when the registry shows the version and its dist-tag.
       When the wait times out, the job writes the step summary from the expected registry state
       (this version and its dist-tag), then fails.
+      The summary says to confirm that the dist-tag has moved before `npm deprecate`,
+      because the previous version stays supported while it still holds that tag.
       The next publish accepts a record only from a `push` of `publish.yaml`
       for a `v*` tag in this repository.
       It waits until the registry shows both before it selects a dist-tag.
+      A version that is listed while its dist-tag still points elsewhere
+      is polled until the 40-minute deadline, and the error names the last tag value.
       A record of this version is waited on, and this job does not publish that version again.
       When npm rejects the version after its scan, or a record stays
       (the dist-tag does not point at the recorded version, or the delete failed),

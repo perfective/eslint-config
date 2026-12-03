@@ -180,7 +180,7 @@ jobs:
                   # This job waits until the registry shows that version and dist-tag,
                   # and it does not select a dist-tag before then.
                   await_pending_publish() {
-                      local list candidates candidate id run_id version tag state deadline next
+                      local list candidates candidate id run_id version tag state deadline next observed
                       local run event path branch head_repo repo_id
                       if ! list="$(gh api \
                           "repos/${REPO}/actions/artifacts?name=npm-publish-pending&per_page=100")"; then
@@ -273,11 +273,11 @@ jobs:
                           delete_pending || return
                           return 0
                       fi
+                      # The version can appear before its dist-tag moves.
+                      # Poll until the deadline, and name the last tag value if it still differs.
+                      observed=
                       if [ "${state}" = tag ]; then
-                          echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it" \
-                              "(artifact ${id}, run ${run_id})." \
-                              "This job does not select a dist-tag."
-                          return 1
+                          observed="$(jq -r --arg tag "${tag}" '.["dist-tags"][$tag] // empty' <<<"${meta}")"
                       fi
                       echo "::notice::Waiting until npm shows ${version} with ${tag}" \
                           "(artifact ${id}, run ${run_id})" \
@@ -292,16 +292,20 @@ jobs:
                                   return 0
                               fi
                               if [ "${state}" = tag ]; then
-                                  echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it" \
-                                      "(artifact ${id}, run ${run_id})." \
-                                      "This job does not select a dist-tag."
-                                  return 1
+                                  observed="$(jq -r --arg tag "${tag}" '.["dist-tags"][$tag] // empty' <<<"${meta}")"
                               fi
                           fi
                           if [ "${SECONDS}" -ge "${deadline}" ]; then
-                              echo "::error::After 40 minutes, npm does not show ${version} with ${tag}" \
-                                  "(artifact ${id}, run ${run_id})." \
-                                  "This job does not select a dist-tag from stale registry data."
+                              if [ "${state}" = tag ]; then
+                                  echo "::error::After 40 minutes, dist-tag ${tag} points to ${observed:-nothing}," \
+                                      "not ${version}" \
+                                      "(artifact ${id}, run ${run_id})." \
+                                      "This job does not select a dist-tag."
+                              else
+                                  echo "::error::After 40 minutes, npm does not show ${version} with ${tag}" \
+                                      "(artifact ${id}, run ${run_id})." \
+                                      "This job does not select a dist-tag from stale registry data."
+                              fi
                               return 1
                           fi
                           sleep 30
@@ -465,6 +469,8 @@ jobs:
                       {
                           echo "npm accepted ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
                           echo "The registry has not shown it yet."
+                          echo "Confirm that ${dist_tag} has moved to ${VERSION} before you run npm deprecate."
+                          echo "The previous version stays supported while it still holds ${dist_tag}."
                           echo "Run the commands below before the next publish."
                           echo
                       } >> "${GITHUB_STEP_SUMMARY}"
