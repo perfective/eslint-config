@@ -22,7 +22,7 @@ npm gets the package from `./dist` (`npm publish ./dist`), not from the reposito
   Run `npm ci` in each new worktree.
   After the pull request is merged, remove the worktree with `git worktree remove <dir>`.
   Agents in GitHub Actions use the checkout the job prepared.
-  The Publish PR job updates `package.json` and `package-lock.json` before Claude starts,
+  The Publish PR job sets the version in `package.json` and `package-lock.json` before Claude starts,
   and Dependency Review can repair the lockfile before Claude starts.
   A fresh worktree from `main` would drop those edits.
 - Run all commands from the repository root: the rule audit reads files with relative paths.
@@ -116,11 +116,16 @@ This list shows which workflow runs for each event.
   It calls `reusable-workflow-change.yaml` of `perfective/ts.build`.
   The check is `flag / Flag workflow changes`.
   See "Workflow Change".
-- `Publish PR` (`publish-pr.yaml`) runs when a maintainer adds the `claude` label
+- `Publish PR` (`publish-pr.yaml`) calls `reusable-publish-pr.yaml` of `perfective/ts.build`.
+  It runs when a maintainer adds the `claude` label
   to an open issue with the title `Release @perfective/eslint-config vX.Y.Z`,
   or writes `@claude` on a Publish PR (a `publish-vX.Y.Z` branch in this repository).
+  A review or a review comment on a line does not start it.
   It prepares the Publish PR, or adds a fix-up commit to it.
   See "Releases".
+- `Issue Queue` (`issue-queue.yaml`) calls `reusable-issue-queue.yaml` of `perfective/ts.build`.
+  It runs on `issues` (`labeled`, `closed`).
+  See "Issue Queue".
 - `Publish` (`publish.yaml`) runs on a push of a `v*` tag, and publishes `./dist` to npm.
   It calls `reusable-publish.yaml` of `perfective/ts.build` for `verify` and `build`,
   and it keeps the `npm` job.
@@ -129,49 +134,56 @@ This list shows which workflow runs for each event.
 
 Common setup:
 
-- `CI`, `Claude`, `Dependency Review`, and `Cursor Fix` call reusable workflows of `perfective/ts.build`.
+- `CI`, `Claude`, `Dependency Review`, `Cursor Fix`, `Publish PR`, and `Issue Queue`
+  call reusable workflows of `perfective/ts.build`.
   Those workflows pin `actions/checkout`, `actions/setup-node`, and `anthropics/claude-code-action`
   to a commit SHA.
   `Publish` uses the actions pinned in `reusable-publish.yaml` for `verify` and `build`,
   and it pins the actions in the `npm` job.
-  `Cursor Review` and `Workflow Change` call reusable workflows and do not check out the repository.
-  `Publish PR` pins `actions/checkout` to `3d3c42e5aac5ba805825da76410c181273ba90b1` (`# v7`),
-  `actions/setup-node` to `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (`# v7`),
-  and `anthropics/claude-code-action` to `79726e053e92242dd7646f03bbe761ca2a2a6aa6` (`# v1`).
-- The Claude, Dependency Review, and Cursor Fix jobs use Node.js `26.14.0`,
+  `Cursor Review`, `Workflow Change`, and `Issue Queue` call reusable workflows
+  and do not check out the repository.
+- The Claude, Dependency Review, Cursor Fix, and Publish PR jobs use Node.js `26.14.0`,
   the `CLAUDE_CODE_OAUTH_TOKEN` organization secret of `perfective`, and the Claude GitHub App.
   Each caller passes that secret by name.
   It stays an organization secret.
   Do not copy it to a repository secret, and do not remove the organization grant.
   The callers do not use `secrets: inherit`.
-- Those three reusable workflows install with `npm ci --ignore-scripts` and `npm install --ignore-scripts`.
+- The Claude, Dependency Review, and Cursor Fix reusable workflows
+  install with `npm ci --ignore-scripts` and `npm install --ignore-scripts`.
+  `reusable-publish-pr.yaml` installs with `npm ci --ignore-scripts`.
   They set `npm_config_ignore_scripts: 'true'`.
   That suppresses lifecycle hooks such as `pretest`, `posttest`, `prepare`, and `postinstall`.
   An invoked script still runs: `npm test` runs `test`, and `npm run lint` runs `lint`.
   Each checkout sets `persist-credentials: false`.
   Each npm command of a workflow step runs through `isolated_npm`
   (`env -i` with only `PATH`, `HOME`, `CI`, and `npm_config_ignore_scripts`).
-  Each Claude job sets `--permission-mode default`, so only the allowed tools run.
+  Each of those jobs sets `--permission-mode default`, so only the allowed tools run.
 - npm publishing uses trusted publishing (OIDC). There is no npm token.
 - `main` requires signed commits.
   Claude commits only with the signed-commit tool (through the GitHub API).
-  The Claude, Dependency Review, and Cursor Fix workflows disallow `git commit` and `git push` in Claude's Bash tool.
+  The Claude, Dependency Review, Cursor Fix, and Publish PR workflows
+  disallow `git commit` and `git push` in Claude's Bash tool.
   They also disallow `git merge`, `git rebase`, and `git pull`.
   A merge commit cannot go through the signed-commit tool, so Claude does not merge or rebase in CI.
 - The workflows do not use a personal access token,
-  except Cursor Review, which posts its comment with `CURSOR_REVIEW_TOKEN`.
-  That token is a secret of the `cursor-review` environment only (see "Cursor Review").
+  except Cursor Review, which posts its comment with `CURSOR_REVIEW_TOKEN`,
+  and Issue Queue, which adds the `claude` label with `ISSUE_QUEUE_TOKEN`.
+  `CURSOR_REVIEW_TOKEN` is a secret of the `cursor-review` environment only (see "Cursor Review").
+  `ISSUE_QUEUE_TOKEN` is a secret of the `issue-queue` environment only (see "Issue Queue").
+  The caller does not set `environment`. The reusable job keeps it.
 - Workflows that `issues`, `issue_comment`, `workflow_run`, `schedule`, or `workflow_dispatch` events start
   run from the default branch.
   `Cursor Review` and `Workflow Change` use `pull_request_target`, so they also run from the default branch,
   also when the pull request targets a feature or backport branch.
   A change to these workflows has an effect only after it is on `main`
-  (`claude.yaml`, `cursor-fix.yaml`, `publish-pr.yaml`, `cursor-review.yaml`, and `workflow-change.yaml`).
+  (`claude.yaml`, `cursor-fix.yaml`, `publish-pr.yaml`, `issue-queue.yaml`,
+  `cursor-review.yaml`, and `workflow-change.yaml`).
   `dependency-review.yaml` runs on `pull_request`, so it runs the workflow file of the PR.
 
 ### Callers
 
-`ci.yaml`, `claude.yaml`, `dependency-review.yaml`, and `cursor-fix.yaml`
+`ci.yaml`, `claude.yaml`, `dependency-review.yaml`, `cursor-fix.yaml`,
+`publish-pr.yaml`, and `issue-queue.yaml`
 call reusable workflows of `perfective/ts.build`.
 Keep the caller file names `claude.yaml`, `dependency-review.yaml`, and `cursor-fix.yaml`.
 In a called workflow, GitHub records the run on the caller.
@@ -191,13 +203,28 @@ Each of those three callers passes only `CLAUDE_CODE_OAUTH_TOKEN`, by name.
 The permissions of the caller job are a ceiling.
 A reusable job can only reduce them.
 
+`publish-pr.yaml` grants `contents: write`, `pull-requests: write`, `issues: write`,
+`id-token: write`, `actions: read`, and `checks: read`.
+It passes `package-name: '@perfective/eslint-config'`,
+the same `verify-scripts` and `extra-allowed-tools` as `claude.yaml`,
+and only `CLAUDE_CODE_OAUTH_TOKEN`, by name.
+It does not pass `webfetch-domains`: Publish PR has no WebFetch rules.
+It leaves `node-version` and `model` at the defaults.
+The caller does not set `environment` or a concurrency group.
+The reusable `publish-pr` job keeps `publish-pr-<version>`, with `queue: max`.
+
+`issue-queue.yaml` grants `issues: write`.
+It passes `package-name: '@perfective/eslint-config'` and only `ISSUE_QUEUE_TOKEN`, by name.
+The caller does not set `environment` or a concurrency group.
+The reusable job keeps `environment: issue-queue` and the `issue-queue` group, with `queue: max`.
+
 The callers set no concurrency group.
 The reusable jobs keep `claude-<number>`, with `queue: max`.
 The Cursor Fix `route` job keeps `cursor-fix-route-<number>`.
 A caller does not share a concurrency group with the called workflow.
 
 The callers have no `pull_request_review` or `pull_request_review_comment` trigger.
-`Publish PR` still has those triggers, and only for a Publish PR.
+A request on a Publish PR is a PR comment (`issue_comment`).
 The callers do not use `secrets: inherit`.
 
 Pin the full commit SHA, with a comment.
@@ -208,6 +235,9 @@ After the first release that contains the file,
 change the pin to that release's commit SHA and the comment to `# vX.Y.Z`.
 An update of the pin is a workflow change.
 The maintainer examines it.
+`publish-pr.yaml` and `issue-queue.yaml` pin the merge commit that added
+`reusable-publish-pr.yaml` and `reusable-issue-queue.yaml`, commented `# main`.
+The other callers keep their pin until a release of `perfective/ts.build` contains their files.
 `publish.yaml` uses the same pin as `ci.yaml`.
 
 ### Publish caller
@@ -618,27 +648,52 @@ Release procedure:
       The general `Claude` workflow skips an issue with the `release` label,
       or with a title that starts with `Release @perfective/eslint-config v`.
       To approve the release, add the `claude` label.
-      Because of the title, this starts only `publish-pr.yaml`, which:
-        - Stops with an error if the `vX.Y.Z` tag exists,
-          or if a Publish PR from `publish-vX.Y.Z` is already merged.
-        - Continues on the `publish-vX.Y.Z` branch when it already exists, instead of starting over.
-        - Sets the version and runs `npm update`.
-        - Starts Claude to write the `CHANGELOG.adoc` section
-          and update `MIGRATION_GUIDE.adoc` when the release calls for it.
-          Claude also updates `README.adoc` and `README.md` (with the peer ranges)
-          and removes the delivered `ROADMAP.adoc` items.
-          Then Claude commits `Publish vX.Y.Z` (signed through the GitHub API)
-          and opens the PR with `Closes #N`.
-        - Fails and writes a comment on the release issue when no Publish PR is open after the Claude step.
-          To try again, remove the `claude` label and add it again.
-
-        To fix the Publish PR, add the `claude` label to the release issue again,
-        or write an `@claude` request on the Publish PR as a maintainer.
-        The workflow checks out the `publish-vX.Y.Z` branch, and Claude fixes what is wrong
-        (a failed check, `CHANGELOG.adoc`, `MIGRATION_GUIDE.adoc`, the READMEs, or `ROADMAP.adoc`)
-        in a new commit on the same PR, with the same tool allow-list as the first run.
-        Claude opens the PR when none is open, and otherwise comments on it.
-        A fix outside those files is **NEEDS HUMAN**: it stays out of the Publish PR.
+      Because of the title, this starts only `publish-pr.yaml`,
+      which calls `reusable-publish-pr.yaml` of `perfective/ts.build`.
+      Claude follows the `prepare-release` skill for the release files.
+      The `Publish vX.Y.Z` commit can change only the files in the list above.
+        - It sets the version with `npm version --no-git-tag-version`.
+          It does not run `npm update`.
+          The Publish commit ships the lockfile that was reviewed on `main`.
+        - It opens a PR from the `publish-vX.Y.Z` branch.
+          The PR has a signed Publish commit.
+          When the release issue is open, the PR body has `Closes #N`.
+        - It writes the `CHANGELOG.adoc` section.
+          It updates `MIGRATION_GUIDE.adoc` when the release calls for it.
+          It keeps `README.adoc` and `README.md` in sync with each other and with the peer ranges.
+          It removes the delivered `ROADMAP.adoc` items.
+        - The `claude` label approves the release only when its sender has write access.
+          An `@claude` follow-up also needs write access, and it writes only to the PR where it was posted.
+          The follow-up is a PR comment.
+          A review or a review comment on a line does not start the workflow.
+        - It stops if the tag exists or if the Publish PR is merged.
+          The job checks the tag, the merged PR, and the branch after it gets the `publish-pr-<version>` lock.
+          It also checks that the release issue still has the title of the same version,
+          and that the last change of its `claude` label is the addition by the sender of the run.
+          After a removal, the label of another user is a new approval, which its own run checks.
+          It checks the write access of the sender again, because the access can change while the run waits.
+          It finds the Publish PR by the owner-qualified branch.
+          A Publish PR goes into `main` or into the `vX.Y.x` branch of its version.
+          A PR into another base stops the run.
+          When more than one PR is open from the branch, the label run stops:
+          write the request as a comment on the intended PR.
+          When this check stops the run, the job does not post the retry comment.
+          Only a 404 means that the tag or the branch does not exist: any other error stops the run.
+          Thus, a run that waited in the queue continues the branch or the PR that the run ahead of it made.
+        - To continue on the same branch, remove the `claude` label from the issue and add it again,
+          or write an `@claude` request on the Publish PR as a maintainer.
+        - Each follow-up run adds one new commit on top of the Publish commit.
+          Put every fix from that run into that commit.
+          Do not rewrite earlier commits.
+          A fix outside the permitted files is **NEEDS HUMAN**: it stays out of the Publish PR.
+        - Claude opens the PR when none is open, and otherwise comments on it.
+        - The job fails when the Claude step did not run or did not succeed, also when the Publish PR is open.
+          The action reports success when Claude did not run,
+          and it sets its `conclusion` output only when Claude ran and succeeded.
+          Thus, a skipped follow-up does not pass on the PR of an earlier run.
+          The job also fails when no Publish PR is open after the run.
+          In these cases, it posts the retry comment on the issue or the PR of the request.
+          A Publish PR that was merged while the job ran is final: the job fails without the retry comment.
 
         The maintainer reviews this Publish PR (`publish-vX.Y.Z`).
 2. After CI passes, the maintainer squash-merges the Publish PR with the title `Publish vX.Y.Z`.
@@ -999,6 +1054,71 @@ The maintainer's reply on the thread is final, and then the thread is resolved.
 - The Workflow Change caller sets no concurrency group.
   The reusable job keeps `workflow-change-<number>`, with `queue: max`.
   A newer run does not cancel the running one, so a revert push cannot drop the label.
+- The Publish PR caller sets no concurrency group.
+  The reusable `publish-pr` job keeps `publish-pr-<version>`, with `queue: max`.
+- The Issue Queue caller sets no concurrency group.
+  The reusable job keeps one `issue-queue` group for all queues, with `queue: max`.
+  A job that waits sees the label that the job before it added.
+
+### Issue Queue
+
+[Issue Queue](.github/workflows/issue-queue.yaml) calls
+`reusable-issue-queue.yaml` of `perfective/ts.build`.
+It does the sub-issues of a parent issue one at a time, in their order:
+pick the next sub-issue, let Claude open its PR, land the PR, and pick the next sub-issue.
+
+- To start a queue, the maintainer adds the `claude-queue` label to the parent issue.
+  To pause it, the maintainer removes the label.
+- The start records the ordered sub-issues as the approved queue, in a comment from `github-actions[bot]`.
+  The maintainer approves only the sub-issues that existed when the label was added:
+  if the parent's timeline has a sub-issue added or removed at or after the label event, the queue does not start.
+  A retry of the same label event reuses its approval.
+  Later closes use only that list.
+  If the sub-issues change, the queue stops,
+  because a user with triage access can add sub-issues, and the maintainer's token starts the work.
+  To approve the new list, remove the `claude-queue` label and add it again.
+  GitHub records no timeline event for a new order of the sub-issues.
+  Thus, only the comparison with the approved list finds a new order, and it cannot see one made in the seconds
+  between the label event and the start.
+- When the queue starts, or when one of its sub-issues closes,
+  the job adds the `claude` label to the first open sub-issue of the approved list.
+  That label starts the [Claude workflow](#claude-workflows), which opens a PR from the current `main`.
+  The PR closes the sub-issue with `Closes #<number>`, so the merge starts the next sub-issue.
+- The job does nothing while any open sub-issue of the approved list already has the `claude` label.
+  To run a sub-issue again, remove its `claude` label and add it again.
+- A sub-issue closed as not planned also moves the queue.
+- The queue does not start or move while a sub-issue is in another repository.
+  Issue numbers are local to a repository.
+- The queue stops at a release issue
+  (the `release` label, or a title that starts with `Release @perfective/eslint-config v`).
+  The reusable workflow passes that prefix to `jq` as an argument, in lower case.
+  Like the workflows, the job matches labels and titles without case.
+  The Claude workflow skips it, and Publish PR takes the `claude` label as the approval of a release.
+- The job posts each step on the parent: the approved list, each start, each stop, and the end of the queue.
+  It trusts only the markers in comments from `github-actions[bot]`.
+- Only a sender with write access moves the queue.
+  When the job cannot read the permission of the sender, it fails.
+- Labels that `GITHUB_TOKEN` adds do not start workflows.
+  Thus, the job adds the `claude` label with the maintainer's fine-grained token, `ISSUE_QUEUE_TOKEN`.
+  The token has access to this repository only, with Issues: write.
+  Keep it only as a secret of the `issue-queue` environment, which allows only `main`.
+  The caller does not set `environment`. The reusable job keeps `environment: issue-queue`.
+- The job uses the `issues` event, so it runs from `main`.
+  It never checks out or runs repository code.
+  It reads issue titles only inside `jq`, to find release issues, and it never reads issue bodies.
+
+#### Planning an issue for the queue
+
+When an agent writes an issue with work for more than one PR, it does these steps:
+
+1. It writes one sub-issue for each PR, in the order in which the PRs land.
+   A sub-issue can depend only on the sub-issues before it.
+   Each PR starts from a `main` that has all the earlier PRs.
+2. It puts the full scope of the PR in the sub-issue body, because the sub-issue is the request for Claude.
+   The body names the earlier sub-issues that it depends on, for the reviewer.
+3. It keeps the tasks that only the maintainer can do (for example, repository settings) on the parent issue.
+4. It does not write `@claude` in the parent body or in a sub-issue body.
+   The Claude workflow starts on any label event of an issue with `@claude` in its body.
 
 ### Squash commit message
 

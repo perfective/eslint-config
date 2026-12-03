@@ -3,31 +3,54 @@ name: prepare-release
 description: >-
     Prepare the `Publish vX.Y.Z` commit for @perfective/eslint-config
     (version bump, CHANGELOG.adoc, MIGRATION_GUIDE.adoc, README updates, ROADMAP.adoc)
-    from the commits since the last release, and open it as a release pull request.
-    Use only when the maintainer asks to prepare a release.
+    from the commits since the last release.
+    Use when the maintainer asks for a local release commit,
+    and when the Publish PR workflow asks for the release files.
     On GitHub, a release issue titled `Release @perfective/eslint-config vX.Y.Z`
-    runs publish-pr.yaml instead,
+    starts publish-pr.yaml, which calls reusable-publish-pr.yaml,
     including a later fix on the existing publish branch.
+    This skill opens the pull request only in a local run.
     It never tags, releases, or publishes.
 ---
 
 # Prepare a release
 
-Run this only on the maintainer's request
-(for example, an issue that asks for the next release, labeled `claude`).
-The result is one `Publish vX.Y.Z` commit on the agent branch, opened as a release pull request.
-The agent stops there:
-merging the pull request, the signed tag, the GitHub Release, and `npm publish` stay with the maintainer.
+Use this skill when the maintainer asks for a local release commit.
+The Publish PR workflow also follows this skill for the release files.
+This skill opens the pull request only in a local run.
+In CI, the workflow prompt owns the commit and the pull request.
+
+The maintainer merges the pull request, signs the tag, creates the GitHub Release, and publishes.
 Never run `git tag`, `gh release create`, or `npm publish`, and never push to `main`.
 
 Start from the current `main`, so the release covers every merged change.
-In the `Claude` workflow, the action creates the `feature/issue-<number>-...` branch from `main` for the issue.
+A local run makes one `Publish vX.Y.Z` commit on a `publish-vX.Y.Z` branch from `main`.
+Do not use a `feature/` name for that branch.
+The workflows find a Publish PR from the `publish-vX.Y.Z` name.
 
-A release issue is an open issue titled `Release @perfective/eslint-config vX.Y.Z` with the `release` label.
-Adding the `claude` label runs `.github/workflows/publish-pr.yaml`, which opens that Publish PR.
-It also continues on an existing `publish-vX.Y.Z` branch
-(re-adding the label, or `@claude` on the Publish PR) with a fix-up commit on that PR.
-The general Claude workflow skips the release issue and the Publish PR, so do not run this skill on either.
+On GitHub, the release process is different:
+
+- A release issue is an open issue titled `Release @perfective/eslint-config vX.Y.Z` with the `release` label.
+- When the maintainer adds the `claude` label, `.github/workflows/publish-pr.yaml` runs.
+  It calls `reusable-publish-pr.yaml` of `perfective/ts.build`.
+- On that run, follow this skill for `CHANGELOG.adoc`, `MIGRATION_GUIDE.adoc`,
+  `README.adoc`, `README.md`, `ROADMAP.adoc`,
+  and the other release files that the Release process in `AGENTS.md` permits.
+  The workflow sets the version in `package.json` and `package-lock.json`.
+  Its prompt owns the commit and the pull request.
+  Do not run `git commit` or `git push` there.
+  Do not open the pull request from this skill: the workflow gives the command.
+- To continue on an existing `publish-vX.Y.Z` branch, the maintainer does one of these steps:
+    - Remove the `claude` label from the release issue, and then add it again.
+    - Post `@claude` on the Publish PR.
+
+    Then the workflow adds a fix commit to that PR.
+
+- The general Claude workflow skips the release issue and the Publish PR.
+  A release request that is not a release issue
+  (an issue that asks for the next release, labeled `claude`)
+  still runs in the general Claude workflow, on `feature/issue-<number>-...`.
+
 The maintainer signs and pushes the tag, then creates the GitHub Release manually.
 `publish.yaml` publishes the package when that signed `v*` tag is pushed.
 It does not create the GitHub Release.
@@ -73,12 +96,15 @@ The release commit from this skill does not change dependencies:
 dependency updates land before it, one per commit, through the `update-dependency` skill.
 When `npm outdated` shows pending updates, list them in the report; they do not block the release.
 
-Set the version in `package.json` and in both version fields of `package-lock.json`
+Skip this step when `package.json` already has the new version.
+`publish-pr.yaml` sets the version in `package.json` and `package-lock.json` before Claude starts.
+In that case, do not change `package.json` or `package-lock.json` again.
+
+Otherwise, set the version in `package.json` and in both version fields of `package-lock.json`
 (the root `version` and `packages[""].version`).
 Locally, `npm version <version> --no-git-tag-version` does the same.
-
-When `publish-pr.yaml` has already set that version and run `npm update`,
-leave `package.json` and `package-lock.json` as they are.
+Do not run `npm update` or `npm install`:
+the Publish commit ships the lockfile that was reviewed on `main`.
 
 Check that `peerDependencies` ranges match the installed `devDependencies` versions;
 a mismatch is **NEEDS HUMAN** (it needs its own commit before the release).
@@ -125,21 +151,29 @@ Leave the file unchanged when nothing in it was delivered.
 ```bash
 npm run lint
 npm run lint:build
+npm test
 npm run test:build
 npm run dist
 ```
 
-Commit as `Publish vX.Y.Z` with only the changed files among `package.json`, `package-lock.json`,
-`CHANGELOG.adoc`, `MIGRATION_GUIDE.adoc`, `README.adoc`, `README.md`, and `ROADMAP.adoc`.
+The `Publish vX.Y.Z` commit changes only these files:
+`package.json`, `package-lock.json`, `CHANGELOG.adoc`, `MIGRATION_GUIDE.adoc`,
+`README.adoc`, `README.md`, and `ROADMAP.adoc`.
 The commit body lists the version and why it was chosen.
-In the `Claude` workflow, commit through the signed-commit tool.
+That list is the same as the Release process in `AGENTS.md`.
+
+In a local run, commit those files as `Publish vX.Y.Z`.
+In the Publish PR workflow, do not commit in this step:
+the workflow prompt commits with the signed-commit tool.
+In the general `Claude` workflow, commit through the signed-commit tool.
 
 ## 9. Open the release pull request
 
-This section is the agent path: a local request, or the general `Claude` workflow.
-`publish-pr.yaml` opens and fixes the pull request for a release issue, and this skill does not run there.
+Open the pull request only in a local run.
+In CI, `publish-pr.yaml` gives the pull request command, so do not open it from this skill.
+On a release request in the general `Claude` workflow, that workflow's prompt opens the pull request.
 
-Open a pull request from the agent branch to `main` (not a draft):
+For a local run, open a pull request from `publish-vX.Y.Z` to `main` (not a draft):
 
 ```bash
 gh pr create --base main --title 'Publish vX.Y.Z' --body '...'
