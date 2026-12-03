@@ -26,9 +26,9 @@ jobs:
         runs-on: ubuntu-latest
         # The publish step can wait 40 minutes for a pending publish,
         # 5 minutes for an earlier attempt, and 40 minutes for this publish.
-        # The job stays up after those waits, so the step can exit and the pending record can upload.
+        # The pending record is written as soon as `npm publish` returns.
+        # The upload step uses `if: always()`, so a cancellation still uploads it.
         # The publish step has no timeout of its own.
-        # A step timeout would cancel it during a wait, before that record is written.
         timeout-minutes: 120
         environment: npm
         # One publish at a time for all tags, so two runs cannot read and move a dist-tag at the same time.
@@ -40,7 +40,7 @@ jobs:
             queue: max
         permissions:
             id-token: write # Required for OIDC (npm trusted publishing and provenance)
-            actions: write # Record a pending publish, and let the next job read it
+            actions: write # List, download, and delete a pending publish, and record one
 
         steps:
             - name: Download the package
@@ -58,10 +58,9 @@ jobs:
             # A rerun skips the version npm already has.
             # The step keeps the `publish` lock until npm shows the new version with its dist-tag.
             # npm can accept a publish and show it only after its publish-time scan.
-            # A timeout records the version and dist-tag.
+            # `npm publish` records the version and dist-tag before that wait.
             # The next publish waits until npm shows both before it selects a dist-tag.
             # This step has no `timeout-minutes`.
-            # A step timeout would cancel it during a wait, before the pending record is written.
             - name: Publish package
               working-directory: ${{ runner.temp }}
               env:
@@ -134,13 +133,17 @@ jobs:
                       jq -r --arg tag "$1" '.["dist-tags"][$tag] // empty' <<<"${meta}"
                   }
                   # Reads `meta` until npm shows VERSION (and the dist-tag $1 at VERSION, when $1 is set),
-                  # for at most $2 minutes. A failed read during the wait is retried.
+                  # for at most $2 minutes. A failed read during the wait is retried and does not clear `meta`.
                   wait_for() {
                       local deadline=$((SECONDS + $2 * 60))
+                      local next
                       while true; do
-                          if meta="$(metadata)" && [ "$(has_version)" = true ] \
-                              && { [ -z "$1" ] || [ "$(tag_version "$1")" = "${VERSION}" ]; }; then
-                              return 0
+                          if next="$(metadata)"; then
+                              meta="${next}"
+                              if [ "$(has_version)" = true ] \
+                                  && { [ -z "$1" ] || [ "$(tag_version "$1")" = "${VERSION}" ]; }; then
+                                  return 0
+                              fi
                           fi
                           if [ "${SECONDS}" -ge "${deadline}" ]; then
                               return 1
@@ -171,31 +174,60 @@ jobs:
                       ' "${semver}" "$1" "$2"
                   }
 
-                  # The newest unexpired `npm-publish-pending` artifact from another run.
+                  # The newest unexpired `npm-publish-pending` artifact from a publish of a `v*` tag.
                   # A timeout there released the `publish` lock while npm still hid that version.
+                  # A record from another workflow, branch, or fork is ignored.
                   # This job waits until the registry shows that version and dist-tag,
                   # and it does not select a dist-tag before then.
                   await_pending_publish() {
-                      local list artifact id version tag state deadline
+                      local list candidates candidate id run_id version tag state deadline next
+                      local run event path branch head_repo repo_id
                       if ! list="$(gh api \
                           "repos/${REPO}/actions/artifacts?name=npm-publish-pending&per_page=100")"; then
                           echo "::error::GitHub cannot list a pending npm publish."
                           return 1
                       fi
-                      artifact="$(jq --arg run "${RUN_ID}" '
+                      candidates="$(jq -c --arg run "${RUN_ID}" '
                           [.artifacts[]
                             | select(.name == "npm-publish-pending")
                             | select(.expired | not)
-                            | select((.workflow_run.id | tostring) != $run)]
+                            | select((.workflow_run.id | tostring) != $run)
+                            | select(.workflow_run.head_repository_id == .workflow_run.repository_id)]
                           | sort_by(.created_at)
-                          | last // empty
+                          | reverse
+                          | .[]
                       ' <<<"${list}")"
-                      if [ -z "${artifact}" ]; then
+                      id=
+                      run_id=
+                      while IFS= read -r candidate; do
+                          [ -z "${candidate}" ] && continue
+                          id="$(jq -r '.id' <<<"${candidate}")"
+                          run_id="$(jq -r '.workflow_run.id' <<<"${candidate}")"
+                          if ! run="$(gh api "repos/${REPO}/actions/runs/${run_id}")"; then
+                              echo "::error::GitHub cannot read workflow run ${run_id}" \
+                                  "for artifact ${id}." \
+                                  "This job does not select a dist-tag."
+                              return 1
+                          fi
+                          IFS=$'\t' read -r event path branch head_repo repo_id < <(jq -r '
+                              [.event, .path, .head_branch, .head_repository_id, .repository_id]
+                              | @tsv
+                          ' <<<"${run}")
+                          if [ "${event}" = push ] \
+                              && [ "${path}" = .github/workflows/publish.yaml ] \
+                              && [[ "${branch}" == v* ]] \
+                              && [ "${head_repo}" = "${repo_id}" ]; then
+                              break
+                          fi
+                          id=
+                          run_id=
+                      done <<<"${candidates}"
+                      if [ -z "${id}" ]; then
                           return 0
                       fi
-                      id="$(jq -r '.id' <<<"${artifact}")"
                       if ! gh api "repos/${REPO}/actions/artifacts/${id}/zip" > pending.zip; then
-                          echo "::error::GitHub cannot download the pending npm publish."
+                          echo "::error::GitHub cannot download the pending npm publish" \
+                              "(artifact ${id}, run ${run_id})."
                           return 1
                       fi
                       if ! read -r version tag < <(python3 -c '
@@ -204,15 +236,20 @@ jobs:
                       record = json.loads(archive.read(archive.namelist()[0]))
                   print(record["version"], record["dist_tag"])
                   ' pending.zip); then
-                          echo "::error::The pending npm publish record cannot be read."
+                          echo "::error::The pending npm publish record cannot be read" \
+                              "(artifact ${id}, run ${run_id})."
                           return 1
                       fi
                       if [ -z "${version}" ] || [ -z "${tag}" ]; then
-                          echo "::error::The pending npm publish record is empty."
+                          echo "::error::The pending npm publish record is empty" \
+                              "(artifact ${id}, run ${run_id})."
                           return 1
                       fi
+                      # A new run for this tag must not publish a version npm already accepted.
                       if [ "${version}" = "${VERSION}" ]; then
-                          return 0
+                          echo "::notice::A pending record already has ${VERSION}" \
+                              "(artifact ${id}, run ${run_id})." \
+                              "This job waits for the registry and does not publish that version again."
                       fi
                       pending_state() {
                           jq -r --arg version "${version}" --arg tag "${tag}" '
@@ -225,7 +262,8 @@ jobs:
                       # This job must not select a dist-tag while that record still matches the registry.
                       delete_pending() {
                           if ! gh api --method DELETE "repos/${REPO}/actions/artifacts/${id}" > /dev/null; then
-                              echo "::error::GitHub cannot delete the pending npm publish." \
+                              echo "::error::GitHub cannot delete the pending npm publish" \
+                                  "(artifact ${id}, run ${run_id})." \
                                   "This job does not select a dist-tag."
                               return 1
                           fi
@@ -236,35 +274,39 @@ jobs:
                           return 0
                       fi
                       if [ "${state}" = tag ]; then
-                          echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it." \
+                          echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it" \
+                              "(artifact ${id}, run ${run_id})." \
                               "This job does not select a dist-tag."
                           return 1
                       fi
                       echo "::notice::Waiting until npm shows ${version} with ${tag}" \
+                          "(artifact ${id}, run ${run_id})" \
                           "before selecting a dist-tag."
                       deadline=$((SECONDS + 40 * 60))
                       while true; do
-                          if meta="$(metadata)"; then
+                          if next="$(metadata)"; then
+                              meta="${next}"
                               state="$(pending_state)"
                               if [ "${state}" = ready ]; then
                                   delete_pending || return
                                   return 0
                               fi
                               if [ "${state}" = tag ]; then
-                                  echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it." \
+                                  echo "::error::npm shows ${version}, and the dist-tag ${tag} does not point to it" \
+                                      "(artifact ${id}, run ${run_id})." \
                                       "This job does not select a dist-tag."
                                   return 1
                               fi
                           fi
                           if [ "${SECONDS}" -ge "${deadline}" ]; then
-                              echo "::error::After 40 minutes, npm does not show ${version} with ${tag}." \
+                              echo "::error::After 40 minutes, npm does not show ${version} with ${tag}" \
+                                  "(artifact ${id}, run ${run_id})." \
                                   "This job does not select a dist-tag from stale registry data."
                               return 1
                           fi
                           sleep 30
                       done
                   }
-
                   # The `publish` group runs one publish at a time, so the metadata cannot change after this read,
                   # except by the scan of an earlier attempt of this run or of a pending publish.
                   meta="$(metadata)"
@@ -279,7 +321,10 @@ jobs:
                       echo "::notice::Attempt ${ATTEMPT}:" \
                           "waiting up to 5 minutes for an earlier publish of ${VERSION}."
                       if ! wait_for '' 5; then
-                          meta="$(metadata)"
+                          # A failed read keeps the last `meta`. The summary still has to parse it.
+                          if next="$(metadata)"; then
+                              meta="${next}"
+                          fi
                       fi
                   fi
 
@@ -350,8 +395,24 @@ jobs:
                           fi
                       fi
                       echo "::notice::Publishing ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
-                      npm publish --provenance --ignore-scripts --tag "${dist_tag}" ./dist
-                      if ! wait_for "${dist_tag}" 40; then
+                      # npm can accept the version and still exit with an error, for example a response timeout.
+                      # The record is written before any later command,
+                      # so a failure or a cancellation can still upload it.
+                      publish_status=0
+                      npm publish --provenance --ignore-scripts --tag "${dist_tag}" ./dist || publish_status=$?
+                      mkdir -p npm-publish-pending
+                      jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" \
+                          '{version:$version, dist_tag:$dist_tag}' > npm-publish-pending/pending.json
+                      if [ "${publish_status}" != 0 ]; then
+                          echo "::error::npm publish exited ${publish_status} for ${NAME}@${VERSION}." \
+                              "npm may already have accepted the version." \
+                              "The pending record stays," \
+                              "so the next publish does not select a dist-tag from stale data."
+                          exit 1
+                      fi
+                      if wait_for "${dist_tag}" 40; then
+                          rm -f npm-publish-pending/pending.json
+                      else
                           # The summary below is written before this step fails,
                           # so the previous line is named before the next publish moves `latest`.
                           registry_wait=timeout
@@ -397,6 +458,10 @@ jobs:
                       fi
                   }
                   if [ "${registry_wait}" = timeout ]; then
+                      # `meta` is the last successful read, from before this version was visible.
+                      # The commands name the versions that are unsupported after this publish.
+                      meta="$(jq --arg v "${VERSION}" --arg t "${dist_tag}" \
+                          '.versions |= (. + [$v] | unique) | .["dist-tags"][$t] = $v' <<<"${meta}")"
                       {
                           echo "npm accepted ${NAME}@${VERSION} with the dist-tag ${dist_tag}."
                           echo "The registry has not shown it yet."
@@ -432,9 +497,6 @@ jobs:
                   } >> "${GITHUB_STEP_SUMMARY}"
 
                   if [ "${registry_wait}" = timeout ]; then
-                      mkdir -p npm-publish-pending
-                      jq -n --arg version "${VERSION}" --arg dist_tag "${dist_tag}" \
-                          '{version:$version, dist_tag:$dist_tag}' > npm-publish-pending/pending.json
                       echo "::error::After 40 minutes, npm does not show ${NAME}@${VERSION} with ${dist_tag}." \
                           "The publish-time scan can still be pending." \
                           "The next publish waits until npm shows ${VERSION} with ${dist_tag}" \
@@ -442,9 +504,10 @@ jobs:
                       exit 1
                   fi
 
-            # Runs while this job still holds the `publish` lock, and only after npm has accepted the version.
+            # The file is written as soon as `npm publish` returns, and removed when the registry shows the version.
+            # `always()` also runs when the job is cancelled. A missing file uploads nothing.
             - name: Record a pending publish
-              if: failure()
+              if: always()
               uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: npm-publish-pending
