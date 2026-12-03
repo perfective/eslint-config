@@ -15,19 +15,37 @@ Migration between minor versions follows the same steps:
 +
 ** Use Node.js `^22.22.2 || >=24.15.0`.
 Node.js v20 is no longer supported.
-** Update `eslint` to v10 and the ESLint plugins to the versions in the `peerDependencies`.
-** Replace `eslint-plugin-import` with `eslint-plugin-import-x`:
+** Update `eslint` to v10 and the ESLint plugins to the versions in the `peerDependencies`,
+the optional plugins included.
+For example, `eslint-plugin-jest` must be `^29.17.2`:
+the earlier v29 versions do not support ESLint v10.
+** Replace `eslint-plugin-import` with `eslint-plugin-import-x`.
+** Install `@perfective/eslint-config`, `eslint`, and all the plugins in one `npm install` command.
+`npm install` of `@perfective/eslint-config` alone over a v0.34 dependency tree fails with `ERESOLVE`.
+Alternatively, uninstall `@perfective/eslint-config` and the pinned plugins first.
 +
 [source,bash]
 ----
-npm uninstall eslint-plugin-import
-npm install --save-dev eslint-plugin-import-x
+npm uninstall @perfective/eslint-config eslint-plugin-import
+npm install --save-dev @perfective/eslint-config@0.35.0 eslint@^10.16.0 eslint-plugin-import-x # ...and the other plugins
 ----
++
+** If you use `rxjsConfig()`, install `eslint-plugin-rxjs-x`.
+It is now an optional peer dependency, so npm does not install it.
+** `eslint-import-resolver-typescript` v4 resolves the `extends` of a package tsconfig
+through the `exports` of that package, with the `import` and `default` conditions.
+When the package exports the tsconfig only under `require`,
+the resolver fails without an error, and `import-x/no-unresolved` reports every import.
+Update `@perfective/build` to v0.23.1 or later.
+For other packages, export the tsconfig under `default`, or use a file path in `extends`.
 +
 * *Rename the overridden `import` rules and settings*
 +
 Rename each `import/*` rule in your configuration to `import-x/*`,
 and the `import/extensions`, `import/parsers`, and `import/resolver` settings to `import-x/*`.
+Rename the `import/*` rules in the inline directive comments too
+(for example, `// eslint-disable-next-line import-x/no-unresolved`).
+ESLint reports `Definition for rule 'import/...' was not found` for an old name.
 Remove the overrides of the `import/enforce-node-protocol-usage` rule:
 `unicorn/prefer-node-protocol` reports the same problems.
 +
@@ -48,6 +66,33 @@ Remove the overrides of the `import/enforce-node-protocol-usage` rule:
 }
 ----
 +
+* *Add `whitelist` to the `ImportNoExtraneousDependencies` objects*
++
+The `ImportNoExtraneousDependencies` interface (`@perfective/eslint-config/import`)
+has a new required `whitelist: string[]` property.
+`importNoExtraneousDependencies()` sets it to `[]`.
+An object that you type with the interface fails to compile (`TS2741`) until it has `whitelist`.
++
+.eslint.config.js
+[source,typescript]
+----
+// Before
+const options: ImportNoExtraneousDependencies = {
+    bundledDependencies: true,
+    devDependencies: true,
+    optionalDependencies: false,
+    peerDependencies: false,
+};
+// After
+const options: ImportNoExtraneousDependencies = {
+    bundledDependencies: true,
+    devDependencies: true,
+    optionalDependencies: false,
+    peerDependencies: false,
+    whitelist: [],
+};
+----
++
 * *Rename the overridden `unicorn/prevent-abbreviations` rule*
 +
 The `unicorn/prevent-abbreviations` rule is deprecated and disabled.
@@ -62,6 +107,36 @@ Move its overrides to the `unicorn/name-replacements` rule.
 // After
 'unicorn/name-replacements': ['warn', unicornPreventAbbreviations({ /* replacements */ })],
 ----
++
+* *Move the `@typescript-eslint/no-loop-func` and `@typescript-eslint/no-restricted-imports` overrides*
++
+These rules are deprecated and disabled.
+The core `no-loop-func` and `no-restricted-imports` rules now check TypeScript files too.
+Move your overrides and inline directive comments to the core rule names.
++
+.eslint.config.js
+[source,javascript]
+----
+// Before
+'@typescript-eslint/no-restricted-imports': ['error', { paths: ['lodash'] }],
+// After
+'no-restricted-imports': ['error', { paths: ['lodash'], patterns: [] }],
+----
++
+* *Replace or remove the overrides of the removed rules*
++
+ESLint fails on an enabled override of a rule that the plugin removed
+(for example, "Could not find `jsx-sort-props` in plugin").
+Replace these overrides:
++
+** `@stylistic/exp-list-style` with `@stylistic/list-style`;
+** `unicorn/no-array-for-each` with `unicorn/no-for-each`;
+** `rxjs-x/no-ignored-observable` with `rxjs-x/no-floating-observables`.
++
+Remove the overrides of these rules:
++
+** `@stylistic/jsx-indent`, `@stylistic/jsx-props-no-multi-spaces`, and `@stylistic/jsx-sort-props`;
+** `rxjs-x/no-compat`.
 +
 * *Pass the plugins to `typescriptEslintDependentConfig()` by their namespace*
 +
@@ -82,18 +157,82 @@ typescriptEslintDependentConfig({ jest: jestPlugin }, rules, files);
 +
 `hasEslintPlugin()` and `optionalRule()` now detect the installed plugins,
 so the rules that your configuration adds with `optionalRule()` are now enabled.
+`optionalRule()` does not register the plugin.
+Register the plugin in a config object for the same files
+(for example, with `jestConfig()`).
+Otherwise, ESLint fails on the rule, also when the plugin is installed.
 +
-* *Disable and gradually enable new rules*
+* *Check the files that the rules apply to*
++
+The `eslint` rules, the global language options, and the required plugin configs
+now apply only to `ecmaFiles` (`.js`, `.cjs`, `.mjs`, `.jsx`, `.ts`, `.cts`, `.mts`, and `.tsx`).
+If your configuration lints other file types with these rules (for example, `.vue`),
+add a config object with those files, the plugins, and the rules that you need.
++
+* *Check the JSDoc tag names*
++
+The `eslint-plugin-jsdoc` tag name preferences now apply,
+so `jsdoc/check-tag-names` reports `@augments` (use `@extends`), `@todo` (use a `TODO` comment),
+and `@fires` (use `@emits`).
++
+* *Check the directory names*
++
+`unicorn/filename-case` now checks directory names too (for example, `src/CamelCase/file.ts` is an error).
+To check only the filenames, set `checkDirectories` to `false`:
 +
 .eslint.config.js
 [source,javascript]
 ----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
+{
+    files: ecmaFiles,
+    rules: {
+        'unicorn/filename-case': ['error', {
+            case: 'kebabCase',
+            checkDirectories: false,
+        }],
+    },
+}
+----
++
+* *Turn off `import-x/no-unused-modules`, if you want no warning*
++
+`import-x/no-unused-modules` reports nothing on ESLint v10,
+and `eslint-plugin-import-x` prints a warning about it on each run.
+To hide the warning, set the rule to `'off'`,
+or set its `suppressMissingFileEnumeratorAPIWarning` option to `true`.
++
+* *Disable and gradually enable new and stricter rules*
++
+The example turns off the newly enabled rules,
+and the existing rules that report more problems:
+the rules that changed from a warning to an error,
+the rules with stricter options, and the rules that report more after the plugin updates.
+The core `no-loop-func` and `no-restricted-imports` rules are newly enabled for TypeScript files only,
+so turn them off only for these files, to keep their checks of JavaScript files.
++
+Merge these entries into the `rules` of your existing config objects:
+a key that is already in the object fails `no-dupe-keys`.
+ESLint accepts `'off'` for a rule of a plugin that no config registers,
+so you can keep the entries of the optional plugins that you do not use.
++
+.eslint.config.js
+[source,javascript]
+----
+import { perfectiveEslintConfig, typescriptFiles } from '@perfective/eslint-config';
 
 const eslintConfig = perfectiveEslintConfig([
     // ...Optional plugins configs...
     {
         rules: {
+            // Existing rules that report more problems
+            '@stylistic/no-extra-parens': 'off',
+            '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+            'jest/no-conditional-in-test': 'off',
+            'unicorn/explicit-length-check': 'off',
+            'unicorn/prefer-default-parameters': 'off',
+            'unicorn/prefer-dom-node-text-content': 'off',
+            'unicorn/prefer-math-min-max': 'off',
+            'unicorn/prefer-math-trunc': 'off',
             // typescript-eslint
             '@typescript-eslint/no-generated-empty-object-type': 'off',
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
@@ -308,12 +447,6 @@ const eslintConfig = perfectiveEslintConfig([
             'unicorn/require-text-decoder-streaming': 'off',
             'unicorn/switch-case-break-position': 'off',
             'unicorn/try-complexity': 'off',
-        },
-    },
-    {
-        // Optional plugins: keep only the rules of the plugin configs that you use.
-        // ESLint fails on a rule of a plugin that no config registers.
-        rules: {
             // eslint-plugin-cypress
             'cypress/no-and': 'off',
             'cypress/no-unnecessary-assertions': 'off',
@@ -325,6 +458,13 @@ const eslintConfig = perfectiveEslintConfig([
             'rxjs-x/no-misused-observables': 'off',
             'rxjs-x/no-subscribe-in-pipe': 'off',
             'rxjs-x/prefer-root-operators': 'off',
+        },
+    },
+    {
+        files: typescriptFiles,
+        rules: {
+            'no-loop-func': 'off',
+            'no-restricted-imports': 'off',
         },
     },
 ]);

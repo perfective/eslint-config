@@ -24,7 +24,8 @@ Required Node.js `^22.22.2 || >=24.15.0` (the minimum of `eslint-plugin-jsdoc` v
 +
 * Replaced `eslint-plugin-import` with `eslint-plugin-import-x` `4.18.1`,
 as `eslint-plugin-import` does not support ESLint v10:
-** Renamed the `import/*` rules to `import-x/*`, with the same severities and options.
+** Renamed the `import/*` rules to `import-x/*`.
+The severities and options are the same, except for the changes below.
 ** Renamed the `import/extensions`, `import/parsers`, and `import/resolver` settings to `import-x/*`.
 ** Removed the `import/enforce-node-protocol-usage` rule.
 Use `link:{eslint-unicorn-rules}/prefer-node-protocol.md[unicorn/prefer-node-protocol]` (enabled).
@@ -34,6 +35,9 @@ rule as a warning (with no patterns).
 ** Changed the `link:{eslint-import-x-rules}/no-absolute-path.md[import-x/no-absolute-path]`
 rule severity to a warning, as it is fixable.
 ** Enabled the `checkSelfReference` option of the `import-x/extensions` rule.
+** Added the required `whitelist: string[]` property
+to the `ImportNoExtraneousDependencies` interface in `@perfective/eslint-config/import`.
+`importNoExtraneousDependencies()` sets it to `[]`.
 ** The `import-x/no-unused-modules` rule is enabled, but it reports nothing on ESLint v10,
 and `eslint-plugin-import-x` prints a warning about it.
 +
@@ -47,13 +51,19 @@ to a record of plugins keyed by their namespace (`Record<string, ESLint.Plugin>`
 they always returned false in ES modules, so the rules added with `optionalRule()` were never enabled.
 * Fixed the `eslint-plugin-jsdoc` settings:
 the tag name preferences and the `*ReplacesDocs` options are now applied.
+The `jsdoc/check-tag-names` rule now reports the `@augments`, `@todo`, and `@fires` tags.
 * Applied the `eslint` rules, the global `languageOptions`, and the required plugin configs
 only to JavaScript and TypeScript files.
 Added the `ecmaFiles` glob list, and a `files` parameter to each required plugin config.
+Other file types (for example, `.vue`) are no longer checked by these rules.
 * Set the browser and Node.js (ES module) `languageOptions.globals`
 in `languageOptions()`, `javascriptLanguageOptions()`, and `typescriptLanguageOptions()`.
 Added `globals` as a dependency.
 * Marked `eslint-plugin-rxjs-x` as an optional peer dependency.
+* Changed the npm dist-tag of a lower stable release from a legacy `vX.Y.x` branch to `lts-v0.<minor>`
+(for example, `lts-v0.34`).
+Only the versions of the `latest` and `lts-*` dist-tags are supported.
+Other versions are deprecated.
 * Set the `linterOptions.reportUnusedDisableDirectives` option to `warn`.
 * Enabled the `link:{eslint-jsdoc-rules}/no-undefined-types.md[jsdoc/no-undefined-types]` rule
 as an error for JavaScript only (it was enabled for TypeScript only).
@@ -81,8 +91,10 @@ rule as an error.
 ** Disabled the deprecated `@typescript-eslint/no-loop-func` rule.
 Enabled the `link:{eslint-rules}/no-loop-func[no-loop-func]` rule as an error for TypeScript files instead.
 ** Disabled the deprecated `@typescript-eslint/no-restricted-imports` rule.
-Enabled the `link:{eslint-rules}/no-restricted-imports[no-restricted-imports]` rule for TypeScript files instead.
+Enabled the `link:{eslint-rules}/no-restricted-imports[no-restricted-imports]` rule
+as an error for TypeScript files instead (with empty `paths` and `patterns`).
 ** Disabled the deprecated `@typescript-eslint/typedef` rule (no replacement).
+The config no longer requires type annotations on parameters, member variables, and properties.
 Use the `noImplicitAny` and `strictPropertyInitialization` compiler options instead.
 ** Disabled the deprecated `@typescript-eslint/no-var-requires` rule.
 Use `link:{ts-eslint-rules}/no-require-imports/[@typescript-eslint/no-require-imports]` (enabled) instead.
@@ -90,9 +102,11 @@ Use `link:{ts-eslint-rules}/no-require-imports/[@typescript-eslint/no-require-im
 ** Set the `allowMixedPromiseArrays` option of the `@typescript-eslint/await-thenable` rule to `false`.
 ** Set the `ignoreAccessors` option of the `@typescript-eslint/adjacent-overload-signatures` rule to `false`.
 ** Set the `enableAutofixRemoval.imports` option of the `@typescript-eslint/no-unused-vars` rule to `false`.
+** The `@typescript-eslint/no-unnecessary-type-assertion` rule reports more assertions in this version.
 +
 * Upgraded `@stylistic/eslint-plugin` to `6.0.1`:
 ** Enabled the `link:{stylistic-rules}/list-style[@stylistic/list-style]` rule as a warning.
+It replaces the experimental `@stylistic/exp-list-style` rule (disabled, removed in v6.0.0).
 ** Disabled the deprecated `@stylistic/array-bracket-newline`, `@stylistic/array-bracket-spacing`,
 `@stylistic/array-element-newline`, `@stylistic/function-call-argument-newline`,
 `@stylistic/function-paren-newline`, `@stylistic/object-curly-newline`, `@stylistic/object-curly-spacing`,
@@ -104,6 +118,10 @@ Use `@stylistic/list-style` instead.
 rule severity to a warning, as a fixer is now available.
 ** Ignored `SpreadElement` in the `@stylistic/no-extra-parens` rule,
 as `unicorn/require-spread-parentheses` requires these parentheses.
+The rule reports more parentheses in this version.
+** Removed the object property and import attribute exceptions
+of the `@stylistic/no-multi-spaces` rule (`exceptions: {}`):
+it now reports the extra spaces that align object property values and import attributes.
 ** Removed the `@stylistic/jsx-indent`, `@stylistic/jsx-props-no-multi-spaces`,
 and `@stylistic/jsx-sort-props` rules (removed in v6.0.0).
 JSX props are no longer sorted.
@@ -134,8 +152,8 @@ rule as a warning.
 ** Enabled the `link:{eslint-jsdoc-rules}/no-unnecessary-type-assertion.md[jsdoc/no-unnecessary-type-assertion]`
 rule as a warning.
 ** Enabled the `link:{eslint-jsdoc-rules}/normalize-see-links.md[jsdoc/normalize-see-links]` rule as a warning.
-** Disabled the `jsdoc/ts-ban-ts-comment` rule.
-Use `@typescript-eslint/ban-ts-comment` instead.
+** Added the new `jsdoc/ts-ban-ts-comment` rule as disabled.
+`@typescript-eslint/ban-ts-comment` remains the check.
 ** Changed the `link:{eslint-jsdoc-rules}/check-syntax.md[jsdoc/check-syntax]` rule severity to a warning,
 as a fixer is now available.
 ** Changed the `link:{eslint-jsdoc-rules}/require-param-name.md[jsdoc/require-param-name]` rule severity to a warning,
@@ -193,6 +211,10 @@ Use `eslint-plugin-regexp` instead.
 ** Changed the `unicorn/prefer-default-parameters`, `unicorn/prefer-dom-node-text-content`,
 `unicorn/prefer-math-min-max`, and `unicorn/prefer-math-trunc` rule severities to errors,
 as their fixers became suggestions.
+** Set the `checkFallbackExpressions` option of the `unicorn/prefer-default-parameters` rule to `true`.
+** Set the `checkDirectories` option of the `unicorn/filename-case` rule to `true` (with `directoryRoots: []`):
+directory names must also be in kebab case.
+** The `unicorn/explicit-length-check` rule reports more length checks in this version.
 ** Changed the `unicorn/prefer-logical-operator-over-ternary` rule severity to a warning,
 as a fixer is now available.
 ** Checked expired dates in the `unicorn/expiring-todo-comments` rule, except on pull requests.

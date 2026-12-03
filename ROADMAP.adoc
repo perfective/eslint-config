@@ -19,6 +19,21 @@ but `src/config/import/import-config.ts` still uses the legacy `import-x/resolve
 Proposed follow-up: move the setting to `import-x/resolver-next` (`createTypeScriptImportResolver()`),
 and update the import rule documentation.
 
+== Jest file globs
+
+`README.adoc` documents `jestJavascriptFiles` and `jestTypescriptFiles`
+as exports of `@perfective/eslint-config` (since v0.34.0),
+but `src/index.ts` exports only `jestFiles`.
+Proposed follow-up: export both globs (with `@since` tags), or remove them from the README.
+
+== `import-x/no-unused-modules` on ESLint v10
+
+`eslint-plugin-import-x` cannot run `import-x/no-unused-modules` on ESLint v10
+(ESLint removed the `FileEnumerator` API).
+The rule reports nothing and prints a warning on each run.
+Proposed follow-up: turn the rule off with a reason, or set `suppressMissingFileEnumeratorAPIWarning: true`,
+until the plugin implements an alternative.
+
 == Release and maintenance policy alignment
 
 The root guide says newly enabled rules require a minor release while on `v0`.
