@@ -14,6 +14,6 @@ jobs:
         permissions:
             issues: read # Read the PR comments
             pull-requests: read # Read the PR comments
-        uses: perfective/ts.build/.github/workflows/reusable-cursor-review.yaml@c2acd326be9963282d2867fb1f35d3a21af56b45 # main
+        uses: perfective/ts.build/.github/workflows/reusable-cursor-review.yaml@f9112ccf2cd89dd7a044e34104519ca817fdbd0f # main
         secrets:
             CURSOR_REVIEW_TOKEN: ${{ secrets.CURSOR_REVIEW_TOKEN }}
