@@ -14,7 +14,7 @@ jobs:
     package:
         permissions:
             contents: read
-        uses: perfective/ts.build/.github/workflows/reusable-publish.yaml@f9112ccf2cd89dd7a044e34104519ca817fdbd0f # main
+        uses: perfective/ts.build/.github/workflows/reusable-publish.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # main
         with:
             run-tests: true
 

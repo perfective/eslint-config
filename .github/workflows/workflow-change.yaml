@@ -18,4 +18,4 @@ jobs:
             contents: read # Read the commits through the API (no checkout)
             pull-requests: write # Label the PR
             issues: write # Create the label when it is missing
-        uses: perfective/ts.build/.github/workflows/reusable-workflow-change.yaml@f9112ccf2cd89dd7a044e34104519ca817fdbd0f # main
+        uses: perfective/ts.build/.github/workflows/reusable-workflow-change.yaml@0ffff8c6fac0a7a383e4b01e51ed1d17e5afd713 # main
