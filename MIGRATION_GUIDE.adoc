@@ -18,7 +18,7 @@ Node.js v20 is no longer supported.
 ** Update `eslint` to v10 and the ESLint plugins to the versions in the `peerDependencies`,
 the optional plugins included.
 For example, `eslint-plugin-jest` must be `^29.17.2`:
-the earlier v29 versions do not support ESLint v10.
+v0.34 pinned `29.12.1`, which supports only ESLint v8 and v9.
 ** Replace `eslint-plugin-import` with `eslint-plugin-import-x`.
 ** Install `@perfective/eslint-config`, `eslint`, and all the plugins in one `npm install` command.
 `npm install` of `@perfective/eslint-config` alone over a v0.34 dependency tree fails with `ERESOLVE`.
@@ -27,7 +27,8 @@ Alternatively, uninstall `@perfective/eslint-config` and the pinned plugins firs
 [source,bash]
 ----
 npm uninstall @perfective/eslint-config eslint-plugin-import
-npm install --save-dev @perfective/eslint-config@0.35.0 eslint@^10.16.0 eslint-plugin-import-x # ...and the other plugins
+npm install --save-dev @perfective/eslint-config@0.35.0 eslint@^10.16.0 eslint-plugin-import-x \
+    eslint-import-resolver-typescript@^4.4.5 # ...and the other plugins
 ----
 +
 ** If you use `rxjsConfig()`, install `eslint-plugin-rxjs-x`.
@@ -35,15 +36,20 @@ It is now an optional peer dependency, so npm does not install it.
 ** `eslint-import-resolver-typescript` v4 resolves the `extends` of a package tsconfig
 through the `exports` of that package, with the `import` and `default` conditions.
 When the package exports the tsconfig only under `require`,
-the resolver fails without an error, and `import-x/no-unresolved` reports every import.
+the resolver fails without an error,
+and `import-x/no-unresolved` reports each import that depends on that tsconfig
+(for example, a relative `./helper` import), but not the Node.js built-in modules.
 Update `@perfective/build` to v0.23.1 or later.
 For other packages, export the tsconfig under `default`, or use a file path in `extends`.
 +
 * *Rename the overridden `import` rules and settings*
 +
-Rename each `import/*` rule in your configuration to `import-x/*`,
-and the `import/extensions`, `import/parsers`, and `import/resolver` settings to `import-x/*`.
-Rename the `import/*` rules in the inline directive comments too
+Rename each `+import/*+` rule in your configuration to `+import-x/*+`.
+Rename each `+import/*+` setting to `+import-x/*+` too:
+the `import/extensions`, `import/parsers`, and `import/resolver` settings that this package supplied,
+and your own settings, such as `import/internal-regex` and `import/ignore`.
+`eslint-plugin-import-x` ignores the old settings without an error.
+Rename the `+import/*+` rules in the inline directive comments too
 (for example, `// eslint-disable-next-line import-x/no-unresolved`).
 ESLint reports `Definition for rule 'import/...' was not found` for an old name.
 Remove the overrides of the `import/enforce-node-protocol-usage` rule:
@@ -214,6 +220,10 @@ Merge these entries into the `rules` of your existing config objects:
 a key that is already in the object fails `no-dupe-keys`.
 ESLint accepts `'off'` for a rule of a plugin that no config registers,
 so you can keep the entries of the optional plugins that you do not use.
++
+The example does not turn off `unicorn/filename-case` and `jsdoc/check-tag-names`,
+as they still check filenames and the other tag names.
+Handle their new reports with the "Check the directory names" and "Check the JSDoc tag names" steps.
 +
 .eslint.config.js
 [source,javascript]

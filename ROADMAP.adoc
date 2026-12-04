@@ -26,6 +26,13 @@ as exports of `@perfective/eslint-config` (since v0.34.0),
 but `src/index.ts` exports only `jestFiles`.
 Proposed follow-up: export both globs (with `@since` tags), or remove them from the README.
 
+== `eslint-plugin-jsdoc` `implementsReplacesDocs` setting
+
+`src/config/jsdoc/jsdoc-config.ts` sets `implementsReplacesDoc: false`,
+but `eslint-plugin-jsdoc` reads `implementsReplacesDocs`, so the plugin ignores the setting.
+With the shipped spelling, `jsdoc/require-param` accepts an `@implements` function with an undocumented parameter.
+Proposed follow-up: rename the key to `implementsReplacesDocs`, and record the change in the changelog.
+
 == `import-x/no-unused-modules` on ESLint v10
 
 `eslint-plugin-import-x` cannot run `import-x/no-unused-modules` on ESLint v10

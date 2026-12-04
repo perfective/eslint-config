@@ -24,9 +24,9 @@ Required Node.js `^22.22.2 || >=24.15.0` (the minimum of `eslint-plugin-jsdoc` v
 +
 * Replaced `eslint-plugin-import` with `eslint-plugin-import-x` `4.18.1`,
 as `eslint-plugin-import` does not support ESLint v10:
-** Renamed the `import/*` rules to `import-x/*`.
+** Renamed the `+import/*+` rules to `+import-x/*+`.
 The severities and options are the same, except for the changes below.
-** Renamed the `import/extensions`, `import/parsers`, and `import/resolver` settings to `import-x/*`.
+** Renamed the `import/extensions`, `import/parsers`, and `import/resolver` settings to `+import-x/*+`.
 ** Removed the `import/enforce-node-protocol-usage` rule.
 Use `link:{eslint-unicorn-rules}/prefer-node-protocol.md[unicorn/prefer-node-protocol]` (enabled).
 ** Enabled the `link:{eslint-import-x-rules}/avoid-re-export-all.md[import-x/avoid-re-export-all]` rule as an error.
@@ -50,7 +50,8 @@ to a record of plugins keyed by their namespace (`Record<string, ESLint.Plugin>`
 * Fixed `hasEslintPlugin()` and `optionalRule()`:
 they always returned false in ES modules, so the rules added with `optionalRule()` were never enabled.
 * Fixed the `eslint-plugin-jsdoc` settings:
-the tag name preferences and the `*ReplacesDocs` options are now applied.
+the tag name preferences and the `ignoreReplacesDocs`, `overrideReplacesDocs`,
+and `augmentsExtendsReplacesDocs` settings are now applied.
 The `jsdoc/check-tag-names` rule now reports the `@augments`, `@todo`, and `@fires` tags.
 * Applied the `eslint` rules, the global `languageOptions`, and the required plugin configs
 only to JavaScript and TypeScript files.
@@ -62,7 +63,7 @@ Added `globals` as a dependency.
 * Marked `eslint-plugin-rxjs-x` as an optional peer dependency.
 * Changed the npm dist-tag of a lower stable release from a legacy `vX.Y.x` branch to `lts-v0.<minor>`
 (for example, `lts-v0.34`).
-Only the versions of the `latest` and `lts-*` dist-tags are supported.
+Only the versions of the `latest` and `+lts-*+` dist-tags are supported.
 Other versions are deprecated.
 * Set the `linterOptions.reportUnusedDisableDirectives` option to `warn`.
 * Enabled the `link:{eslint-jsdoc-rules}/no-undefined-types.md[jsdoc/no-undefined-types]` rule
