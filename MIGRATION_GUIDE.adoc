@@ -55,16 +55,19 @@ ESLint reports `Definition for rule 'import/...' was not found` for an old name.
 Remove the overrides of the `import/enforce-node-protocol-usage` rule:
 `unicorn/prefer-node-protocol` reports the same problems.
 +
-.eslint.config.js
+.Before
 [source,javascript]
 ----
-// Before
 {
     rules: {
         'import/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
     },
 }
-// After
+----
++
+.After
+[source,javascript]
+----
 {
     rules: {
         'import-x/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
@@ -79,17 +82,20 @@ has a new required `whitelist: string[]` property.
 `importNoExtraneousDependencies()` sets it to `[]`.
 An object that you type with the interface fails to compile (`TS2741`) until it has `whitelist`.
 +
-.eslint.config.js
+.Before
 [source,typescript]
 ----
-// Before
 const options: ImportNoExtraneousDependencies = {
     bundledDependencies: true,
     devDependencies: true,
     optionalDependencies: false,
     peerDependencies: false,
 };
-// After
+----
++
+.After
+[source,typescript]
+----
 const options: ImportNoExtraneousDependencies = {
     bundledDependencies: true,
     devDependencies: true,
@@ -105,12 +111,15 @@ The `unicorn/prevent-abbreviations` rule is deprecated and disabled.
 Move its overrides to the `unicorn/name-replacements` rule.
 `unicornPreventAbbreviations()` creates the options for the new rule.
 +
-.eslint.config.js
+.Before
 [source,javascript]
 ----
-// Before
 'unicorn/prevent-abbreviations': ['warn', unicornPreventAbbreviations({ /* replacements */ })],
-// After
+----
++
+.After
+[source,javascript]
+----
 'unicorn/name-replacements': ['warn', unicornPreventAbbreviations({ /* replacements */ })],
 ----
 +
@@ -120,12 +129,15 @@ These rules are deprecated and disabled.
 The core `no-loop-func` and `no-restricted-imports` rules now check TypeScript files too.
 Move your overrides and inline directive comments to the core rule names.
 +
-.eslint.config.js
+.Before
 [source,javascript]
 ----
-// Before
 '@typescript-eslint/no-restricted-imports': ['error', { paths: ['lodash'] }],
-// After
+----
++
+.After
+[source,javascript]
+----
 'no-restricted-imports': ['error', { paths: ['lodash'], patterns: [] }],
 ----
 +
@@ -150,12 +162,15 @@ If you call `typescriptEslintDependentConfig()` from `@perfective/eslint-config/
 pass a record of plugins as its first argument.
 The key is the rule namespace of the plugin.
 +
-.eslint.config.js
+.Before
 [source,javascript]
 ----
-// Before
 typescriptEslintDependentConfig(jestPlugin, rules, files);
-// After
+----
++
+.After
+[source,javascript]
+----
 typescriptEslintDependentConfig({ jest: jestPlugin }, rules, files);
 ----
 +
