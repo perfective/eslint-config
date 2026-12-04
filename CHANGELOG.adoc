@@ -4,13 +4,409 @@
 :stylistic-rules: https://eslint.style/rules
 :eslint-cypress-rules: https://github.com/cypress-io/eslint-plugin-cypress/blob/master/docs/rules
 :eslint-import-rules: https://github.com/import-js/eslint-plugin-import/blob/master/docs/rules
+:eslint-import-x-rules: https://github.com/un-ts/eslint-plugin-import-x/blob/master/docs/rules
 :eslint-jest-rules: https://github.com/jest-community/eslint-plugin-jest/blob/main/docs/rules
+:eslint-jest-dom-rules: https://github.com/testing-library/eslint-plugin-jest-dom/blob/master/docs/rules
 :eslint-jsdoc-rules: https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules
 :eslint-n-rules: https://github.com/eslint-community/eslint-plugin-n/blob/master/docs/rules
 :eslint-promise-rules: https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules
 :eslint-rxjs-rules: https://github.com/DaveMBush/eslint-plugin-rxjs/blob/main/packages/eslint-plugin-rxjs/docs/rules
+:eslint-rxjs-x-rules: https://github.com/JasonWeinzierl/eslint-plugin-rxjs-x/blob/main/docs/rules
+:eslint-security-rules: https://github.com/eslint-community/eslint-plugin-security/blob/main/docs/rules
 :eslint-testing-library-rules: https://github.com/testing-library/eslint-plugin-testing-library/blob/main/docs/rules
 :eslint-unicorn-rules: https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules
+
+== v0.35.0
+
+* Removed Node.js v20 support.
+Required Node.js `^22.22.2 || >=24.15.0` (the minimum of `eslint-plugin-jsdoc` v65).
+* Supports TypeScript v6.0.
++
+* Replaced `eslint-plugin-import` with `eslint-plugin-import-x` `4.18.1`,
+as `eslint-plugin-import` does not support ESLint v10:
+** Renamed the `+import/*+` rules to `+import-x/*+`.
+The severities and options are the same, except for the changes below.
+** Renamed the `import/extensions`, `import/parsers`, and `import/resolver` settings to `+import-x/*+`.
+** Removed the `import/enforce-node-protocol-usage` rule.
+Use `link:{eslint-unicorn-rules}/prefer-node-protocol.md[unicorn/prefer-node-protocol]` (enabled).
+** Enabled the `link:{eslint-import-x-rules}/avoid-re-export-all.md[import-x/avoid-re-export-all]` rule as an error.
+** Enabled the `link:{eslint-import-x-rules}/prefer-namespace-import.md[import-x/prefer-namespace-import]`
+rule as a warning (with no patterns).
+** Changed the `link:{eslint-import-x-rules}/no-absolute-path.md[import-x/no-absolute-path]`
+rule severity to a warning, as it is fixable.
+** Enabled the `checkSelfReference` option of the `import-x/extensions` rule.
+** Added the required `whitelist: string[]` property
+to the `ImportNoExtraneousDependencies` interface in `@perfective/eslint-config/import`.
+`importNoExtraneousDependencies()` sets it to `[]`.
+** The `import-x/no-unused-modules` rule is enabled, but it reports nothing on ESLint v10,
+and `eslint-plugin-import-x` prints a warning about it.
++
+* Upgraded `eslint-import-resolver-typescript` to `4.4.5`.
++
+* Changed the first parameter of `typescriptEslintDependentConfig()`
+in `@perfective/eslint-config/typescript-eslint`
+to a record of plugins keyed by their namespace (`Record<string, ESLint.Plugin>`).
+`jestTypescriptConfig()` now registers the `jest` plugin without `jestConfig()`.
+* Fixed `hasEslintPlugin()` and `optionalRule()`:
+they always returned false in ES modules, so the rules added with `optionalRule()` were never enabled.
+* Fixed the `eslint-plugin-jsdoc` settings:
+the tag name preferences and the `ignoreReplacesDocs`, `overrideReplacesDocs`,
+and `augmentsExtendsReplacesDocs` settings are now applied.
+The `jsdoc/check-tag-names` rule now reports the `@augments`, `@todo`, and `@fires` tags.
+* Applied the `eslint` rules, the global `languageOptions`, and the required plugin configs
+only to JavaScript and TypeScript files.
+Added the `ecmaFiles` glob list, and a `files` parameter to each required plugin config.
+Other file types (for example, `.vue`) are no longer checked by these rules.
+* Set the browser and Node.js (ES module) `languageOptions.globals`
+in `languageOptions()`, `javascriptLanguageOptions()`, and `typescriptLanguageOptions()`.
+Added `globals` as a dependency.
+* Marked `eslint-plugin-rxjs-x` as an optional peer dependency.
+* Changed the npm dist-tag of a lower stable release from a legacy `vX.Y.x` branch to `lts-v0.<minor>`
+(for example, `lts-v0.34`).
+Only the versions of the `latest` and `+lts-*+` dist-tags are supported.
+Other versions are deprecated.
+* Set the `linterOptions.reportUnusedDisableDirectives` option to `warn`.
+* Enabled the `link:{eslint-jsdoc-rules}/no-undefined-types.md[jsdoc/no-undefined-types]` rule
+as an error for JavaScript only (it was enabled for TypeScript only).
++
+* Upgraded `eslint` to `10.16.0`:
+** Set the `checkConstructorCallCallbacks` option of the `link:{eslint-rules}/max-nested-callbacks[max-nested-callbacks]`
+rule to `true`.
+** Set the `checkRelationalComparisons` option
+of the `link:{eslint-rules}/no-constant-binary-expression[no-constant-binary-expression]` rule to `true`.
+** Set the `checkConditionalExpressions` option
+of the `link:{eslint-rules}/no-unmodified-loop-condition[no-unmodified-loop-condition]` rule to `true`.
+** Set the `reportGlobalThis` option
+of the `link:{eslint-rules}/no-shadow-restricted-names[no-shadow-restricted-names]` rule to `true`.
++
+* Updated `typescript-eslint` to `8.74.0`:
+** Enabled the `link:{ts-eslint-rules}/no-generated-empty-object-type/[@typescript-eslint/no-generated-empty-object-type]`
+rule as an error.
+** Enabled the `link:{ts-eslint-rules}/no-unsafe-class-instance-assignment/[@typescript-eslint/no-unsafe-class-instance-assignment]`
+rule as an error.
+** Enabled the `link:{ts-eslint-rules}/no-unsafe-enum-assignment/[@typescript-eslint/no-unsafe-enum-assignment]`
+rule as an error.
+** Enabled the `link:{ts-eslint-rules}/related-getter-setter-pairs/[@typescript-eslint/related-getter-setter-pairs]`
+rule as an error.
+** Enabled the `link:{ts-eslint-rules}/strict-void-return/[@typescript-eslint/strict-void-return]` rule as an error.
+** Disabled the deprecated `@typescript-eslint/no-loop-func` rule.
+Enabled the `link:{eslint-rules}/no-loop-func[no-loop-func]` rule as an error for TypeScript files instead.
+** Disabled the deprecated `@typescript-eslint/no-restricted-imports` rule.
+Enabled the `link:{eslint-rules}/no-restricted-imports[no-restricted-imports]` rule
+as an error for TypeScript files instead (with empty `paths` and `patterns`).
+** Disabled the deprecated `@typescript-eslint/typedef` rule (no replacement).
+The config no longer requires type annotations on parameters, member variables, and properties.
+Use the `noImplicitAny` and `strictPropertyInitialization` compiler options instead.
+** Disabled the deprecated `@typescript-eslint/no-var-requires` rule.
+Use `link:{ts-eslint-rules}/no-require-imports/[@typescript-eslint/no-require-imports]` (enabled) instead.
+** Set the `checksConditionals.flagUnions: 'all'` option of the `@typescript-eslint/no-misused-promises` rule.
+** Set the `allowMixedPromiseArrays` option of the `@typescript-eslint/await-thenable` rule to `false`.
+** Set the `ignoreAccessors` option of the `@typescript-eslint/adjacent-overload-signatures` rule to `false`.
+** Set the `enableAutofixRemoval.imports` option of the `@typescript-eslint/no-unused-vars` rule to `false`.
+** The `@typescript-eslint/no-unnecessary-type-assertion` rule reports more assertions in this version.
++
+* Upgraded `@stylistic/eslint-plugin` to `6.0.1`:
+** Enabled the `link:{stylistic-rules}/list-style[@stylistic/list-style]` rule as a warning.
+It replaces the experimental `@stylistic/exp-list-style` rule (disabled, removed in v6.0.0).
+** Disabled the deprecated `@stylistic/array-bracket-newline`, `@stylistic/array-bracket-spacing`,
+`@stylistic/array-element-newline`, `@stylistic/function-call-argument-newline`,
+`@stylistic/function-paren-newline`, `@stylistic/object-curly-newline`, `@stylistic/object-curly-spacing`,
+and `@stylistic/object-property-newline` rules.
+Use `@stylistic/list-style` instead.
+** Enabled the `link:{stylistic-rules}/jsx-shorthand-boolean[@stylistic/jsx-shorthand-boolean]` rule as a warning.
+** Enabled the `link:{stylistic-rules}/jsx-shorthand-fragment[@stylistic/jsx-shorthand-fragment]` rule as a warning.
+** Changed the `link:{stylistic-rules}/max-statements-per-line[@stylistic/max-statements-per-line]`
+rule severity to a warning, as a fixer is now available.
+** Ignored `SpreadElement` in the `@stylistic/no-extra-parens` rule,
+as `unicorn/require-spread-parentheses` requires these parentheses.
+The rule reports more parentheses in this version.
+** Removed the object property and import attribute exceptions
+of the `@stylistic/no-multi-spaces` rule (`exceptions: {}`):
+it now reports the extra spaces that align object property values and import attributes.
+** Removed the `@stylistic/jsx-indent`, `@stylistic/jsx-props-no-multi-spaces`,
+and `@stylistic/jsx-sort-props` rules (removed in v6.0.0).
+JSX props are no longer sorted.
++
+* Updated `@eslint-community/eslint-plugin-eslint-comments` to `4.8.1`:
+** Disabled the deprecated `eslint-comments/no-unused-disable` rule.
+Use the `linterOptions.reportUnusedDisableDirectives` option instead.
++
+* Updated `eslint-plugin-array-func` to `5.1.1`:
+** Disabled the `array-func/from-map` rule.
+Use `link:{eslint-unicorn-rules}/prefer-array-from-map.md[unicorn/prefer-array-from-map]` instead.
++
+* Upgraded `eslint-plugin-cypress` to `7.2.0`:
+** Enabled the `link:{eslint-cypress-rules}/no-and.md[cypress/no-and]` rule as a warning.
+** Enabled the `link:{eslint-cypress-rules}/no-unnecessary-assertions.md[cypress/no-unnecessary-assertions]`
+rule as a warning.
+** Disabled the deprecated `cypress/no-xpath` rule (no replacement).
++
+* Updated `eslint-plugin-jest` to `29.17.2`:
+** Set the `allowOptionalChaining` option of the `jest/no-conditional-in-test` rule to `false`.
+** Set the `checkThenables` option of the `jest/valid-expect-with-promise` rule to `true`.
++
+* Updated `eslint-plugin-jest-dom` to `5.12.0`:
+** Enabled the `link:{eslint-jest-dom-rules}/prefer-pressed.md[jest-dom/prefer-pressed]` rule as a warning.
+** Enabled the `link:{eslint-jest-dom-rules}/prefer-to-be-invalid.md[jest-dom/prefer-to-be-invalid]` rule as a warning.
++
+* Upgraded `eslint-plugin-jsdoc` to `65.6.3`:
+** Enabled the `link:{eslint-jsdoc-rules}/no-unnecessary-type-assertion.md[jsdoc/no-unnecessary-type-assertion]`
+rule as a warning.
+** Enabled the `link:{eslint-jsdoc-rules}/normalize-see-links.md[jsdoc/normalize-see-links]` rule as a warning.
+** Added the new `jsdoc/ts-ban-ts-comment` rule as disabled.
+`@typescript-eslint/ban-ts-comment` remains the check.
+** Changed the `link:{eslint-jsdoc-rules}/check-syntax.md[jsdoc/check-syntax]` rule severity to a warning,
+as a fixer is now available.
+** Changed the `link:{eslint-jsdoc-rules}/require-param-name.md[jsdoc/require-param-name]` rule severity to a warning,
+as a fixer is now available.
+** Set the `startLinesWithNoTags` option of the `jsdoc/tag-lines` rule to `0`.
+** Formatted JSDoc types in the `jsdoc/type-formatting` rule like the code:
+spaces after commas, colons, and return arrows, spaced object braces, single quotes,
+and multiline object types with 4-space indentation and trailing commas.
++
+* Upgraded `eslint-plugin-n` to `18.6.0`:
+** Enabled the `link:{eslint-n-rules}/prefer-global/crypto.md[n/prefer-global/crypto]` rule as an error.
+** Enabled the `link:{eslint-n-rules}/prefer-global/timers.md[n/prefer-global/timers]` rule as an error.
+** Enabled the `link:{eslint-n-rules}/prefer-import/assert-strict.md[n/prefer-import/assert-strict]` rule as an error.
+** Enabled the `link:{eslint-n-rules}/prefer-process-get-builtin-module.md[n/prefer-process-get-builtin-module]`
+rule as an error.
+** Enabled the `link:{eslint-n-rules}/require-child-process-timeout.md[n/require-child-process-timeout]`
+rule as an error.
++
+* Updated `eslint-plugin-promise` to `7.3.0`.
++
+* Upgraded `eslint-plugin-rxjs-x` to `1.0.7`:
+** Enabled the `link:{eslint-rxjs-x-rules}/no-ignored-default-value.md[rxjs-x/no-ignored-default-value]`
+rule as an error.
+** Enabled the `link:{eslint-rxjs-x-rules}/no-misused-observables.md[rxjs-x/no-misused-observables]` rule as an error.
+** Enabled the `link:{eslint-rxjs-x-rules}/no-subscribe-in-pipe.md[rxjs-x/no-subscribe-in-pipe]` rule as an error.
+** Enabled the `link:{eslint-rxjs-x-rules}/prefer-root-operators.md[rxjs-x/prefer-root-operators]` rule as a warning.
+** Set the `objects` option of the `rxjs-x/finnish` rule to `true`.
+** Set the `allowExplicitError` option of the `rxjs-x/no-implicit-any-catch` rule to `false`.
+** Removed the `rxjs-x/no-compat` and `rxjs-x/no-ignored-observable` rules (removed in v1.0.0).
+Use `rxjs-x/no-floating-observables` instead of `rxjs-x/no-ignored-observable`.
++
+* Upgraded `eslint-plugin-security` to `4.2.1`:
+** Enabled the `link:{eslint-security-rules}/detect-invisible-characters.md[security/detect-invisible-characters]`
+rule as an error.
++
+* Upgraded `eslint-plugin-simple-import-sort` to `14.0.0`.
+* Updated `eslint-plugin-testing-library` to `7.16.3`.
++
+* Upgraded `eslint-plugin-unicorn` to `80.0.0`:
+** Disabled the deprecated `unicorn/prevent-abbreviations` rule.
+Enabled the `link:{eslint-unicorn-rules}/name-replacements.md[unicorn/name-replacements]` rule as a warning
+with the `unicornPreventAbbreviations()` options instead.
+** Disabled the deprecated `unicorn/prefer-dom-node-dataset` rule.
+Enabled the `link:{eslint-unicorn-rules}/dom-node-dataset.md[unicorn/dom-node-dataset]` rule as a warning instead.
+** Disabled the deprecated `unicorn/prefer-json-parse-buffer` rule.
+Enabled the `link:{eslint-unicorn-rules}/consistent-json-file-read.md[unicorn/consistent-json-file-read]`
+rule as a warning instead.
+** Disabled the deprecated `unicorn/no-hex-escape` rule.
+Enabled the `link:{eslint-unicorn-rules}/prefer-literal-ascii.md[unicorn/prefer-literal-ascii]`
+and `link:{eslint-unicorn-rules}/prefer-unicode-code-point-escapes.md[unicorn/prefer-unicode-code-point-escapes]`
+rules as warnings instead.
+** Disabled the deprecated `unicorn/better-regex` rule (no replacement).
+Use `eslint-plugin-regexp` instead.
+** Removed the `unicorn/no-array-for-each` rule (renamed to `unicorn/no-for-each`, disabled).
+** Changed the `unicorn/prefer-default-parameters`, `unicorn/prefer-dom-node-text-content`,
+`unicorn/prefer-math-min-max`, and `unicorn/prefer-math-trunc` rule severities to errors,
+as their fixers became suggestions.
+** Set the `checkFallbackExpressions` option of the `unicorn/prefer-default-parameters` rule to `true`.
+** Set the `checkDirectories` option of the `unicorn/filename-case` rule to `true` (with `directoryRoots: []`):
+directory names must also be in kebab case.
+** The `unicorn/explicit-length-check` rule reports more length checks in this version.
+** Changed the `unicorn/prefer-logical-operator-over-ternary` rule severity to a warning,
+as a fixer is now available.
+** Checked expired dates in the `unicorn/expiring-todo-comments` rule, except on pull requests.
+** Grouped fraction digits by 3 in the `unicorn/numeric-separators-style` rule.
+** Enabled the `unicorn/no-immediate-mutation` rule `checkConditionals` option.
+** Enabled the following rules as errors:
+`link:{eslint-unicorn-rules}/better-dom-traversing.md[unicorn/better-dom-traversing]`,
+`link:{eslint-unicorn-rules}/class-reference-in-static-methods.md[unicorn/class-reference-in-static-methods]`,
+`link:{eslint-unicorn-rules}/consistent-compound-words.md[unicorn/consistent-compound-words]`,
+`link:{eslint-unicorn-rules}/consistent-optional-chaining.md[unicorn/consistent-optional-chaining]`,
+`link:{eslint-unicorn-rules}/consistent-tuple-labels.md[unicorn/consistent-tuple-labels]`,
+`link:{eslint-unicorn-rules}/isolated-functions.md[unicorn/isolated-functions]`,
+`link:{eslint-unicorn-rules}/max-nested-calls.md[unicorn/max-nested-calls]`,
+`link:{eslint-unicorn-rules}/no-array-concat-in-loop.md[unicorn/no-array-concat-in-loop]`,
+`link:{eslint-unicorn-rules}/no-array-fill-with-reference-type.md[unicorn/no-array-fill-with-reference-type]`,
+`link:{eslint-unicorn-rules}/no-array-from-fill.md[unicorn/no-array-from-fill]`,
+`link:{eslint-unicorn-rules}/no-array-front-mutation.md[unicorn/no-array-front-mutation]`,
+`link:{eslint-unicorn-rules}/no-array-sort-for-min-max.md[unicorn/no-array-sort-for-min-max]`,
+`link:{eslint-unicorn-rules}/no-async-iterator-callback.md[unicorn/no-async-iterator-callback]`,
+`link:{eslint-unicorn-rules}/no-async-promise-finally.md[unicorn/no-async-promise-finally]`,
+`link:{eslint-unicorn-rules}/no-blob-to-file.md[unicorn/no-blob-to-file]`,
+`link:{eslint-unicorn-rules}/no-boolean-sort-comparator.md[unicorn/no-boolean-sort-comparator]`,
+`link:{eslint-unicorn-rules}/no-break-in-nested-loop.md[unicorn/no-break-in-nested-loop]`,
+`link:{eslint-unicorn-rules}/no-canvas-to-image.md[unicorn/no-canvas-to-image]`,
+`link:{eslint-unicorn-rules}/no-chained-comparison.md[unicorn/no-chained-comparison]`,
+`link:{eslint-unicorn-rules}/no-collection-bracket-access.md[unicorn/no-collection-bracket-access]`,
+`link:{eslint-unicorn-rules}/no-computed-property-existence-check.md[unicorn/no-computed-property-existence-check]`,
+`link:{eslint-unicorn-rules}/no-conflicting-constraints.md[unicorn/no-conflicting-constraints]`,
+`link:{eslint-unicorn-rules}/no-confusing-array-splice.md[unicorn/no-confusing-array-splice]`,
+`link:{eslint-unicorn-rules}/no-confusing-array-with.md[unicorn/no-confusing-array-with]`,
+`link:{eslint-unicorn-rules}/no-constant-zero-expression.md[unicorn/no-constant-zero-expression]`,
+`link:{eslint-unicorn-rules}/no-double-comparison.md[unicorn/no-double-comparison]`,
+`link:{eslint-unicorn-rules}/no-duplicate-if-branches.md[unicorn/no-duplicate-if-branches]`,
+`link:{eslint-unicorn-rules}/no-duplicate-loops.md[unicorn/no-duplicate-loops]`,
+`link:{eslint-unicorn-rules}/no-duplicate-set-values.md[unicorn/no-duplicate-set-values]`,
+`link:{eslint-unicorn-rules}/no-error-property-assignment.md[unicorn/no-error-property-assignment]`,
+`link:{eslint-unicorn-rules}/no-exports-in-scripts.md[unicorn/no-exports-in-scripts]`,
+`link:{eslint-unicorn-rules}/no-global-object-property-assignment.md[unicorn/no-global-object-property-assignment]`,
+`link:{eslint-unicorn-rules}/no-impossible-length-comparison.md[unicorn/no-impossible-length-comparison]`,
+`link:{eslint-unicorn-rules}/no-incomplete-accessor-override.md[unicorn/no-incomplete-accessor-override]`,
+`link:{eslint-unicorn-rules}/no-incorrect-template-string-interpolation.md[unicorn/no-incorrect-template-string-interpolation]`,
+`link:{eslint-unicorn-rules}/no-ineffective-csp-directives.md[unicorn/no-ineffective-csp-directives]`,
+`link:{eslint-unicorn-rules}/no-invalid-argument-count.md[unicorn/no-invalid-argument-count]`,
+`link:{eslint-unicorn-rules}/no-invalid-boolean-attribute-value.md[unicorn/no-invalid-boolean-attribute-value]`,
+`link:{eslint-unicorn-rules}/no-invalid-character-comparison.md[unicorn/no-invalid-character-comparison]`,
+`link:{eslint-unicorn-rules}/no-invalid-dom-token.md[unicorn/no-invalid-dom-token]`,
+`link:{eslint-unicorn-rules}/no-invalid-integrity.md[unicorn/no-invalid-integrity]`,
+`link:{eslint-unicorn-rules}/no-invalid-intl-options.md[unicorn/no-invalid-intl-options]`,
+`link:{eslint-unicorn-rules}/no-invalid-property-descriptor.md[unicorn/no-invalid-property-descriptor]`,
+`link:{eslint-unicorn-rules}/no-invalid-response-options.md[unicorn/no-invalid-response-options]`,
+`link:{eslint-unicorn-rules}/no-invalid-style-set-property.md[unicorn/no-invalid-style-set-property]`,
+`link:{eslint-unicorn-rules}/no-invalid-temporal-arithmetic.md[unicorn/no-invalid-temporal-arithmetic]`,
+`link:{eslint-unicorn-rules}/no-late-current-target-access.md[unicorn/no-late-current-target-access]`,
+`link:{eslint-unicorn-rules}/no-late-event-control.md[unicorn/no-late-event-control]`,
+`link:{eslint-unicorn-rules}/no-loop-iterable-mutation.md[unicorn/no-loop-iterable-mutation]`,
+`link:{eslint-unicorn-rules}/no-mismatched-map-key.md[unicorn/no-mismatched-map-key]`,
+`link:{eslint-unicorn-rules}/no-misrefactored-assignment.md[unicorn/no-misrefactored-assignment]`,
+`link:{eslint-unicorn-rules}/no-non-function-verb-prefix.md[unicorn/no-non-function-verb-prefix]`,
+`link:{eslint-unicorn-rules}/no-nonstandard-builtin-properties.md[unicorn/no-nonstandard-builtin-properties]`,
+`link:{eslint-unicorn-rules}/no-object-methods-with-collections.md[unicorn/no-object-methods-with-collections]`,
+`link:{eslint-unicorn-rules}/no-optional-chaining-on-undeclared-variable.md[unicorn/no-optional-chaining-on-undeclared-variable]`,
+`link:{eslint-unicorn-rules}/no-prevent-default-in-passive-listener.md[unicorn/no-prevent-default-in-passive-listener]`,
+`link:{eslint-unicorn-rules}/no-repeated-call-wrappers.md[unicorn/no-repeated-call-wrappers]`,
+`link:{eslint-unicorn-rules}/no-return-array-push.md[unicorn/no-return-array-push]`,
+`link:{eslint-unicorn-rules}/no-shorthand-property-overrides.md[unicorn/no-shorthand-property-overrides]`,
+`link:{eslint-unicorn-rules}/no-this-outside-of-class.md[unicorn/no-this-outside-of-class]`,
+`link:{eslint-unicorn-rules}/no-top-level-assignment-in-function.md[unicorn/no-top-level-assignment-in-function]`,
+`link:{eslint-unicorn-rules}/no-top-level-side-effects.md[unicorn/no-top-level-side-effects]`,
+`link:{eslint-unicorn-rules}/no-transition-all.md[unicorn/no-transition-all]`,
+`link:{eslint-unicorn-rules}/no-uncalled-method.md[unicorn/no-uncalled-method]`,
+`link:{eslint-unicorn-rules}/no-undeclared-class-members.md[unicorn/no-undeclared-class-members]`,
+`link:{eslint-unicorn-rules}/no-unreadable-for-of-expression.md[unicorn/no-unreadable-for-of-expression]`,
+`link:{eslint-unicorn-rules}/no-unreadable-new-expression.md[unicorn/no-unreadable-new-expression]`,
+`link:{eslint-unicorn-rules}/no-unreadable-object-destructuring.md[unicorn/no-unreadable-object-destructuring]`,
+`link:{eslint-unicorn-rules}/no-unsafe-buffer-conversion.md[unicorn/no-unsafe-buffer-conversion]`,
+`link:{eslint-unicorn-rules}/no-unsafe-dom-html.md[unicorn/no-unsafe-dom-html]`,
+`link:{eslint-unicorn-rules}/no-unsafe-json-serialization.md[unicorn/no-unsafe-json-serialization]`,
+`link:{eslint-unicorn-rules}/no-unsafe-promise-all-settled-values.md[unicorn/no-unsafe-promise-all-settled-values]`,
+`link:{eslint-unicorn-rules}/no-unsafe-property-key.md[unicorn/no-unsafe-property-key]`,
+`link:{eslint-unicorn-rules}/no-unsafe-sqlite-interpolation.md[unicorn/no-unsafe-sqlite-interpolation]`,
+`link:{eslint-unicorn-rules}/no-unsafe-string-replacement.md[unicorn/no-unsafe-string-replacement]`,
+`link:{eslint-unicorn-rules}/no-unused-builtin-method-return.md[unicorn/no-unused-builtin-method-return]`,
+`link:{eslint-unicorn-rules}/no-unused-iterator-helper.md[unicorn/no-unused-iterator-helper]`,
+`link:{eslint-unicorn-rules}/no-url-in-search-params.md[unicorn/no-url-in-search-params]`,
+`link:{eslint-unicorn-rules}/no-useless-compound-assignment.md[unicorn/no-useless-compound-assignment]`,
+`link:{eslint-unicorn-rules}/no-useless-re-export.md[unicorn/no-useless-re-export]`,
+`link:{eslint-unicorn-rules}/no-useless-recursion.md[unicorn/no-useless-recursion]`,
+`link:{eslint-unicorn-rules}/no-using-resource-escape.md[unicorn/no-using-resource-escape]`,
+`link:{eslint-unicorn-rules}/prefer-array-last-methods.md[unicorn/prefer-array-last-methods]`,
+`link:{eslint-unicorn-rules}/prefer-array-slice.md[unicorn/prefer-array-slice]`,
+`link:{eslint-unicorn-rules}/prefer-includes-over-repeated-comparisons.md[unicorn/prefer-includes-over-repeated-comparisons]`,
+`link:{eslint-unicorn-rules}/prefer-iterator-to-array-at-end.md[unicorn/prefer-iterator-to-array-at-end]`,
+`link:{eslint-unicorn-rules}/prefer-math-abs.md[unicorn/prefer-math-abs]`,
+`link:{eslint-unicorn-rules}/prefer-math-constants.md[unicorn/prefer-math-constants]`,
+`link:{eslint-unicorn-rules}/prefer-number-coercion.md[unicorn/prefer-number-coercion]`,
+`link:{eslint-unicorn-rules}/prefer-number-is-safe-integer.md[unicorn/prefer-number-is-safe-integer]`,
+`link:{eslint-unicorn-rules}/prefer-object-destructuring-defaults.md[unicorn/prefer-object-destructuring-defaults]`,
+`link:{eslint-unicorn-rules}/prefer-observer-apis.md[unicorn/prefer-observer-apis]`,
+`link:{eslint-unicorn-rules}/prefer-options-parameter.md[unicorn/prefer-options-parameter]`,
+`link:{eslint-unicorn-rules}/prefer-path2d.md[unicorn/prefer-path2d]`,
+`link:{eslint-unicorn-rules}/prefer-scoped-selector.md[unicorn/prefer-scoped-selector]`,
+`link:{eslint-unicorn-rules}/prefer-simple-sort-comparator.md[unicorn/prefer-simple-sort-comparator]`,
+`link:{eslint-unicorn-rules}/prefer-single-array-predicate.md[unicorn/prefer-single-array-predicate]`,
+`link:{eslint-unicorn-rules}/prefer-url-search-parameters.md[unicorn/prefer-url-search-parameters]`,
+`link:{eslint-unicorn-rules}/require-text-decoder-streaming.md[unicorn/require-text-decoder-streaming]`,
+and `link:{eslint-unicorn-rules}/try-complexity.md[unicorn/try-complexity]`.
+** Enabled the following rules as warnings:
+`link:{eslint-unicorn-rules}/comment-content.md[unicorn/comment-content]`,
+`link:{eslint-unicorn-rules}/consistent-boolean-name.md[unicorn/consistent-boolean-name]`,
+`link:{eslint-unicorn-rules}/consistent-conditional-object-spread.md[unicorn/consistent-conditional-object-spread]`,
+`link:{eslint-unicorn-rules}/consistent-export-decorator-position.md[unicorn/consistent-export-decorator-position]`,
+`link:{eslint-unicorn-rules}/consistent-template-literal-escape.md[unicorn/consistent-template-literal-escape]`,
+`link:{eslint-unicorn-rules}/default-export-style.md[unicorn/default-export-style]`,
+`link:{eslint-unicorn-rules}/explicit-timer-delay.md[unicorn/explicit-timer-delay]`,
+`link:{eslint-unicorn-rules}/iteration-fallback-style.md[unicorn/iteration-fallback-style]`,
+`link:{eslint-unicorn-rules}/no-declarations-before-early-exit.md[unicorn/no-declarations-before-early-exit]`,
+`link:{eslint-unicorn-rules}/no-duplicate-logical-operands.md[unicorn/no-duplicate-logical-operands]`,
+`link:{eslint-unicorn-rules}/no-incorrect-query-selector.md[unicorn/no-incorrect-query-selector]`,
+`link:{eslint-unicorn-rules}/no-invalid-file-input-accept.md[unicorn/no-invalid-file-input-accept]`,
+`link:{eslint-unicorn-rules}/no-invalid-url-protocol-comparison.md[unicorn/no-invalid-url-protocol-comparison]`,
+`link:{eslint-unicorn-rules}/no-invalid-well-known-symbol-methods.md[unicorn/no-invalid-well-known-symbol-methods]`,
+`link:{eslint-unicorn-rules}/no-missing-local-resource.md[unicorn/no-missing-local-resource]`,
+`link:{eslint-unicorn-rules}/no-negated-array-predicate.md[unicorn/no-negated-array-predicate]`,
+`link:{eslint-unicorn-rules}/no-negated-comparison.md[unicorn/no-negated-comparison]`,
+`link:{eslint-unicorn-rules}/no-redundant-comparison.md[unicorn/no-redundant-comparison]`,
+`link:{eslint-unicorn-rules}/no-selector-as-dom-name.md[unicorn/no-selector-as-dom-name]`,
+`link:{eslint-unicorn-rules}/no-subtraction-comparison.md[unicorn/no-subtraction-comparison]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-array-flat-map.md[unicorn/no-unnecessary-array-flat-map]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-default-arguments.md[unicorn/no-unnecessary-default-arguments]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-fetch-options.md[unicorn/no-unnecessary-fetch-options]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-global-this.md[unicorn/no-unnecessary-global-this]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-nested-ternary.md[unicorn/no-unnecessary-nested-ternary]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-parameters.md[unicorn/no-unnecessary-parameters]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-splice.md[unicorn/no-unnecessary-splice]`,
+`link:{eslint-unicorn-rules}/no-unnecessary-string-trim.md[unicorn/no-unnecessary-string-trim]`,
+`link:{eslint-unicorn-rules}/no-useless-continue.md[unicorn/no-useless-continue]`,
+`link:{eslint-unicorn-rules}/no-useless-delete-check.md[unicorn/no-useless-delete-check]`,
+`link:{eslint-unicorn-rules}/no-useless-else.md[unicorn/no-useless-else]`,
+`link:{eslint-unicorn-rules}/no-useless-iterator-to-array.md[unicorn/no-useless-iterator-to-array]`,
+`link:{eslint-unicorn-rules}/no-useless-logical-operand.md[unicorn/no-useless-logical-operand]`,
+`link:{eslint-unicorn-rules}/no-useless-override.md[unicorn/no-useless-override]`,
+`link:{eslint-unicorn-rules}/no-useless-set-construction.md[unicorn/no-useless-set-construction]`,
+`link:{eslint-unicorn-rules}/prefer-add-event-listener-options.md[unicorn/prefer-add-event-listener-options]`,
+`link:{eslint-unicorn-rules}/prefer-aggregate-error.md[unicorn/prefer-aggregate-error]`,
+`link:{eslint-unicorn-rules}/prefer-array-from-map.md[unicorn/prefer-array-from-map]`,
+`link:{eslint-unicorn-rules}/prefer-array-from-range.md[unicorn/prefer-array-from-range]`,
+`link:{eslint-unicorn-rules}/prefer-array-iterable-methods.md[unicorn/prefer-array-iterable-methods]`,
+`link:{eslint-unicorn-rules}/prefer-block-statement-over-iife.md[unicorn/prefer-block-statement-over-iife]`,
+`link:{eslint-unicorn-rules}/prefer-boolean-return.md[unicorn/prefer-boolean-return]`,
+`link:{eslint-unicorn-rules}/prefer-combined-guards.md[unicorn/prefer-combined-guards]`,
+`link:{eslint-unicorn-rules}/prefer-direct-iteration.md[unicorn/prefer-direct-iteration]`,
+`link:{eslint-unicorn-rules}/prefer-dom-node-replace-children.md[unicorn/prefer-dom-node-replace-children]`,
+`link:{eslint-unicorn-rules}/prefer-early-return.md[unicorn/prefer-early-return]`,
+`link:{eslint-unicorn-rules}/prefer-else-if.md[unicorn/prefer-else-if]`,
+`link:{eslint-unicorn-rules}/prefer-escaped-irregular-whitespace.md[unicorn/prefer-escaped-irregular-whitespace]`,
+`link:{eslint-unicorn-rules}/prefer-flat-math-min-max.md[unicorn/prefer-flat-math-min-max]`,
+`link:{eslint-unicorn-rules}/prefer-has-check.md[unicorn/prefer-has-check]`,
+`link:{eslint-unicorn-rules}/prefer-hoisting-branch-code.md[unicorn/prefer-hoisting-branch-code]`,
+`link:{eslint-unicorn-rules}/prefer-https.md[unicorn/prefer-https]`,
+`link:{eslint-unicorn-rules}/prefer-identifier-import-export-specifiers.md[unicorn/prefer-identifier-import-export-specifiers]`,
+`link:{eslint-unicorn-rules}/prefer-iterable-in-constructor.md[unicorn/prefer-iterable-in-constructor]`,
+`link:{eslint-unicorn-rules}/prefer-location-assign.md[unicorn/prefer-location-assign]`,
+`link:{eslint-unicorn-rules}/prefer-map-from-entries.md[unicorn/prefer-map-from-entries]`,
+`link:{eslint-unicorn-rules}/prefer-minimal-ternary.md[unicorn/prefer-minimal-ternary]`,
+`link:{eslint-unicorn-rules}/prefer-object-define-properties.md[unicorn/prefer-object-define-properties]`,
+`link:{eslint-unicorn-rules}/prefer-object-iterable-methods.md[unicorn/prefer-object-iterable-methods]`,
+`link:{eslint-unicorn-rules}/prefer-private-class-fields.md[unicorn/prefer-private-class-fields]`,
+`link:{eslint-unicorn-rules}/prefer-promise-static-methods.md[unicorn/prefer-promise-static-methods]`,
+`link:{eslint-unicorn-rules}/prefer-queue-microtask.md[unicorn/prefer-queue-microtask]`,
+`link:{eslint-unicorn-rules}/prefer-short-escape-sequences.md[unicorn/prefer-short-escape-sequences]`,
+`link:{eslint-unicorn-rules}/prefer-simple-condition-first.md[unicorn/prefer-simple-condition-first]`,
+`link:{eslint-unicorn-rules}/prefer-simplified-conditions.md[unicorn/prefer-simplified-conditions]`,
+`link:{eslint-unicorn-rules}/prefer-single-object-destructuring.md[unicorn/prefer-single-object-destructuring]`,
+`link:{eslint-unicorn-rules}/prefer-single-replace.md[unicorn/prefer-single-replace]`,
+`link:{eslint-unicorn-rules}/prefer-smaller-scope.md[unicorn/prefer-smaller-scope]`,
+`link:{eslint-unicorn-rules}/prefer-split-limit.md[unicorn/prefer-split-limit]`,
+`link:{eslint-unicorn-rules}/prefer-string-match-all.md[unicorn/prefer-string-match-all]`,
+`link:{eslint-unicorn-rules}/prefer-string-pad-start-end.md[unicorn/prefer-string-pad-start-end]`,
+`link:{eslint-unicorn-rules}/prefer-string-repeat.md[unicorn/prefer-string-repeat]`,
+`link:{eslint-unicorn-rules}/prefer-temporal-conversion.md[unicorn/prefer-temporal-conversion]`,
+`link:{eslint-unicorn-rules}/prefer-toggle-attribute.md[unicorn/prefer-toggle-attribute]`,
+`link:{eslint-unicorn-rules}/prefer-type-literal-last.md[unicorn/prefer-type-literal-last]`,
+`link:{eslint-unicorn-rules}/prefer-unary-minus.md[unicorn/prefer-unary-minus]`,
+`link:{eslint-unicorn-rules}/prefer-url-href.md[unicorn/prefer-url-href]`,
+`link:{eslint-unicorn-rules}/prefer-while-loop-condition.md[unicorn/prefer-while-loop-condition]`,
+`link:{eslint-unicorn-rules}/require-css-escape.md[unicorn/require-css-escape]`,
+`link:{eslint-unicorn-rules}/require-passive-events.md[unicorn/require-passive-events]`,
+`link:{eslint-unicorn-rules}/require-proxy-trap-boolean-return.md[unicorn/require-proxy-trap-boolean-return]`,
+`link:{eslint-unicorn-rules}/require-spread-parentheses.md[unicorn/require-spread-parentheses]`,
+and `link:{eslint-unicorn-rules}/switch-case-break-position.md[unicorn/switch-case-break-position]`.
+
 
 == v0.34.1
 

@@ -10,17 +10,17 @@ In addition to the core [ESLint rules](https://eslint.org/docs/latest/rules/),
 and [ESlint Stylistic](https://eslint.style) plugin rules,
 `@perfective/eslint-config` includes configurations for the ESLint plugins:
 
+- [`@eslint-community/eslint-plugin-eslint-comments`](https://eslint-community.github.io/eslint-plugin-eslint-comments/);
 - [`eslint-plugin-array-func`](https://github.com/freaktechnik/eslint-plugin-array-func);
 - [`eslint-plugin-cypress`](https://github.com/cypress-io/eslint-plugin-cypress) _(optional)_;
-- [`eslint-plugin-eslint-comments`](https://eslint-community.github.io/eslint-plugin-eslint-comments/);
-- [`eslint-plugin-import`](https://github.com/import-js/eslint-plugin-import);
+- [`eslint-plugin-import-x`](https://github.com/un-ts/eslint-plugin-import-x);
 - [`eslint-plugin-jest`](https://github.com/jest-community/eslint-plugin-jest) _(optional)_;
 - [`eslint-plugin-jest-dom`](https://github.com/testing-library/eslint-plugin-jest-dom) _(optional)_;
 - [`eslint-plugin-jsdoc`](https://github.com/gajus/eslint-plugin-jsdoc);
 - [`eslint-plugin-n`](https://github.com/eslint-community/eslint-plugin-n);
 - [`eslint-plugin-prefer-arrow`](https://github.com/TristonJ/eslint-plugin-prefer-arrow);
 - [`eslint-plugin-promise`](https://github.com/eslint-community/eslint-plugin-promise);
-- [`eslint-plugin-rxjs`](https://github.com/JasonWeinzierl/eslint-plugin-rxjs-x) _(optional)_;
+- [`eslint-plugin-rxjs-x`](https://github.com/JasonWeinzierl/eslint-plugin-rxjs-x) _(optional)_;
 - [`eslint-plugin-security`](https://github.com/eslint-community/eslint-plugin-security);
 - [`eslint-plugin-simple-import-sort`](https://github.com/lydell/eslint-plugin-simple-import-sort);
 - [`eslint-plugin-testing-library`](https://github.com/testing-library/eslint-plugin-testing-library) _(optional)_;
@@ -36,6 +36,8 @@ from issues that will be fixed automatically.
 `@perfective/eslint-config` only support ES module syntax.
 If your project uses CommonJS by default
 you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it in ESM mode.
+
+`@perfective/eslint-config` requires ESLint v10 and Node.js `^22.22.2 || >=24.15.0`.
 
 1. Install `@perfective/eslint-config` as a dev dependency:
 
@@ -74,7 +76,7 @@ you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it
 
     // Optional dependencies.
     import { cypressConfig } from '@perfective/eslint-config/cypress';
-    import { jestConfig } from '@perfective/eslint-config/jest';
+    import { jestConfig, jestTypescriptConfig } from '@perfective/eslint-config/jest';
     import { jestDomConfig } from '@perfective/eslint-config/jest-dom';
     import { rxjsConfig } from '@perfective/eslint-config/rxjs';
     import { testingLibraryConfig } from '@perfective/eslint-config/testing-library';
@@ -82,6 +84,7 @@ you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it
     const eslintConfig = perfectiveEslintConfig([
         cypressConfig,
         jestConfig,
+        jestTypescriptConfig,
         jestDomConfig,
         rxjsConfig,
         testingLibraryConfig,
