@@ -15,36 +15,44 @@ Migration between minor versions follows the same steps:
 +
 ** Use Node.js `^22.22.2 || >=24.15.0`.
 Node.js v20 is no longer supported.
-** Update `eslint` to v10 and the ESLint plugins to the versions in the `peerDependencies`,
-the optional plugins included.
+** Update `@perfective/eslint-config`.
+npm installs its required peer dependencies:
+`eslint` v10, `eslint-import-resolver-typescript` v4, and the required plugins,
+`eslint-plugin-import-x` included.
+** Install the optional plugins that you use in the same command,
+with the versions in the `peerDependencies`.
 For example, `eslint-plugin-jest` must be `^29.17.2`:
-v0.34 pinned `29.12.1`, which supports only ESLint v8 and v9.
-** Replace `eslint-plugin-import` with `eslint-plugin-import-x`.
-** Install `@perfective/eslint-config`, `eslint`, and all the plugins in one `npm install` command.
-`npm install` of `@perfective/eslint-config` alone over a v0.34 dependency tree fails with `ERESOLVE`.
-Alternatively, uninstall `@perfective/eslint-config` and the pinned plugins first.
+v0.34 pinned `29.12.1`,
+which supports only ESLint v8 and v9.
+** If you use `rxjsConfig()`, install `eslint-plugin-rxjs-x`.
+It is now an optional peer dependency,
+so npm does not install it.
+** If your `package.json` lists a required peer dependency
+(for example, `eslint` or `eslint-import-resolver-typescript`),
+update it in the same command too.
+Otherwise, npm fails with `ERESOLVE`.
+** If your `package.json` lists `eslint-plugin-import`, uninstall it.
 +
 [source,bash]
 ----
-npm uninstall @perfective/eslint-config eslint-plugin-import
+npm uninstall eslint-plugin-import
 npm install --save-dev \
     @perfective/eslint-config@0.35.0 \
-    eslint@^10.16.0 \
-    eslint-import-resolver-typescript@^4.4.5 \
-    eslint-plugin-import-x \
-    # ...and the other plugins
+    eslint-plugin-jest@^29.17.2 \
+    # ...and the other optional plugins that you use
 ----
 +
-** If you use `rxjsConfig()`, install `eslint-plugin-rxjs-x`.
-It is now an optional peer dependency, so npm does not install it.
 ** `eslint-import-resolver-typescript` v4 resolves the `extends` of a package tsconfig
-through the `exports` of that package, with the `import` and `default` conditions.
+through the `exports` of that package,
+with the `import` and `default` conditions.
 When the package exports the tsconfig only under `require`,
 the resolver fails without an error,
 and `import-x/no-unresolved` reports each import that depends on that tsconfig
-(for example, a relative `./helper` import), but not the Node.js built-in modules.
+(for example, a relative `./helper` import),
+but not the Node.js built-in modules.
 Update `@perfective/build` to v0.23.1 or later.
-For other packages, export the tsconfig under `default`, or use a file path in `extends`.
+For other packages, export the tsconfig under `default`,
+or use a file path in `extends`.
 +
 * *Rename the overridden `import` rules and settings*
 +
@@ -64,7 +72,8 @@ Remove the overrides of the `import/enforce-node-protocol-usage` rule:
 The `ImportNoExtraneousDependencies` interface (`@perfective/eslint-config/import`)
 has a new required `whitelist: string[]` property.
 `importNoExtraneousDependencies()` sets it to `[]`.
-An object that you type with the interface fails to compile (`TS2741`) until it has `whitelist`.
+An object that you type with the interface fails to compile (`TS2741`)
+until it has `whitelist`.
 +
 .Before
 [source,typescript]
@@ -107,7 +116,8 @@ Move your overrides and inline directive comments to the core rule names.
 +
 * *Replace or remove the overrides of the removed rules*
 +
-ESLint fails on an enabled override of a rule that the plugin removed
+ESLint fails on an enabled override of a rule
+that the plugin removed
 (for example, "Could not find `jsx-sort-props` in plugin").
 Replace these overrides:
 +
@@ -162,19 +172,23 @@ Otherwise, ESLint fails on the rule, also when the plugin is installed.
 * *Check the files that the rules apply to*
 +
 The `eslint` rules, the global language options, and the required plugin configs
-now apply only to `ecmaFiles` (`.js`, `.cjs`, `.mjs`, `.jsx`, `.ts`, `.cts`, `.mts`, and `.tsx`).
+now apply only to `ecmaFiles`
+(`.js`, `.cjs`, `.mjs`, `.jsx`, `.ts`, `.cts`, `.mts`, and `.tsx`).
 If your configuration lints other file types with these rules (for example, `.vue`),
 add a config object with those files, the plugins, and the rules that you need.
 +
 * *Check the JSDoc tag names*
 +
 The `eslint-plugin-jsdoc` tag name preferences now apply,
-so `jsdoc/check-tag-names` reports `@augments` (use `@extends`), `@todo` (use a `TODO` comment),
+so `jsdoc/check-tag-names` reports
+`@augments` (use `@extends`),
+`@todo` (use a `TODO` comment),
 and `@fires` (use `@emits`).
 +
 * *Check the directory names*
 +
-`unicorn/filename-case` now checks directory names too (for example, `src/CamelCase/file.ts` is an error).
+`unicorn/filename-case` now checks directory names too
+(for example, `src/CamelCase/file.ts` is an error).
 To check only the filenames, set `checkDirectories` to `false`:
 +
 [source,typescript]
@@ -209,9 +223,11 @@ or set its `suppressMissingFileEnumeratorAPIWarning` option to `true`.
 The example turns off the newly enabled rules,
 and the existing rules that report more problems:
 the rules that changed from a warning to an error,
-the rules with stricter options, and the rules that report more after the plugin updates.
+the rules with stricter options,
+and the rules that report more after the plugin updates.
 The core `no-loop-func` and `no-restricted-imports` rules are newly enabled for TypeScript files only,
-so turn them off only for these files, to keep their checks of JavaScript files.
+so turn them off only for these files,
+to keep their checks of JavaScript files.
 +
 Merge these entries into the `rules` of your existing config objects:
 a key that is already in the object fails `no-dupe-keys`.
@@ -220,7 +236,8 @@ so you can keep the entries of the optional plugins that you do not use.
 +
 The example does not turn off `unicorn/filename-case` and `jsdoc/check-tag-names`,
 as they still check filenames and the other tag names.
-Handle their new reports with the "Check the directory names" and "Check the JSDoc tag names" steps.
+Handle their new reports
+with the "Check the directory names" and "Check the JSDoc tag names" steps.
 +
 [source,typescript]
 ----
