@@ -56,23 +56,37 @@ Remove the overrides of the `import/enforce-node-protocol-usage` rule:
 `unicorn/prefer-node-protocol` reports the same problems.
 +
 .Before
-[source,javascript]
+[source,typescript]
 ----
-{
-    rules: {
-        'import/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+import { importNoExtraneousDependencies } from '@perfective/eslint-config/import';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        rules: {
+            'import/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
+        },
     },
-}
+]);
+
+export default eslintConfig;
 ----
 +
 .After
-[source,javascript]
+[source,typescript]
 ----
-{
-    rules: {
-        'import-x/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+import { importNoExtraneousDependencies } from '@perfective/eslint-config/import';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        rules: {
+            'import-x/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
+        },
     },
-}
+]);
+
+export default eslintConfig;
 ----
 +
 * *Add `whitelist` to the `ImportNoExtraneousDependencies` objects*
@@ -85,7 +99,9 @@ An object that you type with the interface fails to compile (`TS2741`) until it 
 .Before
 [source,typescript]
 ----
-const options: ImportNoExtraneousDependencies = {
+import { ImportNoExtraneousDependencies } from '@perfective/eslint-config/import';
+
+export const importNoExtraneousDependenciesOptions: ImportNoExtraneousDependencies = {
     bundledDependencies: true,
     devDependencies: true,
     optionalDependencies: false,
@@ -96,7 +112,9 @@ const options: ImportNoExtraneousDependencies = {
 .After
 [source,typescript]
 ----
-const options: ImportNoExtraneousDependencies = {
+import { ImportNoExtraneousDependencies } from '@perfective/eslint-config/import';
+
+export const importNoExtraneousDependenciesOptions: ImportNoExtraneousDependencies = {
     bundledDependencies: true,
     devDependencies: true,
     optionalDependencies: false,
@@ -112,15 +130,41 @@ Move its overrides to the `unicorn/name-replacements` rule.
 `unicornPreventAbbreviations()` creates the options for the new rule.
 +
 .Before
-[source,javascript]
+[source,typescript]
 ----
-'unicorn/prevent-abbreviations': ['warn', unicornPreventAbbreviations({ /* replacements */ })],
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+import { unicornPreventAbbreviations } from '@perfective/eslint-config/unicorn';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        rules: {
+            'unicorn/prevent-abbreviations': ['warn', unicornPreventAbbreviations({
+                args: false,
+            })],
+        },
+    },
+]);
+
+export default eslintConfig;
 ----
 +
 .After
-[source,javascript]
+[source,typescript]
 ----
-'unicorn/name-replacements': ['warn', unicornPreventAbbreviations({ /* replacements */ })],
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+import { unicornPreventAbbreviations } from '@perfective/eslint-config/unicorn';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        rules: {
+            'unicorn/name-replacements': ['warn', unicornPreventAbbreviations({
+                args: false,
+            })],
+        },
+    },
+]);
+
+export default eslintConfig;
 ----
 +
 * *Move the `@typescript-eslint/no-loop-func` and `@typescript-eslint/no-restricted-imports` overrides*
@@ -130,15 +174,40 @@ The core `no-loop-func` and `no-restricted-imports` rules now check TypeScript f
 Move your overrides and inline directive comments to the core rule names.
 +
 .Before
-[source,javascript]
+[source,typescript]
 ----
-'@typescript-eslint/no-restricted-imports': ['error', { paths: ['lodash'] }],
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        rules: {
+            '@typescript-eslint/no-restricted-imports': ['error', {
+                paths: ['lodash'],
+            }],
+        },
+    },
+]);
+
+export default eslintConfig;
 ----
 +
 .After
-[source,javascript]
+[source,typescript]
 ----
-'no-restricted-imports': ['error', { paths: ['lodash'], patterns: [] }],
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        rules: {
+            'no-restricted-imports': ['error', {
+                paths: ['lodash'],
+                patterns: [],
+            }],
+        },
+    },
+]);
+
+export default eslintConfig;
 ----
 +
 * *Replace or remove the overrides of the removed rules*
@@ -163,15 +232,27 @@ pass a record of plugins as its first argument.
 The key is the rule namespace of the plugin.
 +
 .Before
-[source,javascript]
+[source,typescript]
 ----
-typescriptEslintDependentConfig(jestPlugin, rules, files);
+import { typescriptEslintDependentConfig } from '@perfective/eslint-config/typescript-eslint';
+import eslintPluginJest from 'eslint-plugin-jest';
+
+export const jestTypescriptConfig = typescriptEslintDependentConfig(eslintPluginJest, {
+    'jest/unbound-method': 'error',
+});
 ----
 +
 .After
-[source,javascript]
+[source,typescript]
 ----
-typescriptEslintDependentConfig({ jest: jestPlugin }, rules, files);
+import { typescriptEslintDependentConfig } from '@perfective/eslint-config/typescript-eslint';
+import eslintPluginJest from 'eslint-plugin-jest';
+
+export const jestTypescriptConfig = typescriptEslintDependentConfig({
+    jest: eslintPluginJest,
+}, {
+    'jest/unbound-method': 'error',
+});
 ----
 +
 * *Check your `optionalRule()` calls*
@@ -201,18 +282,24 @@ and `@fires` (use `@emits`).
 `unicorn/filename-case` now checks directory names too (for example, `src/CamelCase/file.ts` is an error).
 To check only the filenames, set `checkDirectories` to `false`:
 +
-.eslint.config.js
-[source,javascript]
+[source,typescript]
 ----
-{
-    files: ecmaFiles,
-    rules: {
-        'unicorn/filename-case': ['error', {
-            case: 'kebabCase',
-            checkDirectories: false,
-        }],
+import { ecmaFiles, perfectiveEslintConfig } from '@perfective/eslint-config';
+
+const eslintConfig = perfectiveEslintConfig([
+    {
+        files: ecmaFiles,
+        rules: {
+            'unicorn/filename-case': ['error', {
+                case: 'kebabCase',
+                checkDirectories: false,
+                directoryRoots: [],
+            }],
+        },
     },
-}
+]);
+
+export default eslintConfig;
 ----
 +
 * *Turn off `import-x/no-unused-modules`, if you want no warning*
@@ -240,8 +327,7 @@ The example does not turn off `unicorn/filename-case` and `jsdoc/check-tag-names
 as they still check filenames and the other tag names.
 Handle their new reports with the "Check the directory names" and "Check the JSDoc tag names" steps.
 +
-.eslint.config.js
-[source,javascript]
+[source,typescript]
 ----
 import { perfectiveEslintConfig, typescriptFiles } from '@perfective/eslint-config';
 
@@ -274,6 +360,7 @@ const eslintConfig = perfectiveEslintConfig([
             'unicorn/prefer-dom-node-text-content': 'off',
             'unicorn/prefer-math-min-max': 'off',
             'unicorn/prefer-math-trunc': 'off',
+            // New rules
             // typescript-eslint
             '@typescript-eslint/no-generated-empty-object-type': 'off',
             '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
@@ -521,7 +608,6 @@ export default eslintConfig;
 If you use Jest with TypeScript test files,
 update your configuration to use the new `jestTypescriptConfig()` for TypeScript-specific rules:
 +
-.eslint.config.js
 [source,javascript]
 ----
 import { perfectiveEslintConfig } from '@perfective/eslint-config';
@@ -544,7 +630,6 @@ no changes are required as `jestConfig()` continues to work as before.
 
 * *Disable and gradually enable new rules*
 +
-.eslint.config.js
 [source,javascript]
 ----
 import { perfectiveEslintConfig } from '@perfective/eslint-config';
@@ -607,7 +692,6 @@ remove `/js`, `/jsx`, `/ts`, and `/plus` infixes.
 +
 * *Disable and gradually enable new rules*:
 +
-.eslint.config.js
 [source,javascript]
 ----
 import { perfectiveEslintConfig } from '@perfective/eslint-config';
@@ -658,7 +742,6 @@ Add `"eslint-plugin-rxjs-x": "~0.7.2"`
 ** `perfectiveEslintConfig` is now a regular export.
 ** Update rules configuration functions imports (see `README.adoc`)
 +
-.eslint.config.js
 [source,javascript]
 ----
 import { perfectiveEslintConfig } from '@perfective/eslint-config';
@@ -688,7 +771,6 @@ export default eslintConfig;
 +
 * *Disable and gradually enable new rules*:
 +
-.eslint.config.js
 [source,javascript]
 ----
 import { perfectiveEslintConfig } from '@perfective/eslint-config';
