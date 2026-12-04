@@ -55,40 +55,6 @@ ESLint reports `Definition for rule 'import/...' was not found` for an old name.
 Remove the overrides of the `import/enforce-node-protocol-usage` rule:
 `unicorn/prefer-node-protocol` reports the same problems.
 +
-.Before
-[source,typescript]
-----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
-import { importNoExtraneousDependencies } from '@perfective/eslint-config/import';
-
-const eslintConfig = perfectiveEslintConfig([
-    {
-        rules: {
-            'import/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
-        },
-    },
-]);
-
-export default eslintConfig;
-----
-+
-.After
-[source,typescript]
-----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
-import { importNoExtraneousDependencies } from '@perfective/eslint-config/import';
-
-const eslintConfig = perfectiveEslintConfig([
-    {
-        rules: {
-            'import-x/no-extraneous-dependencies': ['error', importNoExtraneousDependencies()],
-        },
-    },
-]);
-
-export default eslintConfig;
-----
-+
 * *Add `whitelist` to the `ImportNoExtraneousDependencies` objects*
 +
 The `ImportNoExtraneousDependencies` interface (`@perfective/eslint-config/import`)
@@ -129,86 +95,11 @@ The `unicorn/prevent-abbreviations` rule is deprecated and disabled.
 Move its overrides to the `unicorn/name-replacements` rule.
 `unicornPreventAbbreviations()` creates the options for the new rule.
 +
-.Before
-[source,typescript]
-----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
-import { unicornPreventAbbreviations } from '@perfective/eslint-config/unicorn';
-
-const eslintConfig = perfectiveEslintConfig([
-    {
-        rules: {
-            'unicorn/prevent-abbreviations': ['warn', unicornPreventAbbreviations({
-                args: false,
-            })],
-        },
-    },
-]);
-
-export default eslintConfig;
-----
-+
-.After
-[source,typescript]
-----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
-import { unicornPreventAbbreviations } from '@perfective/eslint-config/unicorn';
-
-const eslintConfig = perfectiveEslintConfig([
-    {
-        rules: {
-            'unicorn/name-replacements': ['warn', unicornPreventAbbreviations({
-                args: false,
-            })],
-        },
-    },
-]);
-
-export default eslintConfig;
-----
-+
 * *Move the `@typescript-eslint/no-loop-func` and `@typescript-eslint/no-restricted-imports` overrides*
 +
 These rules are deprecated and disabled.
 The core `no-loop-func` and `no-restricted-imports` rules now check TypeScript files too.
 Move your overrides and inline directive comments to the core rule names.
-+
-.Before
-[source,typescript]
-----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
-
-const eslintConfig = perfectiveEslintConfig([
-    {
-        rules: {
-            '@typescript-eslint/no-restricted-imports': ['error', {
-                paths: ['lodash'],
-            }],
-        },
-    },
-]);
-
-export default eslintConfig;
-----
-+
-.After
-[source,typescript]
-----
-import { perfectiveEslintConfig } from '@perfective/eslint-config';
-
-const eslintConfig = perfectiveEslintConfig([
-    {
-        rules: {
-            'no-restricted-imports': ['error', {
-                paths: ['lodash'],
-                patterns: [],
-            }],
-        },
-    },
-]);
-
-export default eslintConfig;
-----
 +
 * *Replace or remove the overrides of the removed rules*
 +
