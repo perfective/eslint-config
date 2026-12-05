@@ -920,6 +920,13 @@ Renovate (`renovate.json`) opens one PR for each dependency update, and does not
 The Dependency Dashboard issue is the backlog.
 `rangeStrategy: bump` changes the `devDependencies` pin and the `peerDependencies` range together with the lockfile.
 `@perfective/build` updates wait for approval in the Dependency Dashboard, because they must be last.
+Renovate does not update the build tools that `@perfective/build` controls (`enabled: false`):
+`jest`, `@jest/globals`, `@types/jest`, `ts-jest`, `prettier`, `typescript`, `gulp`,
+and `@asciidoctor/gulp-asciidoctor` move with the `@perfective/build` update.
+This rule also stops the vulnerability-fix PRs for those packages.
+The rule lists the packages by name:
+when `@perfective/build` adds or removes a peer or a dependency, update the list in the same commit.
+The ESLint plugins are the peers of this package, so Renovate keeps updating them.
 Each week, Renovate also opens a lock file maintenance PR (`lockFileMaintenance`),
 titled `Refresh the lockfile`, on the `renovate/lock-file-maintenance` branch.
 This PR regenerates `package-lock.json` and is the only path for transitive dependency updates.

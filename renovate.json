@@ -24,6 +24,20 @@
             "dependencyDashboardApproval": true
         },
         {
+            "description": "Build tools of @perfective/build (its peerDependencies and dependencies, and @jest/globals, which follows jest): moved only with the @perfective/build update",
+            "matchPackageNames": [
+                "@asciidoctor/gulp-asciidoctor",
+                "@jest/globals",
+                "@types/jest",
+                "gulp",
+                "jest",
+                "prettier",
+                "ts-jest",
+                "typescript"
+            ],
+            "enabled": false
+        },
+        {
             "description": "GitHub Actions: pinned to commit SHAs, updated weekly after a 3-day wait; the renovate/github-actions- branches skip Dependency Review",
             "matchManagers": ["github-actions"],
             "extends": ["schedule:weekly"],
