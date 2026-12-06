@@ -39,9 +39,10 @@ export function promiseConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 allowedMethods: [],
             }],
             'promise/valid-params': 'error',
-            // Promises should always be used instead of async/await.
-            'promise/prefer-await-to-then': 'off', // == ES2017 Async/Await
-            'promise/prefer-await-to-callbacks': 'off', // == ES2017 Async/Await
+            // Requires ES2017 async/await. Use promises instead.
+            'promise/prefer-await-to-then': 'off',
+            // Requires ES2017 async/await.
+            'promise/prefer-await-to-callbacks': 'off',
         },
     };
 }

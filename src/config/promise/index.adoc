@@ -45,7 +45,6 @@ to enforce best practices for JavaScript promises.
 | `link:{eslint-promise-rules}/no-return-in-finally.md[promise/no-return-in-finally]` [recommended]
 | Error
 
-
 | `link:{eslint-promise-rules}/prefer-await-to-callbacks.md[promise/prefer-await-to-callbacks]`
 | Off
 2+| Requires ES2017 `async`/`await`.
@@ -54,7 +53,7 @@ to enforce best practices for JavaScript promises.
 | Off
 2+| Requires ES2017 `async`/`await`
 and would be turned off either way,
-as Promises should be preferred.
+as promises are preferred.
 
 | `link:{eslint-promise-rules}/prefer-catch.md[promise/prefer-catch]` [fixable]
 | Warning
