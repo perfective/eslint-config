@@ -1,7 +1,7 @@
 = `prefer-arrow`
 
-The `link:https://github.com/TristonJ/eslint-plugin-prefer-arrow[eslint-plugin-prefer-arrow]` provide
-rule to prefer arrow functions.
+The `link:https://github.com/TristonJ/eslint-plugin-prefer-arrow[eslint-plugin-prefer-arrow]` provides
+a rule to prefer arrow functions.
 
 
 [cols="~,1"]
