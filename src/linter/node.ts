@@ -6,9 +6,9 @@ const nodeRequire = createRequire(join(process.cwd(), 'package.json'));
 /**
  * Returns true if a given `module` can be resolved in node_modules.
  *
- * A module does not have to be required directly by the package.json.
- * The function returns true,
- * even if it is installed as a dependency of another dependency but can be loaded by Node.js.
+ * The package.json does not have to list the module directly.
+ * The function returns true
+ * when the module is installed as a dependency of another dependency and Node.js can load it.
  *
  * @protected
  */

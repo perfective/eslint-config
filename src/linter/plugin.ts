@@ -1,7 +1,7 @@
 import { hasNodeModule } from './node';
 
 /**
- * Returns an object with rule as a key and its config as a value,
+ * Returns an object with the rule as a key and its config as a value,
  * if a given rule belongs to an installed ESLint plugin.
  *
  * Otherwise, returns an empty object.

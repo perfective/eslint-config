@@ -16,7 +16,7 @@ describe(optionalRule, () => {
         });
     });
 
-    describe('when a given rule has plugin that is not installed', () => {
+    describe('when the plugin of a given rule is not installed', () => {
         it('returns an empty object', () => {
             expect(optionalRule('@javascript/unknown', 'error'))
                 .toStrictEqual({});

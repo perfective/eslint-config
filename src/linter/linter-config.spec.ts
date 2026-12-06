@@ -11,11 +11,11 @@ const mockConfig: Linter.Config = {
 };
 
 describe(linterConfig, () => {
-    it('returns config object when provided with an ESLint config object', () => {
+    it('returns the given ESLint config object', () => {
         expect(linterConfig(mockConfig)).toBe(mockConfig);
     });
 
-    it('returns config object when provided with a function that returns an ESLint config', () => {
+    it('returns the ESLint config that a given function returns', () => {
         expect(linterConfig(() => mockConfig)).toStrictEqual({
             rules: {
                 'test-rule': 'warn',

@@ -8,7 +8,7 @@ import { Linter } from 'eslint';
 export type LinterConfig = Linter.Config | (() => Linter.Config);
 
 /**
- * A function to instantiate ESLint flat config.
+ * Returns an ESLint flat config, or calls a function that returns one.
  *
  * @since v0.31.0
  */

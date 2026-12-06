@@ -1,5 +1,5 @@
 /**
- * Nominal type for globs pattern string.
+ * Nominal type for a glob pattern string.
  *
  * @since v0.31.0
  */
@@ -49,7 +49,7 @@ export const typescriptDeclarationFiles: Glob = '**/*.d.{ts,cts,mts}';
 /**
  * A list of glob patterns for JavaScript and TypeScript source files.
  *
- * I.e., the files that should be linted by ESLint by default.
+ * These are the files that ESLint lints by default.
  *
  * @since v0.35.0
  */
@@ -59,7 +59,7 @@ export const ecmaFiles: Glob[] = [
 ];
 
 /**
- * A glob pattern for JavaScript tools configuration files.
+ * A glob pattern for JavaScript tool configuration files.
  *
  * @since v0.31.0
  */
