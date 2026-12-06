@@ -3,7 +3,7 @@
 
 The `link:https://github.com/testing-library/eslint-plugin-testing-library[eslint-plugin-testing-library]`
 provides rules to follow best practices
-and anticipate common mistakes when writing tests with https://testing-library.com[Testing Library].
+and anticipate common mistakes when you write tests with https://testing-library.com[Testing Library].
 
 [cols="~,1"]
 |===
