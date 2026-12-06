@@ -9,7 +9,7 @@ description: >-
 
 # Update one dependency
 
-Input: a package name (for example `eslint-plugin-jest`), optionally with a target version,
+Input: a package name (for example, `eslint-plugin-jest`), optionally with a target version,
 or a Renovate PR number.
 
 Follow `AGENTS.md` (branch, commit, and verification rules)
@@ -136,7 +136,7 @@ One commit for the dependency, with the verb by the dependency's SemVer level
 If you need to fix the commit later on the agent branch, squash the fix into it instead of adding a new commit.
 
 For a Renovate PR, add a follow-up commit on the PR branch instead,
-and suggest the squash commit in the Perfective style (for example `Update eslint-plugin-jest to v29.12.1 (#61)`).
+and suggest the squash commit in the Perfective style (for example, `Update eslint-plugin-jest to v29.12.1 (#61)`).
 Squash-merge is the only merge method; merge commits and rebase merges are never used.
 Pushed commits are never rewritten, so later fixes on the PR branch are additional commits.
 Prepare the squash commit message from the net diff against `main`
@@ -167,7 +167,7 @@ or when a maintainer adds the `claude-review` label.
 The PR branch is checked out and `npm ci` (or `npm install`) has run.
 When both failed, the prompt says so, the dependencies are not installed, and the commit tools are off:
 run `npm install` to see the error, and report it as **NEEDS HUMAN** with the update that has to land first
-(the order check below names it).
+(the order check in step 1 names it).
 Do not commit anything in that run, and do not work around the error (`--force` or `--legacy-peer-deps`);
 the steps below that commit or verify do not apply, and the report says which checks did not run.
 In that run:

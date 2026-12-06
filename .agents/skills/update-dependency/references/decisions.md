@@ -8,7 +8,7 @@ When neither this guide nor the history settles a decision, report it as **NEEDS
 ## New rules
 
 The default is to **enable** a new rule.
-Most update commits enable every new rule (for example `4e60c61`, `a526dfa`, `bee2308`).
+Most update commits enable every new rule (for example, `4e60c61`, `a526dfa`, `bee2308`).
 
 - Severity follows fixability:
   `'warn'` when the rule has an autofix (`meta.fixable`),
@@ -33,9 +33,9 @@ Most update commits enable every new rule (for example `4e60c61`, `a526dfa`, `be
     - it duplicates a rule that is already enabled
       (`// Use unicorn/prefer-node-protocol instead.`, `// See max-params.`);
     - it conflicts with an enabled rule or a Perfective convention
-      (`// Conflicts with func-style inside describe()`);
+      (`// Conflicts with func-style inside describe().`);
     - it needs a newer runtime than consumers can rely on
-      (`// Requires ECMAScript 2023`, `// Requires a polyfill for older browsers.`);
+      (`// Requires ECMAScript 2023.`, `// Requires a polyfill for older browsers.`);
     - it applies only to a framework this config does not target (`// React only`);
     - it is experimental or has a known bug (`// TODO: Enable once the rule is not experimental.`).
 - A typescript-eslint **extension rule** replaces an ESLint core rule:
@@ -46,8 +46,8 @@ Most update commits enable every new rule (for example `4e60c61`, `a526dfa`, `be
   `typescriptEslintDependentConfig()` (see `jestTypescriptConfig()`).
 - Keep the result coherent across plugins.
   When several plugins provide the same check
-  (for example `array-func/prefer-flat` and `unicorn/prefer-array-flat`),
-  enable one and point the others to it with a `// See: '<rule>'` or `// Use <rule>` comment.
+  (for example, `array-func/prefer-flat` and `unicorn/prefer-array-flat`),
+  enable one and point the others to it with a `// See <rule>.` or `// Use <rule> instead.` comment.
 
 ## Changed rules
 
@@ -74,7 +74,7 @@ so the configuration does not depend on rules that the plugin no longer maintain
   When they disagree, use the version that first shipped the deprecation (the release notes).
 - A rule can be deprecated without `meta.deprecated`:
   some plugins only start `meta.docs.description` with `@deprecated`
-  (for example `jsdoc/check-examples`), and `@typescript-eslint/no-deprecated` then reports its config key.
+  (for example, `jsdoc/check-examples`), and `@typescript-eslint/no-deprecated` then reports its config key.
   Read the description and the rule docs before describing a deprecation;
   never call it a types-only deprecation without checking.
 - Turn on the replacement rule with options aligned to the deprecated rule's configuration,
@@ -99,7 +99,7 @@ so the configuration does not depend on rules that the plugin no longer maintain
 - List both changes in the commit body,
   so the migration guide can tell consumers to move their overrides to the replacement rule.
 
-Earlier commits also disabled deprecated rules ("Disable `X` as deprecated.", for example `f6affeb` in v0.33.0).
+Earlier commits also disabled deprecated rules ("Disable `X` as deprecated.", for example, `f6affeb` in v0.33.0).
 For a while (since `21327a5`), deprecated rules kept their configuration until the plugin removed them;
 that practice is superseded, so do not follow those commits.
 
