@@ -39,31 +39,8 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             // Conflicts with arrow-body-style.
             'unicorn/consistent-arrow-return-style': 'off',
             'unicorn/consistent-assert': 'warn',
-            'unicorn/consistent-boolean-name': ['warn', {
-                checkVariables: 'always',
-                checkArguments: 'always',
-                checkFunctions: 'always',
-                // Methods and fields often implement external APIs (for example, ESLint rule options),
-                // so they are not required to have a prefix, but a prefix must still be correct.
-                checkMethods: 'prohibit',
-                checkFields: 'prohibit',
-                prefixes: {
-                    is: true,
-                    are: true,
-                    has: true,
-                    have: true,
-                    can: true,
-                    should: true,
-                    was: true,
-                    were: true,
-                    does: true,
-                    did: true,
-                    will: true,
-                    requires: true,
-                },
-                wrappers: {},
-                ignore: [],
-            }],
+            // Incompatible with the Perfective development style.
+            'unicorn/consistent-boolean-name': 'off',
             // Use @typescript-eslint/member-ordering.
             'unicorn/consistent-class-member-order': 'off',
             // Aligned with the unicorn/name-replacements options.
@@ -137,10 +114,8 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/key-name-casing': 'off',
             // Use logical-assignment-operators.
             'unicorn/logical-assignment-operators': 'off',
-            'unicorn/max-nested-calls': ['error', {
-                // 1 bans even foo(bar()). 3 matches the complexity: 3 limit.
-                max: 3,
-            }],
+            // Incompatible with the Perfective development style.
+            'unicorn/max-nested-calls': 'off',
             'unicorn/name-replacements': ['warn', unicornPreventAbbreviations()],
             'unicorn/new-for-builtins': 'warn',
             'unicorn/no-abusive-eslint-disable': 'error',

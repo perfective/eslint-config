@@ -38,10 +38,8 @@ as they conflict with `unicorn/name-replacements`.
 | Warning
 
 | `link:{eslint-unicorn-rules}/consistent-boolean-name.md[unicorn/consistent-boolean-name]` [recommended] [fixable]
-| Warning
-2+| Methods and fields are not required to have a prefix,
-as they often implement external APIs (for example, ESLint rule options),
-but a boolean prefix on them must be correct.
+| Off
+2+| Incompatible with the Perfective development style.
 
 | `link:{eslint-unicorn-rules}/consistent-class-member-order.md[unicorn/consistent-class-member-order]` [recommended]
 | Off
@@ -146,8 +144,8 @@ TODO comments without an expiration condition are allowed.
 2+| Use `logical-assignment-operators`.
 
 | `link:{eslint-unicorn-rules}/max-nested-calls.md[unicorn/max-nested-calls]` [recommended]
-| Error
-2+| Allows up to 3 nested calls (`1` bans even `foo(bar())`), matching the `complexity: 3` limit.
+| Off
+2+| Incompatible with the Perfective development style.
 
 | `link:{eslint-unicorn-rules}/name-replacements.md[unicorn/name-replacements]` [recommended] [fixable]
 | Warning
