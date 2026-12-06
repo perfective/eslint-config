@@ -25,7 +25,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
             implementsReplacesDoc: false,
         },
         rules: {
-            // @access should be optional and used only to mark package/private functions
+            // @access is optional and marks only package or private functions.
             'jsdoc/check-access': 'off',
             'jsdoc/check-alignment': ['error', {
                 ignoreEmptyLines: false,
@@ -35,7 +35,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
             // eslint-disable-next-line @typescript-eslint/no-deprecated -- Kept off until the plugin removes the rule.
             'jsdoc/check-examples': 'off',
             'jsdoc/check-indentation': 'off',
-            // NOTE: "never" is not implemented yet by the plugin
+            // NOTE: The plugin does not implement "never" yet.
             'jsdoc/check-line-alignment': ['off', 'never'],
             'jsdoc/check-param-names': ['error', {
                 allowExtraTrailingParamDocs: false,
@@ -69,7 +69,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 noDefaults: false,
             }],
             'jsdoc/check-values': 'error',
-            // Unclear if there is any value in forcing using JSDocs.
+            // It is not clear that converting comments to JSDoc adds value.
             'jsdoc/convert-to-jsdoc-comments': 'off',
             'jsdoc/empty-tags': ['error', {
                 tags: ['final', 'flags', 'sealed'],
@@ -169,7 +169,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'jsdoc/require-returns-type': 'off',
             // TODO: Configure for the '@since' tag.
             'jsdoc/require-tags': 'off',
-            // Types documentation is irrelevant in most places.
+            // Template type documentation is irrelevant in most places.
             'jsdoc/require-template': ['off', {
                 exemptedBy: [],
                 requireSeparateTemplates: false,
@@ -391,7 +391,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 tags: {},
             }],
             'jsdoc/text-escaping': 'off',
-            // Use @typescript-eslint/ban-ts-comment.
+            // Use @typescript-eslint/ban-ts-comment instead.
             'jsdoc/ts-ban-ts-comment': 'off',
             'jsdoc/ts-method-signature-style': 'warn',
             'jsdoc/ts-no-empty-object-type': 'error',

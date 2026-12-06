@@ -1,7 +1,7 @@
 = `jsdoc`
 :eslint-jsdoc-rules: https://github.com/gajus/eslint-plugin-jsdoc/blob/main/docs/rules
 
-The `link:{eslint-jsdoc-rules}[eslint-plugin-jsdoc]` provide JSDoc linting rules for ESLint.
+The `link:https://github.com/gajus/eslint-plugin-jsdoc[eslint-plugin-jsdoc]` provides JSDoc linting rules for ESLint.
 
 
 [cols="~,1"]
@@ -36,7 +36,7 @@ The `link:{eslint-jsdoc-rules}[eslint-plugin-jsdoc]` provide JSDoc linting rules
 | `link:{eslint-jsdoc-rules}/check-tag-names.md[jsdoc/check-tag-names]` [recommended] [fixable]
 | Error
 2+| JSX tags (`jsx`, `jsxFrag`, `jsxImportSource`, `jsxRuntime`) are allowed.
-Additional tags defined: `final`, `flags`, `sealed`, `workaround`.
+The config also defines the `final`, `flags`, `sealed`, and `workaround` tags.
 
 | `link:{eslint-jsdoc-rules}/check-template-names.md[jsdoc/check-template-names]`
 | Error
@@ -99,13 +99,13 @@ Additional tags defined: `final`, `flags`, `sealed`, `workaround`.
 | `link:{eslint-jsdoc-rules}/no-multi-asterisks.md[jsdoc/no-multi-asterisks]` [recommended] [fixable]
 | Error
 
-| `link:{eslint-jsdoc-rules}//eslint-plugin-jsdoc-rules-no-restricted-syntax.md[jsdoc/no-restricted-syntax]`
+| `link:{eslint-jsdoc-rules}/no-restricted-syntax.md[jsdoc/no-restricted-syntax]`
 | Off
 
 | `link:{eslint-jsdoc-rules}/no-types.md[jsdoc/no-types]` [fixable]
-| Error for TypeScript; Off for JavaScript.
-2+| In TypeScript adding types to JSDoc would duplicate existing information.
-In JavaScript types should be required in the JSDocs.
+| Error in TypeScript; Off in JavaScript.
+2+| In TypeScript, types in JSDoc duplicate the types in the code.
+In JavaScript, JSDoc must have types.
 
 | `link:{eslint-jsdoc-rules}/no-undefined-types.md[jsdoc/no-undefined-types]` [recommended]
 | Off in TypeScript; Error in JavaScript.
@@ -156,7 +156,7 @@ as removing them changes the declared, exported, or returned type.
 | Error
 
 | `link:{eslint-jsdoc-rules}/require-param.md[jsdoc/require-param]` [recommended] [fixable]
-| Off in TypeScript; Error in JavaScript
+| Off in TypeScript; Error in JavaScript.
 2+| Once a JSDoc block is added, ensure it provides all type information.
 
 | `link:{eslint-jsdoc-rules}/require-param-description.md[jsdoc/require-param-description]` [recommended] [fixable]
@@ -167,8 +167,8 @@ as removing them changes the declared, exported, or returned type.
 2+| The fixer adds a missing name only when the parameters can be matched to the `@param` tags by position.
 
 | `link:{eslint-jsdoc-rules}/require-param-type.md[jsdoc/require-param-type]` [recommended] [fixable]
-| Off for TypeScript; Error for JavaScript
-2+| In JavaScript, we have to require types to allow better static checks.
+| Off in TypeScript; Error in JavaScript.
+2+| In JavaScript, JSDoc must have types to allow better static checks.
 
 | `link:{eslint-jsdoc-rules}/require-property.md[jsdoc/require-property]` [recommended] [fixable]
 | Error
@@ -187,7 +187,7 @@ as removing them changes the declared, exported, or returned type.
 
 
 | `link:{eslint-jsdoc-rules}/require-returns.md[jsdoc/require-returns]` [recommended] [fixable]
-| Off in TypeScript; Error in JavaScript
+| Off in TypeScript; Error in JavaScript.
 2+| Once a JSDoc block is added, ensure it provides all type information.
 
 | `link:{eslint-jsdoc-rules}/require-returns-check.md[jsdoc/require-returns-check]` [recommended]
@@ -197,8 +197,8 @@ as removing them changes the declared, exported, or returned type.
 | Error
 
 | `link:{eslint-jsdoc-rules}/require-returns-type.md[jsdoc/require-returns-type]` [recommended]
-| Off in TypeScript; Error in JavaScript
-2+| In JavaScript, we have to require types to allow better static checks.
+| Off in TypeScript; Error in JavaScript.
+2+| In JavaScript, JSDoc must have types to allow better static checks.
 
 | `link:{eslint-jsdoc-rules}/require-tags.md[jsdoc/require-tags]`
 | Off
@@ -242,7 +242,7 @@ as removing them changes the declared, exported, or returned type.
 
 | `link:{eslint-jsdoc-rules}/ts-ban-ts-comment.md[jsdoc/ts-ban-ts-comment]`
 | Off
-2+| Use `@typescript-eslint/ban-ts-comment`.
+2+| Use `@typescript-eslint/ban-ts-comment` instead.
 
 | `link:{eslint-jsdoc-rules}/ts-method-signature-style.md[jsdoc/ts-method-signature-style]` [fixable]
 | Warning
