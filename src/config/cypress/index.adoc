@@ -1,7 +1,7 @@
 = `cypress`
 :eslint-plugin-cypress-rules: https://github.com/cypress-io/eslint-plugin-cypress/blob/master/docs/rules
 
-The `link:https://github.com/cypress-io/eslint-plugin-cypress[eslint-plugin-cypress]` allows to enforce
+The `link:https://github.com/cypress-io/eslint-plugin-cypress[eslint-plugin-cypress]` enforces
 some of the https://docs.cypress.io/guides/references/best-practices.html[best practices] for Cypress tests.
 
 [cols="~,1"]

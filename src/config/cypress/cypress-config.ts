@@ -5,9 +5,9 @@ import { cypressFiles, Glob } from '../../linter/glob';
 import { importNoExtraneousDependencies } from '../import/rules/no-extraneous-dependencies';
 
 /**
- * Creates a flat config for `eslint-plugin-cypress` for a given list of files globs.
+ * Creates a flat config for `eslint-plugin-cypress` for the given file globs.
  *
- * Overrides some rules for `perfectiveEslintConfig` for compatibility with Cypress.
+ * Overrides some rules of `perfectiveEslintConfig()` for compatibility with Cypress.
  *
  * @since v0.31.0
  */
@@ -52,7 +52,7 @@ function perfectiveRules(): Linter.RulesRecord {
             checkConstructorCallCallbacks: true,
         }],
         'new-cap': ['error', {
-            // These are functions from cypress-cucumber-preprocessor/steps
+            // These are functions from cypress-cucumber-preprocessor/steps.
             capIsNewExceptions: ['Given', 'When', 'Then', 'And', 'But', 'Before', 'After'],
         }],
     };
