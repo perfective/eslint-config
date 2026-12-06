@@ -34,7 +34,7 @@ export type TypescriptEslintNamingConventionIndividualSelector = 'variable'
     | 'typeParameter';
 
 /**
- * Values for grouped of individual selectors for the `@typescript-eslint/naming-convention` rule `selector` option.
+ * Values for groups of individual selectors for the `@typescript-eslint/naming-convention` rule `selector` option.
  *
  * @since v0.11.0
  */
@@ -119,14 +119,14 @@ function typescriptEslintNamingConventionDefaults(): TypescriptEslintNamingConve
             selector: ['parameter'],
             modifiers: ['unused'],
             format: ['strictCamelCase'],
-            // Allow underscore for unused parameters, as they can be used as part of an interface
+            // Allow an underscore for unused parameters, as they can be a part of an interface.
             leadingUnderscore: 'allow',
         },
         {
             selector: ['classProperty'],
             modifiers: ['private'],
             format: ['strictCamelCase'],
-            // Allow underscore for private properties, as they can conflict with method names
+            // Allow an underscore for private properties, as they can conflict with method names.
             leadingUnderscore: 'allow',
         },
     ];

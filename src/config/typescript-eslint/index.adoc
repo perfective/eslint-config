@@ -21,10 +21,11 @@ The `link:https://typescript-eslint.io[@typescript-eslint]` plugin provides lint
 
 | `link:{ts-eslint-rules}/ban-ts-comment/[@typescript-eslint/ban-ts-comment]` [recommended]
 | Error
-2+| Disallows `@ts-<directive>` comments, as they would suppress TypeScript compiler errors and reduce the strictness of the compiler.
+2+| Disallows `@ts-<directive>` comments,
+as they suppress TypeScript compiler errors and reduce the strictness of the compiler.
 `@ts-expect-error` is allowed with a description in unit tests,
-as it may be required to force an error
-(e.g. to test typings of the functions).
+as it can be required to force an error
+(for example, to test the typings of functions).
 
 | `link:{ts-eslint-rules}/ban-tslint-comment/[@typescript-eslint/ban-tslint-comment]` [stylistic] [fixable]
 | Warning
@@ -49,7 +50,7 @@ as type inferences should be minimized and types must be declared explicitly.
 
 | `link:{ts-eslint-rules}/consistent-type-exports/[@typescript-eslint/consistent-type-exports]` [fixable]
 | Off
-2+| As of v5.8.1 moment this rule causes linting failures.
+2+| As of v5.8.1, this rule causes linting failures.
 
 | `link:{ts-eslint-rules}/consistent-type-imports/[@typescript-eslint/consistent-type-imports]` [fixable]
 | Warning
@@ -100,8 +101,8 @@ as type inferences should be minimized and types must be declared explicitly.
 | Off
 
 | `link:{ts-eslint-rules}/no-empty-object-type/[@typescript-eslint/no-empty-object-type]` [recommended]
-| Error.
-Empty interfaces are allowed.
+| Error
+2+| Empty interfaces are allowed.
 
 | `link:{ts-eslint-rules}/no-explicit-any/[@typescript-eslint/no-explicit-any]` [recommended] [fixable]
 | Error
@@ -314,11 +315,11 @@ and in general, type assertions are only needed when they _are_ unsafe.
 
 | `link:{ts-eslint-rules}/promise-function-async/[@typescript-eslint/promise-function-async]` [fixable]
 | Warning
-2+| If the `func-style` is `declaration`,
+2+| If `func-style` is `declaration`,
 arrow functions can only be lambdas,
-so `async` keyword can be skipped for brevity.
+so the `async` keyword can be skipped for brevity.
 
-If the `func-style` is `expression`,
+If `func-style` is `expression`,
 not checking arrow functions causes `require-await` to miss async functions.
 
 | `link:{ts-eslint-rules}/related-getter-setter-pairs/[@typescript-eslint/related-getter-setter-pairs]` [strict]
@@ -358,8 +359,8 @@ Use the `noImplicitAny` and `strictPropertyInitialization` compiler options inst
 
 | `link:{ts-eslint-rules}/unified-signatures/[@typescript-eslint/unified-signatures]` [strict]
 | Error
-2+| If parameters in the signatures have different names,
-then the function signatures will remain separate.
+2+| If the parameters in the signatures have different names,
+the function signatures stay separate.
 
 | `link:{ts-eslint-rules}/use-unknown-in-catch-callback-variable/[@typescript-eslint/use-unknown-in-catch-callback-variable]` [strict]
 | Error
@@ -461,6 +462,6 @@ The `decoratedFunctions` option is disallowed, as the decorator behavior needs t
 
 | `link:{ts-eslint-rules}/return-await/[@typescript-eslint/return-await]` [strict] [fixable]
 | Warning
-Allowed in error-handling context only.
+2+| Allowed only in the error-handling context.
 
 |===

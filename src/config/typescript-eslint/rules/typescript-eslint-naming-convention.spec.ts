@@ -37,7 +37,7 @@ describe(typescriptEslintNamingConvention, () => {
             ] as TypescriptEslintNamingConvention[]);
     });
 
-    it('allows to provide additional naming conventions', () => {
+    it('adds the given naming conventions', () => {
         expect(typescriptEslintNamingConvention([
             {
                 selector: ['function'],

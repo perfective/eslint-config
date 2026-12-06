@@ -57,7 +57,7 @@ export const extensionRules: Linter.RulesRecord = {
     'no-unused-vars': 'off',
     '@typescript-eslint/no-unused-vars': ['error', {
         args: 'after-used',
-        // TypeScript recognizes underscore for unused parameters
+        // TypeScript recognizes an underscore for unused parameters.
         argsIgnorePattern: '^_',
         caughtErrors: 'all',
         destructuredArrayIgnorePattern: '^_',

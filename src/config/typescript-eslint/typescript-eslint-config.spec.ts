@@ -22,7 +22,7 @@ describe(typescriptEslintConfig, () => {
 });
 
 describe(typescriptEslintDependentConfig, () => {
-    it('registers given plugins under their namespaces next to the @typescript-eslint plugin', () => {
+    it('registers the given plugins under their namespaces next to the @typescript-eslint plugin', () => {
         const config = typescriptEslintDependentConfig({
             example: plugin,
         }, {
@@ -39,7 +39,7 @@ describe(typescriptEslintDependentConfig, () => {
         });
     });
 
-    it('applies to a given list of files', () => {
+    it('applies to the given files', () => {
         expect(typescriptEslintDependentConfig({}, {}, ['**/*.spec.ts']).files)
             .toStrictEqual(['**/*.spec.ts']);
     });

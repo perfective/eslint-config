@@ -22,12 +22,12 @@ export function typescriptEslintConfig(): Linter.Config {
 }
 
 /**
- * A function to create a flat config for given `plugins` that require TypeScript ESLint plugin.
+ * Creates a flat config for the given `plugins` that require the TypeScript ESLint plugin.
  *
  * This function should be used by other plugin configurations to enable rules that require type information
  * or to change the behavior of the `@typescript-eslint` plugin rules.
  *
- * @param plugins - ESLint plugins with the rules, keyed by their namespace (e.g. `{ jest: eslintPluginJest }`).
+ * @param plugins - ESLint plugins with the rules, keyed by their namespace (for example, `{ jest: eslintPluginJest }`).
  * @param rules - Rules for the plugins or for the `@typescript-eslint` plugin.
  * @param files - An optional list of globs to narrow down the applicable files.
  *

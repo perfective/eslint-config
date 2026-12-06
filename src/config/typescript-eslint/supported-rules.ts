@@ -45,7 +45,7 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/explicit-member-accessibility': 'warn',
     '@typescript-eslint/explicit-module-boundary-types': 'error',
     // Do not group readonly fields,
-    // because readonly is an implementation detail and when it changes
+    // because readonly is an implementation detail, and when it changes,
     // it should not affect the layout of the code.
     '@typescript-eslint/member-ordering': ['error', {
         default: [
@@ -110,7 +110,7 @@ export const supportedRules: Linter.RulesRecord = {
         ],
     }],
     '@typescript-eslint/method-signature-style': ['warn', 'property'],
-    // See no-underscore-dangle
+    // See no-underscore-dangle.
     '@typescript-eslint/naming-convention': ['error', ...typescriptEslintNamingConvention()],
     '@typescript-eslint/no-array-delete': 'error',
     '@typescript-eslint/no-base-to-string': ['error', {
@@ -129,14 +129,14 @@ export const supportedRules: Linter.RulesRecord = {
     }],
     '@typescript-eslint/no-dynamic-delete': 'warn',
     // Deprecated since v8.0.0. Use @typescript-eslint/no-empty-object-type.
-    // An empty interface can be used as nominal type or a self-documenting placeholder.
-    // "@typescript-eslint/consistent-type-definitions" does not allow to do "type A = {}" as a placeholder.
+    // An empty interface can be used as a nominal type or a self-documenting placeholder.
+    // "@typescript-eslint/consistent-type-definitions" does not allow "type A = {}" as a placeholder.
     '@typescript-eslint/no-empty-interface': ['off', {
         allowSingleExtends: true,
     }],
     '@typescript-eslint/no-empty-object-type': ['error', {
-        // An empty interface can be used as nominal type or a self-documenting placeholder.
-        // See @typescript-eslint/no-empty-interface
+        // An empty interface can be used as a nominal type or a self-documenting placeholder.
+        // See @typescript-eslint/no-empty-interface.
         allowInterfaces: 'always',
         allowObjectTypes: 'never',
     }],
@@ -163,7 +163,7 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/no-generated-empty-object-type': 'error',
     '@typescript-eslint/no-import-type-side-effects': 'warn',
     '@typescript-eslint/no-inferrable-types': 'off',
-    // Allow for generic types like "Nullary<void>" (as "(value: T) => void" declaration is already valid)
+    // Allow generic types such as "Nullary<void>" (as the "(value: T) => void" declaration is already valid).
     '@typescript-eslint/no-invalid-void-type': ['error', {
         allowInGenericTypeArguments: true,
     }],
@@ -242,7 +242,7 @@ export const supportedRules: Linter.RulesRecord = {
         allowOptionalChaining: false,
     }],
     '@typescript-eslint/no-unsafe-return': 'error',
-    // Type assertions are only needed when they are unsafe, because they hint the types that compiler cannot deduce.
+    // Type assertions are only needed when they are unsafe, because they hint the types that the compiler cannot infer.
     '@typescript-eslint/no-unsafe-type-assertion': 'off',
     '@typescript-eslint/no-unsafe-unary-minus': 'error',
     '@typescript-eslint/no-useless-default-assignment': 'error',
@@ -250,8 +250,8 @@ export const supportedRules: Linter.RulesRecord = {
     // Deprecated since v8.0.0. Use @typescript-eslint/no-require-imports.
     '@typescript-eslint/no-var-requires': 'off',
     '@typescript-eslint/no-wrapper-object-types': 'warn',
-    // This rule is fixable, but
-    //  an autofix will create a conflict with the @typescript-eslint/no-non-null-assertion rule
+    // This rule is fixable,
+    // but its fix conflicts with the @typescript-eslint/no-non-null-assertion rule.
     '@typescript-eslint/non-nullable-type-assertion-style': 'error',
     '@typescript-eslint/parameter-properties': ['error', {
         prefer: 'parameter-property',
@@ -289,7 +289,7 @@ export const supportedRules: Linter.RulesRecord = {
         requireNullish: false,
     }],
     '@typescript-eslint/prefer-readonly': 'warn',
-    // Rule behavior is unpredictable and 3rd-party libraries may not provide read-only types
+    // The rule behavior is unpredictable, and third-party libraries may not provide read-only types.
     '@typescript-eslint/prefer-readonly-parameter-types': 'off',
     '@typescript-eslint/prefer-reduce-type-parameter': 'warn',
     '@typescript-eslint/prefer-regexp-exec': 'warn',
@@ -299,10 +299,10 @@ export const supportedRules: Linter.RulesRecord = {
     }],
     // Deprecated. Use @typescript-eslint/ban-ts-comment instead.
     '@typescript-eslint/prefer-ts-expect-error': 'off',
-    // With the "func-style" as "declaration",
+    // With "func-style" set to "declaration",
     // arrow functions can only be lambdas,
-    // so `async` keyword can be skipped for brevity.
-    // NOTE: if "func-style" as "expression",
+    // so the `async` keyword can be skipped for brevity.
+    // NOTE: If "func-style" is "expression",
     //  not checking arrow functions causes "require-await" to miss async functions.
     '@typescript-eslint/promise-function-async': ['warn', {
         checkArrowFunctions: false,
@@ -359,9 +359,9 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/unbound-method': ['error', {
         ignoreStatic: false,
     }],
-    // TODO: This rule needs support ignoring functions with JSDocs.
+    // TODO: This rule needs support for ignoring functions with JSDoc.
     '@typescript-eslint/unified-signatures': ['error', {
-        // Allow different parameter names as they suggest different semantics
+        // Allow different parameter names, as they suggest different semantics.
         ignoreDifferentlyNamedParameters: true,
     }],
     '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error',
