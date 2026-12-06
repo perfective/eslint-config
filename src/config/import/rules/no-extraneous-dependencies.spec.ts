@@ -3,8 +3,8 @@ import { describe, expect, it } from '@jest/globals';
 import { importNoExtraneousDependencies } from './no-extraneous-dependencies';
 
 describe(importNoExtraneousDependencies, () => {
-    describe('when argument is not provided', () => {
-        it('returns default configuration', () => {
+    describe('when no argument is provided', () => {
+        it('returns the default configuration', () => {
             expect(importNoExtraneousDependencies())
                 .toStrictEqual({
                     bundledDependencies: true,
@@ -16,8 +16,8 @@ describe(importNoExtraneousDependencies, () => {
         });
     });
 
-    describe('when argument is provided', () => {
-        it('overrides default configuration values with the argument values', () => {
+    describe('when an argument is provided', () => {
+        it('overrides the default values with the argument values', () => {
             expect(importNoExtraneousDependencies({
                 peerDependencies: true,
                 devDependencies: ['./*.js'],

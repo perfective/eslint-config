@@ -2,7 +2,7 @@ import { Linter } from 'eslint';
 
 export const styleGuideRules: Linter.RulesRecord = {
     'import-x/consistent-type-specifier-style': ['warn', 'prefer-inline'],
-    // TODO: Research usage
+    // TODO: Research usage.
     'import-x/dynamic-import-chunkname': 'off',
     'import-x/exports-last': 'off',
     'import-x/extensions': ['error', 'never', {

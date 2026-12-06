@@ -3,7 +3,7 @@
 
 The `link:https://github.com/un-ts/eslint-plugin-import-x[eslint-plugin-import-x]` provides rules
 for the ES2015+ (ES6+) import/export syntax
-to prevent issues with misspelling of file paths and import names.
+to prevent misspelled file paths and import names.
 
 
 == Helpful Warnings
@@ -121,8 +121,8 @@ to prevent issues with misspelling of file paths and import names.
 
 | `link:{eslint-import-x-rules}/no-relative-packages.md[import-x/no-relative-packages]` [fixable]
 | Warning
-2+| Safety measure for monorepos where packages are published separately.
-It should not affect "namespaced" packages with `package.json` generated during the build.
+2+| A safety measure for monorepos that publish their packages separately.
+It should not affect "namespaced" packages with a `package.json` generated during the build.
 
 | `link:{eslint-import-x-rules}/no-relative-parent-imports.md[import-x/no-relative-parent-imports]`
 | Off

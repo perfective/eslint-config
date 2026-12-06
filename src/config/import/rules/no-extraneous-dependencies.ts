@@ -2,6 +2,8 @@ import { Glob } from '../../../linter/glob';
 
 /**
  * Configuration options for the `import-x/no-extraneous-dependencies` rule.
+ *
+ * @since v0.13.0
  */
 export interface ImportNoExtraneousDependencies {
     devDependencies: boolean | Glob[];
@@ -13,7 +15,11 @@ export interface ImportNoExtraneousDependencies {
 }
 
 /**
- * Returns configuration for the `import-x/no-extraneous-dependencies` rule.
+ * Returns the configuration for the `import-x/no-extraneous-dependencies` rule.
+ *
+ * @param overrides - Option values that replace the defaults.
+ *
+ * @since v0.13.0
  */
 export function importNoExtraneousDependencies(
     overrides: Partial<ImportNoExtraneousDependencies> = {},

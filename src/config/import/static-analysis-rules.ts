@@ -17,11 +17,11 @@ export const staticAnalysisRules: Linter.RulesRecord = {
     'import-x/no-dynamic-require': ['error', {
         esmodule: true,
     }],
-    // TODO: Research usage
+    // TODO: Research usage.
     'import-x/no-internal-modules': 'off',
     'import-x/no-relative-packages': 'warn',
     'import-x/no-relative-parent-imports': 'off',
-    // TODO: Research usage
+    // TODO: Research usage.
     'import-x/no-restricted-paths': 'off',
     'import-x/no-self-import': 'error',
     'import-x/no-unresolved': ['error', {

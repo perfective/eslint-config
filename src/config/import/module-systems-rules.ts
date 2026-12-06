@@ -7,7 +7,7 @@ export const moduleSystemsRules: Linter.RulesRecord = {
         allowPrimitiveModules: true,
     }],
     'import-x/no-import-module-exports': 'error',
-    // TODO: Research usage
+    // TODO: Research usage.
     'import-x/no-nodejs-modules': 'off',
     'import-x/unambiguous': 'error',
 };
