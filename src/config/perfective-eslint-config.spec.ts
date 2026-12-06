@@ -320,7 +320,7 @@ export const ruleMetadata: Record<string, RuleFlag[]> = {
 
 /**
  * Representative files used to resolve the effective configuration.
- * A rule may have different severities for different files (e.g. JavaScript and TypeScript).
+ * A rule may have different severities for different files (for example, JavaScript and TypeScript).
  */
 const representativeFiles = [
     'src/index.ts',
@@ -625,7 +625,7 @@ function noteMismatches(documented: DocumentedRule, meta: RuleMeta): string[] {
     return expected
         .filter(([note, flag]) => documented.notes.includes(note) !== flag)
         .map(([note, flag]) => `${documented.rule}: ${documented.file} `
-            + `${flag ? 'misses' : 'has'} the [${note}] note`);
+            + `${flag ? 'is missing' : 'has'} the [${note}] note`);
 }
 
 /**
@@ -828,7 +828,7 @@ function pluginDirectories(directory: string): string[] {
  * Parses the rule rows of AsciiDoc tables.
  *
  * Each row starts with a "| `link:...[rule]`" (or "| `rule`") line,
- * optionally followed by notes (e.g. "[recommended]"), and then one line per remaining column.
+ * optionally followed by notes (for example, "[recommended]"), and then one line per remaining column.
  * A cell continues on the following lines until the next cell.
  */
 function tableRows(file: string, content: string): DocumentedRule[] {
@@ -942,7 +942,7 @@ function continuedText(row: string[], line: string): string | null {
 }
 
 /**
- * Returns the rule name and the notes (e.g. "[recommended] [fixable]")
+ * Returns the rule name and the notes (for example, "[recommended] [fixable]")
  * if a given line is the first cell of a rule row.
  */
 function ruleRow(line: string): RuleCell | null {
@@ -961,7 +961,7 @@ function ruleName(cell: string): string | null {
 }
 
 /**
- * Returns the notes in square brackets that follow the rule name (e.g. " [recommended] [fixable]").
+ * Returns the notes in square brackets that follow the rule name (for example, " [recommended] [fixable]").
  */
 function ruleNotes(text: string): string[] {
     return Array.from(text.matchAll(/ \[([a-z ]+)\]/gu), note => note.slice(1, 2).join(''));
@@ -993,7 +993,7 @@ function documentedLanguageSeverities(cell: string): Map<Language, Severity> | n
 }
 
 /**
- * Returns the severity a cell states for a given language (e.g. "Off in TypeScript"),
+ * Returns the severity a cell states for a given language (for example, "Off in TypeScript"),
  * or an empty list when the cell states none.
  */
 function languageSeverity(cell: string, language: Language, pattern: RegExp): [Language, Severity][] {

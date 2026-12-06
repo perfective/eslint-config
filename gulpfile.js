@@ -25,7 +25,7 @@ const full = gulp.series(
     perfectiveGulp.typescript.esmBuild(),
     perfectiveGulp.typescript.tsDeclarations(),
     perfectiveGulp.packageJson.packageJson({
-        // CommonJS is not supported
+        // CommonJS is not supported.
         main: undefined,
         module: './index.js',
         types: './index.d.ts',
@@ -45,7 +45,7 @@ const full = gulp.series(
             import: './config/cypress/index.js',
             types: './config/cypress/index.d.ts',
         },
-        // Rules configuration functions
+        // Rule configuration functions
         './import': {
             import: './config/import/index.js',
             types: './config/import/index.d.ts',
@@ -65,7 +65,7 @@ const full = gulp.series(
             import: './config/rxjs/index.js',
             types: './config/rxjs/index.d.ts',
         },
-        // Rules configuration functions
+        // Rule configuration functions
         './simple-import-sort': {
             import: './config/simple-import-sort/index.js',
             types: './config/simple-import-sort/index.d.ts',
@@ -75,12 +75,12 @@ const full = gulp.series(
             import: './config/testing-library/index.js',
             types: './config/testing-library/index.d.ts',
         },
-        // Rules configuration functions
+        // Rule configuration functions
         './typescript-eslint': {
             import: './config/typescript-eslint/index.js',
             types: './config/typescript-eslint/index.d.ts',
         },
-        // Rules configuration functions
+        // Rule configuration functions
         './unicorn': {
             import: './config/unicorn/index.js',
             types: './config/unicorn/index.d.ts',
