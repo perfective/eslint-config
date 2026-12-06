@@ -1,7 +1,7 @@
 = `simple-import-sort`
 
 The `link:https://github.com/lydell/eslint-plugin-simple-import-sort[eslint-plugin-simple-import-sort]` provides
-rules for auto-fixable import and export sorting.
+fixable rules to sort imports and exports.
 
 
 [cols="~,1"]

@@ -11,9 +11,9 @@ export interface SimpleImportSortImports {
 }
 
 /**
- * Creates configuration for the `simple-import-sort/imports` ESLint rule.
+ * Creates the configuration for the `simple-import-sort/imports` ESLint rule.
  *
- * Allows to splice `internal` scope packages imports between the global and relative imports.
+ * Puts the imports of the `internal` scopes between the other package imports and the relative imports.
  *
  * @param internal - A list of internal scopes. Each scope is sorted in its own group.
  *
@@ -64,14 +64,14 @@ export function internalPackages(internal: string[]): Group[] {
 }
 
 /**
- * Parent imports, put `..` last.
+ * Parent imports, with `..` last.
  */
 function parentImports(): Group {
     return ['^\\.\\.(?!/?$)', '^\\.\\./?$'];
 }
 
 /**
- * Other relative imports, put same-folder imports and `.` last.
+ * Other relative imports, with the same-folder imports and `.` last.
  */
 function relativeImports(): Group {
     return ['^\\./(?=.*/)(?!/?$)', '^\\.(?!/?$)', '^\\./?$'];

@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { internalPackages, scopedPackages, simpleImportSortImports } from './imports';
 
 describe(simpleImportSortImports, () => {
-    it('creates default configuration', () => {
+    it('creates the default configuration', () => {
         expect(simpleImportSortImports())
             .toStrictEqual({
                 groups: [
@@ -18,7 +18,7 @@ describe(simpleImportSortImports, () => {
             });
     });
 
-    it('creates configuration with internal scope packages groups', () => {
+    it('creates a group for each internal scope', () => {
         expect(simpleImportSortImports(['@angular', '@rxjs', '@perfective']))
             .toStrictEqual({
                 groups: [
@@ -43,7 +43,7 @@ describe(scopedPackages, () => {
             .toStrictEqual(['^@']);
     });
 
-    it('excludes all internal scoped packages preserving order', () => {
+    it('excludes all internal scoped packages in their order', () => {
         expect(scopedPackages(['@angular', '@rxjs', '@perfective']))
             .toStrictEqual(['^(?!@angular|@rxjs|@perfective)@']);
     });
