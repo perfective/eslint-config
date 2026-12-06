@@ -12,7 +12,7 @@ export function nodeConfig(files: Glob[] = ecmaFiles): Linter.Config {
         rules: {
             'n/callback-return': ['error', ['callback', 'cb', 'next']],
             'n/exports-style': ['warn', 'module.exports', { allowBatchAssign: false }],
-            // Conflicts with the file suffixes like: .module, .component, .mock, etc.
+            // Conflicts with file suffixes such as .module, .component, and .mock.
             'n/file-extension-in-import': 'off',
             'n/global-require': 'error',
             'n/handle-callback-err': 'error',
@@ -20,7 +20,7 @@ export function nodeConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'n/no-callback-literal': 'error',
             'n/no-deprecated-api': 'error',
             'n/no-exports-assign': 'error',
-            // Imports and require are handled by the "eslint-plugin-import-x"
+            // Use import-x/no-extraneous-dependencies instead.
             'n/no-extraneous-import': 'off',
             'n/no-extraneous-require': 'off',
             // Deprecated.
@@ -31,7 +31,7 @@ export function nodeConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'n/no-new-require': 'error',
             'n/no-path-concat': 'error',
             'n/no-process-env': 'error',
-            // Use "unicorn/no-process-exit" as more flexible
+            // Use the more flexible unicorn/no-process-exit instead.
             'n/no-process-exit': 'off',
             'n/no-restricted-import': 'error',
             'n/no-restricted-require': 'error',
@@ -52,7 +52,7 @@ export function nodeConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 version: '>=18.0.0',
                 ignores: [],
             }],
-            // Does not recognize TypeScript
+            // Does not recognize TypeScript.
             'n/no-unsupported-features/es-syntax': 'off',
             'n/no-unsupported-features/node-builtins': ['error', {
                 version: '>=18.0.0',
@@ -68,10 +68,10 @@ export function nodeConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'n/prefer-global/url': ['error', 'always'],
             'n/prefer-global/url-search-params': ['error', 'always'],
             'n/prefer-import/assert-strict': 'error',
-            // Use unicorn/prefer-node-protocol
+            // Use unicorn/prefer-node-protocol instead.
             'n/prefer-node-protocol': 'off',
             // The rule reports only when the version range is within ^20.16.0 || >=22.3.0.
-            // Uses the same version as the n/no-unsupported-features/* rules.
+            // Uses the same version range as the n/no-unsupported-features/* rules.
             'n/prefer-process-get-builtin-module': ['error', {
                 version: '>=18.0.0',
             }],

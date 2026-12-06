@@ -5,8 +5,8 @@ The `link:https://github.com/eslint-community/eslint-plugin-n[eslint-plugin-n]` 
 
 [NOTE]
 ====
-The `link:https://github.com/eslint-community/eslint-plugin-n[eslint-plugin-n]` replaced
-the `link:https://github.com/mysticatea/eslint-plugin-node[eslint-plugin-node]` that has not been updated
+The `link:https://github.com/eslint-community/eslint-plugin-n[eslint-plugin-n]` replaces
+the `link:https://github.com/mysticatea/eslint-plugin-node[eslint-plugin-node]`, which has not been updated
 since March 2020.
 ====
 
@@ -22,7 +22,7 @@ since March 2020.
 
 | `link:{eslint-n-rules}/file-extension-in-import.md[n/file-extension-in-import]` [fixable]
 | Off
-2+| Conflicts with the file suffixes like: `.module.ts`, `.component.ts`, `.mock.ts`, etc.
+2+| Conflicts with file suffixes such as `.module.ts`, `.component.ts`, and `.mock.ts`.
 
 | `link:{eslint-n-rules}/global-require.md[n/global-require]`
 | Error
@@ -73,7 +73,7 @@ since March 2020.
 
 | `link:{eslint-n-rules}/no-process-exit.md[n/no-process-exit]` [recommended]
 | Off
-2+| Use `unicorn/no-process-exit` as more flexible.
+2+| Use the more flexible `unicorn/no-process-exit` instead.
 
 | `link:{eslint-n-rules}/no-restricted-import.md[n/no-restricted-import]`
 | Error
@@ -142,7 +142,7 @@ since March 2020.
 | `link:{eslint-n-rules}/prefer-process-get-builtin-module.md[n/prefer-process-get-builtin-module]`
 | Error
 2+| Reports only when the configured Node.js version range is within Node.js `^20.16.0` or `>=22.3.0`
-(the configuration uses `>=18.0.0`, as the `n/no-unsupported-features/*` rules).
+(the configuration uses `>=18.0.0`, the same range as the `n/no-unsupported-features/*` rules).
 
 | `link:{eslint-n-rules}/prefer-promises/dns.md[n/prefer-promises/dns]`
 | Error
