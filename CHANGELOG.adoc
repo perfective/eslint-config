@@ -411,7 +411,7 @@ and `link:{eslint-unicorn-rules}/switch-case-break-position.md[unicorn/switch-ca
 == v0.34.1
 
 * Upgraded `eslint-plugin-jsdoc` to `62.0.0`.
-* Included `.cjs` and `.mjs` files to the configuration files glob.
+* Included `.cjs` and `.mjs` files in the configuration files glob.
 
 
 == v0.34.0
@@ -502,18 +502,18 @@ rule as an error.
 * Updated `eslint` to `9.34.0`:
 ** Enabled the `link:{eslint-rules}/no-unassigned-vars[no-unassigned-vars]` rule as an error.
 ** Changed the `link:{eslint-rules}/no-array-constructor[no-array-constructor]` rule severity to a warning,
-as a fixer is now available
+as a fixer is now available.
 +
 * Updated `typescript-eslint` to `8.40.0`:
 ** *Supports TypeScript v5.9*.
-** Enable the
+** Enabled the
 `link:{ts-eslint-rules}/no-unnecessary-type-conversion/[@typescript-eslint/no-unnecessary-type-conversion]`
 rule as an error.
 ** Check `unknown` values with the `@typescript-eslint/no-base-to-string` rule.
 +
 * Upgraded `@stylistic/eslint-plugin` to `5.2.3`:
-** Merged `@stylistic/eslint-plugin-js`, `@stylistic/eslint-plugin-jsx`, `@stylistic-plugin-plus`,
-and `@stylistic-plugin-ts` into `@stylistic/eslint-plugin`.
+** Merged `@stylistic/eslint-plugin-js`, `@stylistic/eslint-plugin-jsx`, `@stylistic/eslint-plugin-plus`,
+and `@stylistic/eslint-plugin-ts` into `@stylistic/eslint-plugin`.
 +
 * Upgraded `eslint-plugin-unicorn` to `60.0.0`:
 ** Enabled the `link:{eslint-unicorn-rules}/no-useless-error-capture-stack-trace.md[unicorn/no-useless-error-capture-stack-trace]`
@@ -523,7 +523,7 @@ rule as a warning.
 rule as a warning.
 +
 * Upgraded `eslint-plugin-jest` to `29.0.1`:
-** Enable the `link:{eslint-jest-rules}/prefer-ending-with-an-expect.md[jest/prefer-ending-with-an-expect]`
+** Enabled the `link:{eslint-jest-rules}/prefer-ending-with-an-expect.md[jest/prefer-ending-with-an-expect]`
 rule as an error.
 +
 * Updated `eslint-plugin-n` to `17.21.3`:
@@ -541,7 +541,7 @@ rule as an error.
 
 == v0.31.2
 
-* Included `package.json` files for sub-packages into distribution.
+* Included `package.json` files for sub-packages into the distribution.
 
 
 == v0.31.1
@@ -549,7 +549,7 @@ rule as an error.
 * Added `package.json` files for sub-packages.
 +
 Node.js resolves sub-packages correctly using `exports`,
-but other tools, including the `eslint-plugin-import`,
+but other tools, including `eslint-plugin-import`,
 fail without `package.json` files.
 +
 * Disabled `checkTypePredicates` in `@typescript-eslint/no-unnecessary-condition`.
@@ -566,7 +566,7 @@ fail without `package.json` files.
 (for example, `jestConfig` is available from `@perfective/eslint-config/jest`).
 * Added language options: `languageOptions()`, `javascriptLanguageOptions()`, and `typescriptLanguageOptions()`.
 * Added the `Glob` nominal type and predefined glob patterns:
-`javascriptFiles`/`typescriptFiles`, `jsxFiles`/`tsxFiles`,  `typescriptDeclarationFiles`, `configurationFiles`,
+`javascriptFiles`/`typescriptFiles`, `jsxFiles`/`tsxFiles`, `typescriptDeclarationFiles`, `configurationFiles`,
 `jestFiles`, `cypressFiles`.
 * Added the `LinterConfig` type and `linterConfig()` function.
 * Updated `link:https://github.com/perfective/eslint-config/blob/main/README.adoc[README.adoc]`.
@@ -578,7 +578,7 @@ fail without `package.json` files.
 ** Removed unmaintained `eslint-plugin-eslint-comments`.
 +
 * Added `eslint-plugin-rxjs-x` `0.7.2`.
-** Removed `@smarttools/eslint-plugin-rxjs`
+** Removed `@smarttools/eslint-plugin-rxjs`.
 ** Enabled the `rxjs-x/no-floating-observables` rule.
 *** Disabled the `rxjs-x/no-ignored-observables` rule as renamed.
 
@@ -666,7 +666,7 @@ rule as a warning.
 == v0.29.0
 
 * Replaced `eslint-plugin-rxjs` with `link:https://github.com/DaveMBush/eslint-plugin-rxjs[@smarttools/eslint-plugin-rxjs]` `1.0.9`.
-** Version `1.0.9` is hardcoded, due to compilation error with `@typescript-eslint` types.
+** Version `1.0.9` is hardcoded, due to a compilation error with `@typescript-eslint` types.
 +
 * Reinstated support for optional configs:
 ** Added optional `cypressConfig()` for `eslint-plugin-cypress`.
@@ -680,7 +680,7 @@ rule as a warning.
 ** Enabled `link:{eslint-rules}/no-useless-assignment[no-useless-assignment]` as an error.
 +
 * Updated `typescript-eslint` to `8.18.2`.
-** Required `@typedcript-eslint/utils` as a peer dependency to resolve compilation error.
+** Required `@typescript-eslint/utils` as a peer dependency to resolve a compilation error.
 +
 * Upgraded `eslint-plugin-cypress` to `4.1.0`.
 * Updated `eslint-import-resolver-typescript` to `3.7.0`.
@@ -720,7 +720,7 @@ All plugins are required.
 * Updated `eslint-plugin-jsdoc` to `50.5.0`.
 +
 * Disabled the `link:{eslint-jsdoc-rules}/require-template.md[jsdoc/require-template]` rule.
-* Updated the `link:{stylistic-rules}/plus/curly-newline[@stylistic/plus/curly-newline] rule to support empty blocks.
+* Updated the `link:{stylistic-rules}/plus/curly-newline[@stylistic/plus/curly-newline]` rule to support empty blocks.
 
 
 == v0.27.0
@@ -730,7 +730,7 @@ All plugins are required.
 * Patched `eslint` to `8.57.1`.
 +
 * Upgraded `@typescript-eslint` to `8.13.0`:
-** Supporting **TypeScript v5.6**.
+** Supports **TypeScript v5.6**.
 ** Enabled the `link:{ts-eslint-rules}/no-empty-object-type/[@typescript-eslint/no-empty-object-type]`
 rule as an error (empty interfaces allowed).
 ** Enabled the
@@ -753,7 +753,7 @@ rule as a warning.
 Use `@typescript-eslint/no-restricted-types`, `@typescript-eslint/no-unsafe-function-type`, and
 `@typescript-eslint/no-wrapper-object-types` instead.
 ** Disabled the `@typescript-eslint/no-loss-of-precision` rule as deprecated.
-Use `no-loss-of-precision` instead
+Use `no-loss-of-precision` instead.
 +
 * Updated `@stylistic/eslint-plugin` to `2.10.1`:
 ** Enabled the `link:{stylistic-rules}/plus/curly-newline[@stylistic/plus/curly-newline]` rule as a warning.
@@ -762,7 +762,7 @@ Use `no-loss-of-precision` instead
 ** Added `@stylistic/eslint-plugin-plus` as a peer dependency.
 ** Added `@stylistic/eslint-plugin-ts` as a peer dependency.
 +
-* Upgraded `eslint-plugin-unicorn` to `56.0.0`
+* Upgraded `eslint-plugin-unicorn` to `56.0.0`:
 ** Enabled the
 `link:{eslint-unicorn-rules}/consistent-existence-index-check.md[unicorn/consistent-existence-index-check]`
 rule as a warning.
@@ -775,8 +775,8 @@ rule as a warning.
 ** Enabled the `link:{eslint-cypress-rules}/no-debug.md[cypress/no-debug]` rule as an error.
 +
 * Upgraded `eslint-plugin-jsdoc` to `50.4.3`:
-** Enabled the `link:{eslint-jsdoc-rules}/check-template-names.md[jsdoc/check-template-names]` rule as an error;
-** Enabled the `link:{eslint-jsdoc-rules}/require-template.md[jsdoc/require-template]` rule as an error;
+** Enabled the `link:{eslint-jsdoc-rules}/check-template-names.md[jsdoc/check-template-names]` rule as an error.
+** Enabled the `link:{eslint-jsdoc-rules}/require-template.md[jsdoc/require-template]` rule as an error.
 ** Changed the
 `link:{eslint-jsdoc-rules}/require-hyphen-before-param-description.md[jsdoc/require-hyphen-before-param-description]`
 rule severity from an error to a warning (as it has a fixer).
@@ -812,11 +812,11 @@ The following remaining rules were removed:
 * `no-default-import` - irrelevant, as it requires a list of modules.
 * `no-inferred-empty-object-type` - the rule is not relevant since TS 3.4.
 * `no-mergeable-namespace` - irrelevant, as `@typescript-eslint/no-namespace` is enabled and namespaces are not allowed.
-* `no-tautology-expression` - covered by the `no-self-compare`, `sonarjs/ no-identical-expressions`,
+* `no-tautology-expression` - covered by the `no-self-compare`, `sonarjs/no-identical-expressions`,
 and `no-constant-condition` rules.
 * `no-unnecessary-callback-wrapper` - does not have a replacement.
 +
-Without this rule the following code will not be flagged:
+Without this rule, the following code will not be flagged:
 +
 [source,typescript]
 ----
@@ -831,7 +831,7 @@ but `unicorn/prefer-ternary` is disabled by default.
 * `static-this` - covered by the `@typescript-eslint/unbound-method` rule.
 * `strict-comparisons` - does not have a replacement.
 +
-Without this rule the following code will not be flagged:
+Without this rule, the following code will not be flagged:
 +
 [source,typescript]
 ----
@@ -844,7 +844,7 @@ if (o1 > o2) { /* Cannot compare two objects, except for === */ }
 * `switch-final-break` - does not have a replacement, due to `@typescript-eslint/switch-exhaustiveness-check`,
 the final statement in a `switch` is always `default`, so the issue is non-critical.
 +
-Without this rule the following code will not be flagged:
+Without this rule, the following code will not be flagged:
 +
 [source,typescript]
 ----
@@ -866,7 +866,7 @@ switch (a) {
 +
 * Updated `@stylistic/eslint-plugin` to `2.3.0`:
 ** Enabled the `link:{stylistic-rules}/ts/object-curly-newline[@stylistic/ts/object-curly-newline]` rule as a warning.
-** Enabled the `link:{stylistic-rules}/ts/object-property-newline[@stylistic/ts/object-property-newline]` as a warning.
+** Enabled the `link:{stylistic-rules}/ts/object-property-newline[@stylistic/ts/object-property-newline]` rule as a warning.
 ** Disabled the `@stylistic/jsx/jsx-indent` rule as deprecated.
 +
 * Updated `eslint-plugin-jsdoc` to `48.5.0`.
@@ -882,10 +882,10 @@ switch (a) {
 * Updated `eslint-plugin-n` to `17.9.0`.
 +
 * Upgraded `eslint-plugin-unicorn` to `54.0.0`:
-** Enable the `link:{eslint-unicorn-rules}/no-negation-in-equality-check.md[unicorn/no-negation-in-equality-check]`
+** Enabled the `link:{eslint-unicorn-rules}/no-negation-in-equality-check.md[unicorn/no-negation-in-equality-check]`
 rule as an error.
 +
-* Patched `eslint-plugin-node` to `48.2.12`.
+* Patched `eslint-plugin-jsdoc` to `48.2.12`.
 
 
 == v0.25.1
@@ -898,25 +898,25 @@ rule as an error.
 * Added `eslint-plugin-n` `17.8.1`.
 ** *Deprecated `eslint-plugin-node` (replaced by `eslint-plugin-n`).*
 ** Replaced `node/` rules with `n/` rules.
-** Changed the `link:{eslint-n-rules}/exports-style.md[n/exports-style]` rule severity to warning, as it has a fixer.
+** Changed the `link:{eslint-n-rules}/exports-style.md[n/exports-style]` rule severity to a warning, as it has a fixer.
 ** Enabled the `link:{eslint-n-rules}/hashbang.md[n/hashbang]` rule as a warning.
 ** Disabled the `n/no-hide-core-modules` rule as deprecated.
 ** Disabled the `n/shebang` rule as deprecated.
 +
 * Upgraded `@typescript-eslint` to `7.12.0`:
-** Supports TypeScript v5.4
+** Supports TypeScript v5.4.
 ** Enabled the `link:{ts-eslint-rules}/consistent-return/[@typescript-eslint/consistent-return]` rule as an error.
 ** Enabled the `link:{ts-eslint-rules}/use-unknown-in-catch-callback-variable/[@typescript-eslint/use-unknown-in-catch-callback-variable]`
 rule as an error.
-** Replaced deprecated `@typescript-eslint/no-throw-literal`
+** Replaced the deprecated `@typescript-eslint/no-throw-literal`
 with `link:{ts-eslint-rules}/only-throw-error/[@typescript-eslint/only-throw-error]`.
-** Replaced deprecated `@typescript-eslint/no-useless-template-literals`
+** Replaced the deprecated `@typescript-eslint/no-useless-template-literals`
 with `link:{ts-eslint-rules}/no-unnecessary-template-expression/[@typescript-eslint/no-unnecessary-template-expression]`.
-** Disabled deprecated `@typescript-eslint/prefer-ts-expect-error`.
+** Disabled the deprecated `@typescript-eslint/prefer-ts-expect-error`.
 ** Updated `@typescript-eslint/eslint-plugin-tslint` to `7.0.2`
 (the plugin was moved into a standalone repository).
 +
-* Upgraded `@stylistic/eslint-plugin` to v2.1.0:
+* Upgraded `@stylistic/eslint-plugin` to `2.1.0`:
 ** Enabled the `link:{stylistic-rules}/js/line-comment-position[@stylistic/js/line-comment-position]`
 rule as a warning.
 *** Disabled ESLint `line-comment-position` rule.
@@ -950,7 +950,7 @@ as a warning.
 as a warning.
 +
 * Upgraded `eslint-plugin-cypress` to `3.3.0`.
-** Enable the `link:{eslint-cypress-rules}/no-async-before.md[cypress/no-async-before]` rule as an error.
+** Enabled the `link:{eslint-cypress-rules}/no-async-before.md[cypress/no-async-before]` rule as an error.
 +
 * Upgraded `eslint-plugin-deprecation` to `3.0.0`.
 * Upgraded `eslint-plugin-sonarjs` to `1.0.3`.
@@ -1002,18 +1002,18 @@ for the `link:{ts-eslint-rules}/switch-exhaustiveness-check/[@typescript-eslint/
 
 == v0.23.3
 
-* Updated `eslint` to `8.56.0`
+* Updated `eslint` to `8.56.0`.
 +
 * Updated `@typescript-eslint` to `6.15.0`:
 ** Enabled the `link:{ts-eslint-rules}/no-useless-template-literals/[@typescript-eslint/no-useless-template-literals]`
 rule as an error.
 +
-* Upgraded `unicorn` to `50.0.1`:
+* Upgraded `eslint-plugin-unicorn` to `50.0.1`:
 ** Enabled the `link:{eslint-unicorn-rules}/no-unnecessary-polyfills.md[unicorn/no-unnecessary-polyfills]`
 rule as an error.
 +
-* Patched `eslint-plugin-jsdoc` to `46.9.1`
-* Patched `eslint-plugin-import` to `2.29.1`
+* Patched `eslint-plugin-jsdoc` to `46.9.1`.
+* Patched `eslint-plugin-import` to `2.29.1`.
 
 
 == v0.23.2
@@ -1030,7 +1030,7 @@ rule as an error.
 
 == v0.23.0
 
-* Updated `eslint` to `8.54.0`
+* Updated `eslint` to `8.54.0`:
 ** Enabled the `link:{eslint-rules}/no-object-constructor[no-object-constructor]` rule
 as an error.
 ** Disabled the `no-new-object` rule as deprecated.
@@ -1041,19 +1041,19 @@ as an error.
 ** Disabled the `link:{ts-eslint-rules}/prefer-destructuring/[@typescript-eslint/prefer-destructuring]` rule
 as it is not enforced for either arrays or objects.
 +
-* Upgraded `eslint-plugin-array-func` to `4.0.0`
-* Upgraded `eslint-plugin-deprecation` to `2.0.0`
-* Upgraded `eslint-plugin-unicorn` to `49.0.0`
+* Upgraded `eslint-plugin-array-func` to `4.0.0`.
+* Upgraded `eslint-plugin-deprecation` to `2.0.0`.
+* Upgraded `eslint-plugin-unicorn` to `49.0.0`.
 +
-* Updated `@babel/eslint-parser` to `7.23.3`
-* Updated `eslint-plugin-cypress` to `2.15.1`
-* Updated `eslint-plugin-import` to `2.29.0`
-* Updated `eslint-plugin-jest` to `27.6.0`
+* Updated `@babel/eslint-parser` to `7.23.3`.
+* Updated `eslint-plugin-cypress` to `2.15.1`.
+* Updated `eslint-plugin-import` to `2.29.0`.
+* Updated `eslint-plugin-jest` to `27.6.0`:
 ** Enabled the `link:{eslint-jest-rules}/no-confusing-set-timeout.md[jest/no-confusing-set-timeout]` rule
 as an error.
-* Updated `eslint-plugin-jsdoc` to `46.9.0`
-* Updated `eslint-plugin-sonarjs` to `0.23.0`
-* Updated `eslint-plugin-testing-library` to `6.1.2`
+* Updated `eslint-plugin-jsdoc` to `46.9.0`.
+* Updated `eslint-plugin-sonarjs` to `0.23.0`.
+* Updated `eslint-plugin-testing-library` to `6.1.2`:
 ** Enabled the
 `link:{eslint-testing-library-rules}/prefer-implicit-assert.md[testing-library/prefer-implicit-assert]` rule
 as an error.
@@ -1062,10 +1062,10 @@ as an error.
 
 == v0.22.0
 
-* Changed `link:{eslint-rules}/arrow-body-style[arrow-body-style]` severity to warning,
+* Changed `link:{eslint-rules}/arrow-body-style[arrow-body-style]` severity to a warning,
 as the rule has a fixer.
 +
-* Updated `eslint` to `8.48.0`
+* Updated `eslint` to `8.48.0`.
 * Upgraded `@typescript-eslint` to `6.6.0`:
 ** Supports TypeScript 5.2.
 ** Enabled the `link:{ts-eslint-rules}/block-spacing/[@typescript-eslint/block-spacing]` rule as a warning.
@@ -1075,7 +1075,7 @@ as the rule has a fixer.
 *** `@typescript-eslint/no-parameter-properties`
 *** `@typescript-eslint/sort-type-union-intersection-members`
 ** Restructured documentation:
-*** Showing a config the rule belong too (“Recommended”, “Strict”, or “Stylistic”).
+*** Shows the config that the rule belongs to (“Recommended”, “Strict”, or “Stylistic”).
 *** Removed the “Fixable” column, as rules with auto-fixers are enabled as “Warnings”.
 +
 * Upgraded `eslint-plugin-testing-library` to `6.0.1`:
@@ -1100,10 +1100,10 @@ as the rule has a fixer.
 
 == v0.22.0-beta
 
-* Changed `link:{eslint-rules}/arrow-body-style[arrow-body-style]` severity to warning,
+* Changed `link:{eslint-rules}/arrow-body-style[arrow-body-style]` severity to a warning,
 as the rule has a fixer.
 +
-* Updated `eslint` to `8.48.0`
+* Updated `eslint` to `8.48.0`.
 * Updated `@typescript-eslint` to `6.5.0`:
 ** Supports TypeScript 5.2.
 +
@@ -1134,7 +1134,7 @@ as the rule has a fixer.
 *** `@typescript-eslint/no-parameter-properties`
 *** `@typescript-eslint/sort-type-union-intersection-members`
 ** Restructured documentation:
-*** Showing a config the rule belong too (“Recommended”, “Strict”, or “Stylistic”).
+*** Shows the config that the rule belongs to (“Recommended”, “Strict”, or “Stylistic”).
 *** Removed the “Fixable” column, as rules with auto-fixers are enabled as “Warnings”.
 +
 * Upgraded `eslint-plugin-jest-dom` to `5.0.2`:
@@ -1147,7 +1147,7 @@ as the rule has a fixer.
 == v0.21.0
 
 * All plugins support TypeScript v5.0.
-** Disabled the TSLint `strict-type-predicates` rule as it uses a deprecated in 5.0 API.
+** Disabled the TSLint `strict-type-predicates` rule as it uses an API that TypeScript 5.0 deprecated.
 +
 * Added support for optional plugins.
 ** Marked `eslint-plugin-cypress` as an optional peer dependency.
@@ -1155,7 +1155,7 @@ as the rule has a fixer.
 ** Marked `eslint-plugin-rxjs` as an optional peer dependency.
 ** Marked `eslint-plugin-testing-library` as an optional peer dependency.
 ** Marked `eslint-plugin-jest` as an optional peer dependency.
-** Marked `eslint-plugin-jest-formatting` as an optional peer dependency
+** Marked `eslint-plugin-jest-formatting` as an optional peer dependency.
 *** The `eslint-plugin-jest-formatting` module is _conditionally_ optional
 and must be installed when the `eslint-plugin-jest` module is installed.
 +
@@ -1166,7 +1166,7 @@ and must be installed when the `eslint-plugin-jest` module is installed.
 ** `optionalRule()`,
 ** `optionalRules()`.
 +
-* Increased the `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]` to 4.
+* Increased the `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]` maximum to 4.
 +
 It describes a hierarchy: Class → Method → Signature → Precondition.
 +
@@ -1237,12 +1237,12 @@ rule severity from an error to a warning (as it has a fixer).
 * Updated `eslint` to `8.41.0`.
 * Patched `@typescript-eslint` to `5.59.8`.
 * Upgraded `eslint-plugin-jsdoc` to `45.0.0`.
-** Disabled the `link:{eslint-jsdoc-rules}/no-undefined-types.md[jsdoc/no-undefined-types]` rule for TypeScript configs
+** Disabled the `link:{eslint-jsdoc-rules}/no-undefined-types.md[jsdoc/no-undefined-types]` rule for TypeScript configs.
 
 
 == v0.21.0-beta.1
 
-* Moved the `@returns` JSDoc tag to the behavior details sort group
+* Moved the `@returns` JSDoc tag to the behavior details sort group.
 +
 * Updated `eslint` to `8.40.0`.
 * Patched `@typescript-eslint` to `5.59.5`.
@@ -1262,7 +1262,7 @@ rule severity from an error to a warning (as it has a fixer).
 == v0.21.0-beta
 
 * Marked `eslint-plugin-jest` as an optional peer dependency.
-* Marked `eslint-plugin-jest-formatting` as an optional peer dependency
+* Marked `eslint-plugin-jest-formatting` as an optional peer dependency.
 ** The `eslint-plugin-jest-formatting` module is _conditionally_ optional
 and must be installed when the `eslint-plugin-jest` module is installed.
 +
@@ -1280,7 +1280,7 @@ and must be installed when the `eslint-plugin-jest` module is installed.
 * Patched `eslint-import-resolver-typescript` to `3.5.5`.
 * Patched `eslint-plugin-deprecation` to `1.4.1`.
 +
-* Increased the `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]` to 4.
+* Increased the `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]` maximum to 4.
 +
 It describes a hierarchy: Class → Method → Signature → Precondition.
 
@@ -1333,13 +1333,13 @@ It describes a hierarchy: Class → Method → Signature → Precondition.
 ** Enabled the `link:{eslint-jest-rules}/no-untyped-mock-factory.md[jest/no-untyped-mock-factory]` rule as a warning.
 +
 * Updated `eslint-plugin-import` to `2.27.5`.
-** Enabled the `link:{eslint-import-rules}/consistent-type-specifier-style.md[import/consistent-type-specifier-style]` as a warning.
-** Enabled the `link:{eslint-import-rules}/no-empty-named-blocks.md[import/no-empty-named-blocks]` rule as a warning;
+** Enabled the `link:{eslint-import-rules}/consistent-type-specifier-style.md[import/consistent-type-specifier-style]` rule as a warning.
+** Enabled the `link:{eslint-import-rules}/no-empty-named-blocks.md[import/no-empty-named-blocks]` rule as a warning.
 +
 * Upgraded `eslint-plugin-simple-import-sort` to `10.0.0`.
 * Updated `eslint-plugin-jsdoc` to `40.0.0`.
 * Updated `eslint-plugin-sonarjs` to `0.18.0`.
-* Updated `eslint-plugin-testing-library` to `5.10.2`
+* Updated `eslint-plugin-testing-library` to `5.10.2`.
 * Patched `eslint-import-resolver-typescript` to `3.5.3`.
 * Patched `eslint-plugin-array-func` to `3.1.8`.
 * Patched `eslint-plugin-deprecation` to `1.3.3`.
@@ -1350,7 +1350,7 @@ It describes a hierarchy: Class → Method → Signature → Precondition.
 
 * Updated `eslint` to `8.27.0`:
 ** Enabled the `link:{eslint-rules}/logical-assignment-operators[logical-assignment-operators]` rule as a warning.
-** Enabled the `link:{eslint-rules}/no-new-native-nonconstructor[no-new-native-nonconstructor]` rule as a error.
+** Enabled the `link:{eslint-rules}/no-new-native-nonconstructor[no-new-native-nonconstructor]` rule as an error.
 ** Enabled the `link:{eslint-rules}/no-empty-static-block[no-empty-static-block]` rule as an error.
 +
 * Updated `@typescript-eslint` to `5.42.1`:
@@ -1362,7 +1362,7 @@ It describes a hierarchy: Class → Method → Signature → Precondition.
 +
 * Upgraded `eslint-plugin-jest` to `27.1.4`:
 ** Added the `link:{eslint-jest-rules}/prefer-each.md[jest/prefer-each]` rule as an error.
-** Added the `link:{eslint-jest-rules}/prefer-mock-promise-shorthand.md[jest/prefer-mock-promise-shorthand]` as a warning.
+** Added the `link:{eslint-jest-rules}/prefer-mock-promise-shorthand.md[jest/prefer-mock-promise-shorthand]` rule as a warning.
 ** Removed the `jest/no-jest-import` rule (was removed in `eslint-plugin-jest` v27.0.0).
 +
 * Upgraded `eslint-plugin-simple-import-sort` to `8.0.0`:
@@ -1382,20 +1382,20 @@ It describes a hierarchy: Class → Method → Signature → Precondition.
 
 * Updated `eslint` to `8.20.0`.
 ** Enabled `link:{eslint-rules}/no-constant-binary-expression[no-constant-binary-expression]` as an error.
-** Disabled use of variables and named exports before define.
-** Disallowed dangling underscores in es2022 class fields names.
+** Disabled use of variables and named exports before definition.
+** Disallowed dangling underscores in ES2022 class field names.
 +
 * Updated `@typescript-eslint` to `5.31.0`:
-** Enabled `link:{ts-eslint-rules}/no-redundant-type-constituents/[@typescript-eslint/no-redundant-type-constituents]` as an error;
+** Enabled `link:{ts-eslint-rules}/no-redundant-type-constituents/[@typescript-eslint/no-redundant-type-constituents]` as an error.
 ** Enabled `link:{ts-eslint-rules}/no-useless-empty-export/[@typescript-eslint/no-useless-empty-export]` as a warning.
 ** Enabled `link:{ts-eslint-rules}/parameter-properties/[@typescript-eslint/parameter-properties]` as an error.
 Prefer parameter properties instead of class properties.
-** Enabled `link:{ts-eslint-rules}/no-duplicate-enum-values/[@typescript-eslint/no-duplicate-enum-values]` as an error:
+** Enabled `link:{ts-eslint-rules}/no-duplicate-enum-values/[@typescript-eslint/no-duplicate-enum-values]` as an error.
 ** Enabled `link:{ts-eslint-rules}/consistent-generic-constructors/[@typescript-eslint/consistent-generic-constructors]` as a warning.
 Enforce specifying type arguments only in the type annotation.
 ** Allowed to keep separate signatures if parameters have different names.
 ** Disabled `link:{ts-eslint-rules}/no-duplicate-imports/[@typescript-eslint/no-duplicate-imports]` as deprecated.
-Use the `imports/no-duplicates` instead.
+Use `import/no-duplicates` instead.
 +
 * Upgraded `eslint-plugin-unicorn` to `43.0.2`:
 ** Enabled `link:{eslint-unicorn-rules}/no-unreadable-iife.md[unicorn/no-unreadable-iife]` as an error;
@@ -1435,11 +1435,11 @@ Use the `imports/no-duplicates` instead.
 ** Renamed `jest/lowercase-name` into `jest/prefer-lowercase-title`;
 ** Enabled `jest/prefer-comparison-matcher` as a warning;
 ** Enabled `jest/prefer-equality-matcher` as an error;
-** Ignored only top-level describe (can be used for a class name) in `jest/prefer-lowercase-title`;
-* Enabled `jest/no-conditional-in-test` as an error;
-* Disabled `jest/no-if` as deprecated
-(replaced by `jest/no-conditional-in-test`);
-* Enabled `jest/prefer-snapshot-init` as an error.
+** Ignored only top-level describe (can be used for a class name) in `jest/prefer-lowercase-title`.
+** Enabled `jest/no-conditional-in-test` as an error.
+** Disabled `jest/no-if` as deprecated
+(replaced by `jest/no-conditional-in-test`).
+** Enabled `jest/prefer-snapshot-init` as an error.
 +
 * Upgraded `eslint-plugin-testing-library` to `5.0.6`:
 ** Renamed `testing-library/no-debug` into `testing-library/no-debugging-utils`.
@@ -1454,8 +1454,8 @@ Use the `imports/no-duplicates` instead.
 * Upgraded `eslint-plugin-rxjs` to `5.0.2`:
 ** Disabled the `rxjs/suffix-subjects` rule.
 +
-* Updated `eslint-plugin-jsdoc` to `37.9.7:
-** * Enabled `jsdoc/sort-tags` as a warning.
+* Updated `eslint-plugin-jsdoc` to `37.9.7`:
+** Enabled `jsdoc/sort-tags` as a warning.
 +
 * Bumped `eslint-plugin-jest-dom` to `4.0.1`.
 * Bumped `eslint-plugin-import` to `2.25.4`.
@@ -1522,8 +1522,8 @@ Use the `imports/no-duplicates` instead.
 
 == v0.16.0-alpha
 
-* Updated `eslint` to `7.32.0`;
-* Updated `@typescript-eslint` to `4.30.0`;
+* Updated `eslint` to `7.32.0`.
+* Updated `@typescript-eslint` to `4.30.0`.
 +
 * Updated `eslint-plugin-import` to `2.24.2`:
 ** Enabled ESM `import()` no dynamic values check;
@@ -1575,7 +1575,7 @@ Use the `imports/no-duplicates` instead.
 +
 * Upgraded `eslint-plugin-jsdoc` to `35.4.0`:
 ** Enabled `jsdoc/multiline-blocks` as an error;
-** Enabled `jsdoc/no-multi-asterisks` as an error;
+** Enabled `jsdoc/no-multi-asterisks` as an error.
 +
 * Upgraded `eslint-plugin-unicorn` to `33.0.1`:
 ** Enabled `unicorn/prefer-prototype-methods` as a warning;
@@ -1592,7 +1592,7 @@ Use the `imports/no-duplicates` instead.
 +
 * Updated `@typescript-eslint` to `4.23.0`:
 ** Enabled `@typescript-eslint/no-unsafe-argument` as an error;
-** Switched `@typescript-eslint/prefer-regexp-exec` into a warning.
+** Switched `@typescript-eslint/prefer-regexp-exec` to a warning.
 +
 * Upgraded `eslint-plugin-unicorn` to `32.0.1`:
 ** Enabled `unicorn/no-array-push-push` as a warning;
@@ -1619,7 +1619,7 @@ Use the `imports/no-duplicates` instead.
 * Updated `eslint-plugin-sonarjs` to `0.7.0`.
 +
 * Updated `eslint-plugin-rxjs` to `3.3.0`:
-** Switched `rxjs/no-internal` into a warning.
+** Switched `rxjs/no-internal` to a warning.
 +
 * Bumped `eslint-plugin-jest` to `24.3.6`.
 * Bumped `eslint-plugin-deprecation` to `1.2.1`.
@@ -1660,8 +1660,8 @@ Use the `imports/no-duplicates` instead.
 == v0.12.0
 
 * Split configuration based on file extensions:
-** Added support of JS files using `babel-eslint` parser (except Jest files);
-** Added support of both `.test.ts(x)` files for Jest;
+** Added support for JS files using `babel-eslint` parser (except Jest files);
+** Added support for `.test.ts` and `.test.tsx` files for Jest;
 ** `eslint-plugin-jest` and `eslint-plugin-jest-formatting` are loaded only for Jest files;
 ** `dist` directories are excluded by the config.
 +
@@ -1687,9 +1687,9 @@ Use the `imports/no-duplicates` instead.
 ** `object-curly-newline` allows new lines in export declarations only for multiple exports.
 ** `object-property-newline` allows properties on the same line.
 ** `max-params` is disabled.
-** `no-extra-parens`/`@typescript-eslint/no-extra-parens` allow parenthesis: in nested binary expressions and JSX
-and enforces parens for arrow conditionals.
-** `no-plusplus` enabled in `for`-loop afterthoughts.
+** `no-extra-parens`/`@typescript-eslint/no-extra-parens` allow parentheses in nested binary expressions and JSX
+and enforce parentheses for arrow conditionals.
+** `no-plusplus` allows `++` in `for`-loop afterthoughts.
 ** `no-underscore-dangle` allows leading underscore for parameters; enforces no underscore in method names.
 ** `spaced-comment` allows triple-slash references.
 ** `import/no-extraneous-dependencies` allows `devDependencies` in test, config, and build files.
@@ -1732,9 +1732,9 @@ and enforces parens for arrow conditionals.
 +
 * Updated `eslint` to `7.17.0`.
 * Updated `@typescript-eslint` to `4.12.0`.
-* Patched `eslint-plugin-json` to `30.7.13`.
+* Patched `eslint-plugin-jsdoc` to `30.7.13`.
 +
-* Added `@perfective/eslint-config/rules` with functions to extended config for some rules:
+* Added `@perfective/eslint-config/rules` with functions to extend the config for some rules:
 ** `simpleImportSortImports` to add internal scope packages groups in the `simple-import-sort/imports` rule;
 ** `typescriptEslintNamingConvention` to override the `@typescript-eslint/naming-convention` rule;
 ** `typescriptEslintTslintConfig` to override the `@typescript-eslint/tslint/config` rule
@@ -1777,7 +1777,7 @@ and enforces parens for arrow conditionals.
 * Upgraded `eslint-plugin-jest` to `24.1.3`.
 * Upgraded `eslint-plugin-jsdoc` to `30.7.8`.
 * Upgraded `eslint-plugin-rxjs` to `2.1.5`.
-* Upgraded `eslint-plugin-simply-import-sort` to `6.0.1`.
+* Upgraded `eslint-plugin-simple-import-sort` to `6.0.1`.
 
 
 == v0.8.0
@@ -1811,7 +1811,7 @@ and enforces parens for arrow conditionals.
 * Upgraded `eslint-plugin-unicorn` to `22.0.0`.
 * Upgraded `eslint-import-resolver-typescript` to `2.3.0`.
 * Upgraded `tslint` to `6.1.3`.
-* Disabled 'rxjs/finnish' in the community config.
+* Disabled `rxjs/finnish` in the community config.
 +
 * Allowed `args`, `db`, and `env` abbreviations.
 ** Allowed `params` abbreviation in the community config.
@@ -1959,14 +1959,14 @@ in the `eslint-config/community`.
 * Ignore RegEx and URLs over the line length.
 * Keep spaces between curly brackets in objects.
 * Initialize the list of blocked ids.
-* Add stylistics issues to the `@perfective/eslint-config/basic` config.
+* Add stylistic issues to the `@perfective/eslint-config/basic` config.
 * Fix: define abstract members before instance ones.
 * Fix: keep linter ignore comments lowercase.
 * Fix: provide rules defaults for readability.
 
 == v0.2.2
 
-* Initialized `@perfective/eslint-config/basic` config with more relaxed rules,
+* Initialized `@perfective/eslint-config/basic` config with more relaxed rules
 than the default one.
 * Allow ignoring unused variables with an underscore.
 * Allow using template literals in simple strings.

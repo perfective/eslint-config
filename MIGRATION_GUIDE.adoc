@@ -535,7 +535,7 @@ export default eslintConfig;
 ----
 +
 If you only use JavaScript for Jest tests,
-no changes are required as `jestConfig()` continues to work as before.
+no changes are required, as `jestConfig()` continues to work as before.
 
 
 == From v0.32.0 to v0.33.0
@@ -599,8 +599,8 @@ export default eslintConfig;
 ** Add `@stylistic/eslint-plugin` as a dependency.
 ** Remove `@stylistic/eslint-plugin-js`, `@stylistic/eslint-plugin-jsx`, `@stylistic/eslint-plugin-ts`,
 and `@stylistic/eslint-plugin-plus` dependencies.
-** Rename customized `@stylistic` rules dependencies:
-remove `/js`, `/jsx`, `/ts`, and `/plus` infixes.
+** Rename the customized `@stylistic` rules:
+remove the `/js`, `/jsx`, `/ts`, and `/plus` infixes.
 +
 * *Disable and gradually enable new rules*:
 +
@@ -652,7 +652,7 @@ Add `"eslint-plugin-rxjs-x": "~0.7.2"`
 +
 ** All configs are now functions.
 ** `perfectiveEslintConfig` is now a regular export.
-** Update rules configuration functions imports (see `README.adoc`)
+** Update the imports of the rule configuration functions (see `README.adoc`).
 +
 [source,javascript]
 ----
@@ -709,7 +709,7 @@ export default eslintConfig;
 * *Migrate to ES modules*:
 +
 ** (Optional) If your project does not use ESM by default,
-rename `eslint.config.js` into `eslint.config.mjs`.
+rename `eslint.config.js` to `eslint.config.mjs`.
 +
 ** Update `eslint.config.js` to use ES `import`.
 +
@@ -836,8 +836,8 @@ module.exports = [
 ** `eslint-plugin-rxjs`
 ** `eslint-plugin-testing-library`
 +
-* Rename `eslint.config.js` into `eslint.config.js`
-** Change configuration structure.
+* Rename `.eslintrc.js` to `eslint.config.js`.
+** Change the configuration structure.
 +
 .Before
 [source,javascript]
@@ -1006,7 +1006,7 @@ module.exports = {
 ** Replace `@typescript-eslint/no-throw-literal` with `@typescript-eslint/only-throw-error`.
 ** Replace `@typescript-eslint/no-useless-template-literals`
 with `@typescript-eslint/no-unnecessary-template-expression`.
-** Disabled deprecated `@typescript-eslint/prefer-ts-expect-error`.
+** Disable the deprecated `@typescript-eslint/prefer-ts-expect-error`.
 +
 * Add `@jest/globals` to the `devDependencies` for the `jest/prefer-importing-jest-globals` rule.
 +
@@ -1296,12 +1296,12 @@ module.exports = {
 };
 ----
 
-If you have customization of the renamed rules,
+If you have customizations of the renamed rules,
 update the rules' names:
 
 * `jest/valid-describe` into `jest/valid-describe-callback`;
 * `jest/lowercase-name` into `jest/prefer-lowercase-title`;
-* `testing-library/no-debug` into `testing-library/no-debugging-utils`
+* `testing-library/no-debug` into `testing-library/no-debugging-utils`.
 
 
 == From v0.15.1 to v0.16.0
