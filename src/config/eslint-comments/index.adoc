@@ -3,7 +3,7 @@
 
 The `link:https://eslint-community.github.io/eslint-plugin-eslint-comments/[@eslint-community/eslint-plugin-eslint-comments]` provides
 additional ESLint rules for ESLint directive comments
-(e.g. `//eslint-disable-line`).
+(for example, `// eslint-disable-line`).
 
 
 == Best Practices
@@ -42,10 +42,10 @@ which `perfectiveEslintConfig()` sets to `'warn'` for all files.
 |===
 | Rule | Config
 
-| `link:{eslint-comments-rules}/no-restricted-disable[eslint-comments/no-restricted-disable]`
+| `link:{eslint-comments-rules}/no-restricted-disable.html[eslint-comments/no-restricted-disable]`
 | Off
 
-| `link:{eslint-comments-rules}/no-use[eslint-comments/no-use]`
+| `link:{eslint-comments-rules}/no-use.html[eslint-comments/no-use]`
 | Error
 
 | `link:{eslint-comments-rules}/require-description.html[eslint-comments/require-description]`
