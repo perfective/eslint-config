@@ -26,6 +26,16 @@ as exports of `@perfective/eslint-config` (since v0.34.0),
 but `src/index.ts` exports only `jestFiles`.
 Proposed follow-up: export both globs (with `@since` tags), or remove them from the README.
 
+== Config questions from the proofreading pass
+
+* `testing-library/consistent-data-testid` sets `testIdAttribute: 'data-testId'` (capital `I`),
+but Testing Library uses `data-testid` by default.
+* The `// Vue.js only` comment above `testing-library/consistent-data-testid` does not describe that rule.
+It probably belonged to the removed `testing-library/await-fire-event` rule.
+* `no-new-symbol` has a deprecation comment but is set to `'error'`, not `'off'`.
+
+These change the behavior or the policy, so the maintainer decides them.
+
 == `eslint-plugin-jsdoc` `implementsReplacesDocs` setting
 
 `src/config/jsdoc/jsdoc-config.ts` sets `implementsReplacesDoc: false`,
