@@ -27,7 +27,7 @@ export const eslintPossibleProblemsRules: Linter.RulesRecord = {
     'no-dupe-else-if': 'error',
     'no-dupe-keys': 'error',
     'no-duplicate-case': 'error',
-    // Use `import-x/no-duplicates`.
+    // Use `import-x/no-duplicates` instead.
     'no-duplicate-imports': ['off', {
         includeExports: true,
     }],
@@ -67,7 +67,7 @@ export const eslintPossibleProblemsRules: Linter.RulesRecord = {
     'no-template-curly-in-string': 'error',
     'no-this-before-super': 'error',
     'no-unassigned-vars': 'error',
-    // TypeScript compiler checks defined symbols
+    // The TypeScript compiler checks defined symbols.
     'no-undef': 'off',
     'no-unexpected-multiline': 'error',
     'no-unmodified-loop-condition': ['error', {

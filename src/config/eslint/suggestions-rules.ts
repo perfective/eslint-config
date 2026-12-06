@@ -3,13 +3,13 @@ import { Linter } from 'eslint';
 export const eslintSuggestionsRules: Linter.RulesRecord = {
     'accessor-pairs': 'error',
     // The "never" setting is great to prevent nested callbacks,
-    // but it can be addressed by other rules.
-    // At the same time this rule does not handle high-order functions,
-    // where whole body of the function is in the arrow function.
-    // The same problem is with the test files, where this rule is always disabled.
+    // but other rules can address them.
+    // At the same time, this rule does not handle higher-order functions,
+    // where the whole body of the function is in the arrow function.
+    // Test files have the same problem, and this rule is always disabled in them.
     'arrow-body-style': ['warn', 'as-needed'],
     'block-scoped-var': 'error',
-    // See @typescript-eslint/naming-convention
+    // See @typescript-eslint/naming-convention.
     'camelcase': 'off',
     'capitalized-comments': ['warn', 'always', {
         ignorePattern: 'eslint|tslint',
@@ -41,22 +41,22 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
     }],
     'max-classes-per-file': ['error', 1],
     'max-depth': ['error', 4],
-    // Business object may have many properties and even with basic logic will have many lines of code.
+    // Business objects can have many properties and, even with basic logic, have many lines of code.
     'max-lines': 'off',
     'max-lines-per-function': 'off',
     'max-nested-callbacks': ['error', {
         max: 2,
         checkConstructorCallCallbacks: true,
     }],
-    // This rule does not allow separating functions and constructors.
-    // Constructors may have properties declarations,
-    // and be used for dependency injections,
-    // making it impossible to limit parameters count.
+    // This rule does not separate functions and constructors.
+    // Constructors can declare properties
+    // and receive injected dependencies,
+    // so their parameter count cannot be limited.
     'max-params': ['off', {
         max: 3,
         countThis: 'always',
     }],
-    // Checking for function complexity is enough, while this rule is overridden for test files anyway
+    // The complexity check is enough, and test files override this rule anyway.
     'max-statements': ['off', {
         max: 10,
     }],
@@ -119,7 +119,7 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
     'no-nested-ternary': 'error',
     'no-new': 'error',
     'no-new-func': 'error',
-    // Deprecated since ESLint v8.50.0
+    // Deprecated since ESLint v8.50.0.
     'no-new-object': 'off',
     'no-new-wrappers': 'error',
     'no-nonoctal-decimal-escape': 'error',
@@ -127,6 +127,8 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
     'no-octal': 'error',
     'no-octal-escape': 'error',
     'no-param-reassign': 'error',
+    // Using i++ in for() loops is a classic pattern.
+    // Instead of disallowing it, disallow loops and use filter/map/reduce.
     'no-plusplus': ['error', { allowForLoopAfterthoughts: true }],
     'no-proto': 'error',
     'no-redeclare': 'error',
@@ -138,8 +140,6 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
         patterns: [],
     }],
     'no-restricted-properties': 'error',
-    // Using i++ in the for() loops is a classic pattern.
-    // Rather disallow using loops at all and use filter/map/reduce instead.
     'no-restricted-syntax': ['error', 'ForInStatement'],
     'no-return-assign': 'error',
     // Deprecated since v8.46.0.
@@ -158,15 +158,15 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
     'no-undefined': 'off',
     'no-underscore-dangle': ['error', {
         allowAfterSuper: false,
-        // Allow to have an underscore as a private property name with a corresponding public method without it.
+        // Allow an underscore in a private property name that has a public method without it.
         allowAfterThis: true,
         allowAfterThisConstructor: false,
-        // Allow underscore prefix for unused parameters
+        // Allow an underscore prefix for unused parameters.
         allowFunctionParams: true,
         // Only private properties should use underscore.
-        // Public and protected properties should be access through an accessor method.
+        // Public and protected properties should be accessed through an accessor method.
         enforceInMethodNames: true,
-        // Disallow dangling underscores in es2022 class fields names
+        // Disallow dangling underscores in ES2022 class field names.
         enforceInClassFields: true,
     }],
     'no-unneeded-ternary': 'warn',
@@ -193,10 +193,10 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
     'prefer-const': 'warn',
     'prefer-destructuring': 'off',
     'prefer-exponentiation-operator': 'warn',
-    // ECMAScript 2018
+    // Requires ECMAScript 2018.
     'prefer-named-capture-group': 'off',
     'prefer-numeric-literals': 'warn',
-    // ECMAScript 2022
+    // Requires ECMAScript 2022.
     'prefer-object-has-own': 'off',
     'prefer-object-spread': 'warn',
     'prefer-promise-reject-errors': 'error',
@@ -204,7 +204,7 @@ export const eslintSuggestionsRules: Linter.RulesRecord = {
     'prefer-rest-params': 'error',
     'prefer-spread': 'error',
     'prefer-template': 'warn',
-    // Requires ECMAScript 2022 and won't work with @perfective/common/error functions and exceptions.
+    // Requires ECMAScript 2022 and does not work with the @perfective/common/error functions and exceptions.
     'preserve-caught-error': ['off', {
         requireCatchParameter: true,
         errorClassNames: [],

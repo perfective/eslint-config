@@ -1,7 +1,7 @@
 = ESLint
 :eslint-rules: https://eslint.org/docs/latest/rules
 
-The link:{eslint-rules}[rules] provided by ESLint.
+The link:{eslint-rules}[core rules] of ESLint.
 
 
 == Possible Problems
@@ -205,7 +205,7 @@ The link:{eslint-rules}[rules] provided by ESLint.
 | `link:{eslint-rules}/arrow-body-style[arrow-body-style]` [fixable]
 | Warning
 2+| This rule does not handle higher-order functions,
-where the whole body may be located inside the inner function.
+where the whole body can be inside the inner function.
 This rule is always disabled in tests.
 
 | `link:{eslint-rules}/block-scoped-var[block-scoped-var]`
@@ -223,7 +223,7 @@ This rule is always disabled in tests.
 
 | `link:{eslint-rules}/complexity[complexity]`
 | Error
-2+| Maximum complexity is `3`
+2+| The maximum complexity is `3`.
 
 | `link:{eslint-rules}/consistent-return[consistent-return]`
 | Error
@@ -287,8 +287,8 @@ This rule is always disabled in tests.
 
 | `link:{eslint-rules}/max-lines[max-lines]`
 | Off
-2+| Business objects may have many properties
-and even with basic logic will have many lines of code.
+2+| Business objects can have many properties
+and, even with basic logic, have many lines of code.
 
 | `link:{eslint-rules}/max-lines-per-function[max-lines-per-function]`
 | Off
@@ -298,15 +298,15 @@ and even with basic logic will have many lines of code.
 
 | `link:{eslint-rules}/max-params[max-params]`
 | Off
-2+| This rule does not allow separating functions and constructors.
-Constructors may have properties declarations,
-and be used for dependency injections,
-making it impossible to limit parameters count.
+2+| This rule does not separate functions and constructors.
+Constructors can declare properties
+and receive injected dependencies,
+so their parameter count cannot be limited.
 
 | `link:{eslint-rules}/max-statements[max-statements]`
 | Off
 2+| Linear statements do not contribute to complexity and do not reduce readability.
-Using `complexity` rule instead to keep the functions simple.
+Use the `complexity` rule instead to keep functions simple.
 
 | `link:{eslint-rules}/multiline-comment-style[multiline-comment-style]` [deprecated] [fixable]
 | Off
@@ -435,7 +435,7 @@ Using `complexity` rule instead to keep the functions simple.
 
 | `link:{eslint-rules}/no-negated-condition[no-negated-condition]`
 | Off
-2+| Using `unicorn/no-negated-condition` instead, as it provides an auto-fix.
+2+| Use `unicorn/no-negated-condition` instead, as it provides a fix.
 
 | `link:{eslint-rules}/no-nested-ternary[no-nested-ternary]`
 | Error
@@ -602,7 +602,7 @@ Using `complexity` rule instead to keep the functions simple.
 
 | `link:{eslint-rules}/prefer-named-capture-group[prefer-named-capture-group]`
 | Off
-2+| Requires ECMAScript 2018
+2+| Requires ECMAScript 2018.
 
 | `link:{eslint-rules}/prefer-numeric-literals[prefer-numeric-literals]` [fixable]
 | Warning
@@ -630,7 +630,7 @@ Using `complexity` rule instead to keep the functions simple.
 
 | `link:{eslint-rules}/preserve-caught-error[preserve-caught-error]` [recommended]
 | Off
-2+| Requires ECMAScript 2022 and is not compatible with `@perfectice/common/error` `Exception` and functions.
+2+| Requires ECMAScript 2022 and is not compatible with the `@perfective/common/error` `Exception` and functions.
 
 | `link:{eslint-rules}/quote-props[quote-props]` [deprecated] [fixable]
 | Off
@@ -672,7 +672,7 @@ Using `complexity` rule instead to keep the functions simple.
 
 | `link:{eslint-rules}/yoda[yoda]` [fixable]
 | Warning
-2+| Disallows "Yoda" conditions
+2+| Disallows "Yoda" conditions.
 
 |===
 
