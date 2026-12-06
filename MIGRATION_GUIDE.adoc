@@ -37,7 +37,7 @@ Otherwise, npm fails with `ERESOLVE`.
 ----
 npm uninstall eslint-plugin-import
 npm install --save-dev \
-    @perfective/eslint-config@0.35.0 \
+    @perfective/eslint-config@^0.35.0 \
     eslint-plugin-jest@^29.17.2 \
     # ...and the other optional plugins that you use
 ----
@@ -302,7 +302,6 @@ const eslintConfig = perfectiveEslintConfig([
             'unicorn/better-dom-traversing': 'off',
             'unicorn/class-reference-in-static-methods': 'off',
             'unicorn/comment-content': 'off',
-            'unicorn/consistent-boolean-name': 'off',
             'unicorn/consistent-compound-words': 'off',
             'unicorn/consistent-conditional-object-spread': 'off',
             'unicorn/consistent-export-decorator-position': 'off',
@@ -315,7 +314,6 @@ const eslintConfig = perfectiveEslintConfig([
             'unicorn/explicit-timer-delay': 'off',
             'unicorn/isolated-functions': 'off',
             'unicorn/iteration-fallback-style': 'off',
-            'unicorn/max-nested-calls': 'off',
             'unicorn/name-replacements': 'off',
             'unicorn/no-array-concat-in-loop': 'off',
             'unicorn/no-array-fill-with-reference-type': 'off',
