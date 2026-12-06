@@ -5,7 +5,7 @@ import { Glob, typescriptFiles } from '../../linter/glob';
 import { typescriptLanguageOptions } from '../../linter/language-options';
 
 /**
- * Creates a flat config for `eslint-plugin-rxjs-x` for a given list of files globs.
+ * Creates a flat config for `eslint-plugin-rxjs-x` for the given file globs.
  *
  * @since v0.31.0
  */
@@ -37,7 +37,7 @@ export function rxjsConfig(files: Glob[] = typescriptFiles): Linter.Config {
             'rxjs-x/no-connectable': 'error',
             'rxjs-x/no-create': 'error',
             'rxjs-x/no-cyclic-action': 'error',
-            // Fails for nullable and optional subjects, e.g.:
+            // Fails for nullable and optional subjects, for example:
             //  new BehaviorSubject(null) != new BehaviorSubject<T | null>(null);
             'rxjs-x/no-explicit-generics': 'off',
             'rxjs-x/no-exposed-subjects': 'error',
@@ -60,23 +60,23 @@ export function rxjsConfig(files: Glob[] = typescriptFiles): Linter.Config {
             'rxjs-x/no-misused-observables': 'error',
             'rxjs-x/no-nested-subscribe': 'error',
             'rxjs-x/no-redundant-notify': 'error',
-            // Prior to v6.4.0 shareReplay() operator had some surprising behavior:
+            // Before RxJS v6.4.0, the shareReplay() operator had some surprising behavior:
             //  https://github.com/ReactiveX/rxjs/pull/4059
             'rxjs-x/no-sharereplay': 'off',
             'rxjs-x/no-sharereplay-before-takeuntil': 'error',
             'rxjs-x/no-subclass': 'error',
             'rxjs-x/no-subject-unsubscribe': 'error',
             'rxjs-x/no-subject-value': 'error',
-            // Using subscribe is more semantic than using `tap()`
+            // Using subscribe() is more semantic than using tap().
             'rxjs-x/no-subscribe-handlers': 'off',
             'rxjs-x/no-subscribe-in-pipe': 'error',
             'rxjs-x/no-topromise': 'error',
-            // See https://ncjamieson.com/avoiding-switchmap-related-bugs/
             'rxjs-x/no-unbound-methods': 'error',
             'rxjs-x/no-unnecessary-collection': 'error',
             'rxjs-x/no-unsafe-catch': 'error',
             'rxjs-x/no-unsafe-first': 'error',
             'rxjs-x/no-unsafe-subject-next': 'error',
+            // See https://ncjamieson.com/avoiding-switchmap-related-bugs/
             'rxjs-x/no-unsafe-switchmap': 'error',
             'rxjs-x/no-unsafe-takeuntil': 'error',
             'rxjs-x/prefer-observer': 'off',
