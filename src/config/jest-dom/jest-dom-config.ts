@@ -4,7 +4,7 @@ import eslintPluginJestDom from 'eslint-plugin-jest-dom';
 import { Glob, jestFiles } from '../../linter/glob';
 
 /**
- * Creates a flat config for `eslint-plugin-jest-dom` for a given list of files globs.
+ * Creates a flat config for `eslint-plugin-jest-dom` for the given file globs.
  *
  * @since v0.31.0
  */
@@ -19,7 +19,7 @@ export function jestDomConfig(files: Glob[] = jestFiles): Linter.Config {
             'jest-dom/prefer-empty': 'warn',
             'jest-dom/prefer-enabled-disabled': 'warn',
             'jest-dom/prefer-focus': 'warn',
-            // TODO: Set to "warn" once the rule is fixed
+            // TODO: Set to "warn" once the rule is fixed.
             //  https://github.com/testing-library/eslint-plugin-jest-dom/pull/107
             //  https://github.com/testing-library/eslint-plugin-jest-dom/pull/105
             'jest-dom/prefer-in-document': 'off',

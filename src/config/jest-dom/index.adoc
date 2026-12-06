@@ -3,7 +3,7 @@
 
 The `link:https://github.com/testing-library/eslint-plugin-jest-dom[eslint-plugin-jest-dom]` provides rules
 to follow best practices and anticipate common mistakes
-when writing tests with Testing Library `link:https://testing-library.com/docs/ecosystem-jest-dom/[jest-dom]`.
+when you write tests with the Testing Library `link:https://testing-library.com/docs/ecosystem-jest-dom/[jest-dom]`.
 
 [cols="~,1"]
 |===
