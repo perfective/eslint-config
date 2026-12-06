@@ -7,7 +7,7 @@ These rules are primarily configured for TypeScript projects.
 
 In addition to the core [ESLint rules](https://eslint.org/docs/latest/rules/),
 [`@typescript-eslint`](https://typescript-eslint.io/rules/),
-and [ESlint Stylistic](https://eslint.style) plugin rules,
+and [ESLint Stylistic](https://eslint.style) plugin rules,
 `@perfective/eslint-config` includes configurations for the ESLint plugins:
 
 - [`@eslint-community/eslint-plugin-eslint-comments`](https://eslint-community.github.io/eslint-plugin-eslint-comments/);
@@ -33,9 +33,9 @@ from issues that will be fixed automatically.
 
 ## Setup
 
-`@perfective/eslint-config` only support ES module syntax.
-If your project uses CommonJS by default
-you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it in ESM mode.
+`@perfective/eslint-config` supports only the ES module syntax.
+If your project uses CommonJS by default,
+use the `eslint.config.mjs` file instead of `eslint.config.js` to run it in ESM mode.
 
 `@perfective/eslint-config` requires ESLint v10 and Node.js `^22.22.2 || >=24.15.0`.
 
@@ -93,7 +93,7 @@ you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it
     export default eslintConfig;
     ```
 
-4. _Optional_ Customize configuration rules in `eslint.config.js`
+4. _Optional_ Customize configuration rules in `eslint.config.js`.
 
     ```javascript
     import { perfectiveEslintConfig, typescriptFiles } from '@perfective/eslint-config';
@@ -101,13 +101,13 @@ you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it
     const eslintConfig = perfectiveEslintConfig([
         // ...Optional configurations...
         {
-            // These rules are overridden to all files
+            // These rules are overridden for all files
             rules: {
                 '@stylistic/indent': ['warn', 2],
             },
         },
         {
-            // These rules are overridden to TypeScript files only
+            // These rules are overridden for TypeScript files only
             files: typescriptFiles,
             rules: {
                 '@stylistic/indent': ['warn', 4],
@@ -118,4 +118,4 @@ you need to use `eslint.config.mjs` file instead of `eslint.config.js` to run it
     export default eslintConfig;
     ```
 
-Read full [`documentation`](https://github.com/perfective/eslint-config/blob/main/README.adoc) in the repo.
+Read the full [documentation](https://github.com/perfective/eslint-config/blob/main/README.adoc) in the repository.

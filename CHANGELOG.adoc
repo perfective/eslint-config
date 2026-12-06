@@ -1168,7 +1168,7 @@ and must be installed when the `eslint-plugin-jest` module is installed.
 +
 * Increased the `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]` to 4.
 +
-It allows to describe a hierarchy: Class → Method → Signature → Precondition.
+It describes a hierarchy: Class → Method → Signature → Precondition.
 +
 * Updated `eslint` to `8.46.0`:
 ** Enabled `no-irregular-whitespace` for strings.
@@ -1282,7 +1282,7 @@ and must be installed when the `eslint-plugin-jest` module is installed.
 +
 * Increased the `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]` to 4.
 +
-It allows to describe a hierarchy: Class → Method → Signature → Precondition.
+It describes a hierarchy: Class → Method → Signature → Precondition.
 
 == v0.21.0-alpha.1
 
