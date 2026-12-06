@@ -59,7 +59,7 @@ Use `@stylistic/list-style` instead.
 
 | `link:{stylistic-rules}/exp-jsx-props-style[@stylistic/exp-jsx-props-style]` [fixable]
 | Off
-2+| Experimental
+2+| Experimental.
 
 | `link:{stylistic-rules}/function-call-argument-newline[@stylistic/function-call-argument-newline]` [deprecated] [fixable]
 | Off
@@ -187,14 +187,14 @@ Use `@stylistic/list-style` instead.
 
 | `link:{stylistic-rules}/newline-per-chained-call[@stylistic/newline-per-chained-call]` [fixable]
 | Off
-2+| Readability of the code depends on the different types and situations.
-For example, `Promise.resolve()` is often used to start a vertically-formatted `.then()` statements,
-so the newline must start right after it, as well as after each then.
+2+| The readability of chained calls depends on the types and the situation.
+For example, `Promise.resolve()` often starts a vertically formatted chain of `.then()` calls,
+so a new line must start right after it and after each `.then()`.
 On the other hand,
-the `.pipe()` method for an observable may usually be more readable when left on the same line,
-and sometimes has to go on the new line.
-Additional challenge comes from the problems with `@typescript-eslint/indent` rule,
-that https://github.com/typescript-eslint/typescript-eslint/issues/1824[does not always indent] chained calls correctly.
+the `.pipe()` method of an observable is usually more readable on the same line,
+but sometimes has to go on a new line.
+Another challenge is the `@typescript-eslint/indent` rule,
+which https://github.com/typescript-eslint/typescript-eslint/issues/1824[does not always indent] chained calls correctly.
 
 | `link:{stylistic-rules}/no-confusing-arrow[@stylistic/no-confusing-arrow]` [fixable]
 | Warning
@@ -230,7 +230,7 @@ that https://github.com/typescript-eslint/typescript-eslint/issues/1824[does not
 | Warning
 
 | `link:{stylistic-rules}/nonblock-statement-body-position[@stylistic/nonblock-statement-body-position]` [fixable]
-|
+| Warning
 
 | `link:{stylistic-rules}/object-curly-newline[@stylistic/object-curly-newline]` [deprecated] [fixable]
 | Off

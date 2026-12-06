@@ -78,7 +78,7 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 nonEmpty: 'after-props',
             }],
             '@stylistic/jsx-closing-tag-location': ['warn', 'tag-aligned'],
-            // See the react/jsx-no-comment-textnodes and react/jsx-no-literals rules
+            // See the react/jsx-no-comment-textnodes and react/jsx-no-literals rules.
             '@stylistic/jsx-curly-brace-presence': ['warn', {
                 props: 'never',
                 children: 'always',
@@ -164,12 +164,12 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 allowObjectEnd: false,
                 allowArrayStart: false,
                 allowArrayEnd: false,
-                // No reason to have an empty first line in the beginning of a class declaration,
-                // if the first line is an opening of a JSDoc.
+                // There is no reason to have an empty first line at the start of a class declaration
+                // when the first line opens a JSDoc block.
                 // Keeping an empty line before the JSDoc conflicts with the `padded-blocks` rule.
                 allowClassStart: true,
                 allowClassEnd: false,
-                // TODO: Enable the next line
+                // TODO: Enable the next line.
                 //  afterHashbangComment: true,
                 // TypeScript ESLint
                 allowInterfaceStart: true,
@@ -185,9 +185,9 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 empty: 'never',
                 singleLine: {
                     spacing: 'never',
-                    // In some cases, like object spread, or "re-structuring",
+                    // In some cases, such as object spread or "re-structuring",
                     // having all items on the same line is more readable
-                    // (e.g. it allows to see the whole object in the search/grep).
+                    // (for example, it shows the whole object in search or grep results).
                     // The default is unlimited (Infinity), which the integer option schema does not accept.
                     maxItems: Number.MAX_SAFE_INTEGER,
                 },
@@ -229,9 +229,9 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
             }],
             '@stylistic/multiline-ternary': ['warn', 'always-multiline'],
             '@stylistic/new-parens': 'warn',
-            // As long as the line is under the length limit, it should be ok to have any number of calls.
-            // The real challenge is to enforce a new line in custom situations, e.g. before ".pipe()" or ".then()".
-            // Especially this is a problem in TypeScript, where indents do not work properly all the time (yet).
+            // As long as the line is under the length limit, any number of calls is fine.
+            // The real challenge is to enforce a new line in custom situations, such as before ".pipe()" or ".then()".
+            // This is especially a problem in TypeScript, where indentation does not always work correctly (yet).
             '@stylistic/newline-per-chained-call': ['off', {
                 ignoreChainWithDepth: 3,
             }],
@@ -242,12 +242,12 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
             '@stylistic/no-extra-parens': ['warn', 'all', {
                 // eslint-disable-next-line @typescript-eslint/naming-convention -- external property
                 ignoreJSX: 'all',
-                // Nested binary expressions may be hard to break down into named functions
+                // Nested binary expressions can be hard to break down into named functions.
                 nestedBinaryExpressions: false,
                 nestedConditionalExpressions: false,
                 ternaryOperandBinaryExpressions: false,
                 ignoredNodes: [
-                    // Replaces deprecated "enforceForArrowConditionals: false"
+                    // Replaces the deprecated "enforceForArrowConditionals: false" option.
                     'ArrowFunctionExpression[body.type=ConditionalExpression]',
                     // Parentheses around complex spread arguments are required by unicorn/require-spread-parentheses.
                     'SpreadElement',
@@ -281,8 +281,6 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 maxBOF: 0,
             }],
             '@stylistic/no-tabs': 'error',
-            // For imports and exports this rule may conflict with the "max-len" rule,
-            // as it is possible to have an import or export declaration that is too long.
             '@stylistic/no-trailing-spaces': 'warn',
             '@stylistic/no-whitespace-before-property': 'warn',
             '@stylistic/nonblock-statement-body-position': ['warn', 'below'],
@@ -337,7 +335,7 @@ export function stylisticConfig(files: Glob[] = ecmaFiles): Linter.Config {
             }],
             '@stylistic/spaced-comment': ['warn', 'always', {
                 line: {
-                    // Compatibility with "@typescript-eslint/triple-slash-reference"
+                    // For compatibility with "@typescript-eslint/triple-slash-reference".
                     markers: ['/ <reference'],
                 },
             }],
