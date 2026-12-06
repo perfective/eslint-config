@@ -17,13 +17,13 @@ for https://jestjs.io[Jest].
 
 | `link:{eslint-jest-rules}/max-expects.md[jest/max-expects]`
 | Error
-2+| Using the default maximum of `5`, but may reduce it later.
+2+| Uses the default maximum of `5`, which can be reduced later.
 
-For parameterized tests in Jest use `link:https://jestjs.io/docs/api#testeachtablename-fn-timeout[it.each]`.
+For parameterized tests, use `link:https://jestjs.io/docs/api#testeachtablename-fn-timeout[it.each]`.
 
 | `link:{eslint-jest-rules}/max-nested-describe.md[jest/max-nested-describe]`
 | Error
-2+| The maximum of `4` nested `describe` should be enough for a hierarchy:
+2+| The maximum of `4` nested `describe()` blocks is enough for this hierarchy:
 Class → Method → Method Signature → Precondition ("When").
 
 | `link:{eslint-jest-rules}/no-alias-methods.md[jest/no-alias-methods]` [recommended] [fixable]
@@ -157,7 +157,7 @@ Class → Method → Method Signature → Precondition ("When").
 
 | `link:{eslint-jest-rules}/prefer-lowercase-title.md[jest/prefer-lowercase-title]` [fixable]
 | Error
-2+| Allow uppercase in `describe()` as it can be used for the class names in PascalCase.
+2+| Allows uppercase in the top-level `describe()`, as it can name a class in PascalCase.
 
 | `link:{eslint-jest-rules}/prefer-mock-promise-shorthand.md[jest/prefer-mock-promise-shorthand]` [fixable]
 | Warning

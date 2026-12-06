@@ -23,14 +23,14 @@ const jestTypescriptEslintRulesOverrides: Linter.RulesRecord = {
         'ts-check': false,
     }],
     '@typescript-eslint/init-declarations': 'off',
-    // See "jest/unbound-method"
+    // Use jest/unbound-method instead.
     '@typescript-eslint/unbound-method': 'off',
 };
 
 /**
- * Creates a flat config for `eslint-plugin-jest` for a given list of TypeScript file globs.
+ * Creates a flat config for `eslint-plugin-jest` for the given TypeScript file globs.
  *
- * This config includes only the rules that require `@typescript-eslint` plugin.
+ * This config includes only the rules that require the `@typescript-eslint` plugin.
  *
  * @since v0.34.0
  */

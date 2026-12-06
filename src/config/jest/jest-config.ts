@@ -5,9 +5,9 @@ import { Glob, jestFiles } from '../../linter/glob';
 import { importNoExtraneousDependencies } from '../import/rules/no-extraneous-dependencies';
 
 /**
- * Creates a flat config for `eslint-plugin-jest` for a given list of files globs.
+ * Creates a flat config for `eslint-plugin-jest` for the given file globs.
  *
- * This config excludes the rules that require `@typescript-eslint` plugin.
+ * This config excludes the rules that require the `@typescript-eslint` plugin.
  *
  * @since v0.31.0
  */
@@ -134,7 +134,7 @@ function perfectiveRules(): Linter.RulesRecord {
         }],
         // There can be 4 levels of `describe()`: Class -> Method -> Method Signature -> "When...",
         // followed by a level for `it()`.
-        // The 6th level (inside of `it()`) can be required for a callback to test `toThrow()`.
+        // The 6th level (inside `it()`) can be required for a callback to test `toThrow()`.
         'max-nested-callbacks': ['error', {
             max: 6,
             checkConstructorCallCallbacks: true,
@@ -143,12 +143,12 @@ function perfectiveRules(): Linter.RulesRecord {
             // Required in devDependencies.
             allowModules: ['@jest/globals'],
         }],
-        // Conflicts with func-style inside describe()
+        // Conflicts with func-style inside describe().
         'prefer-arrow/prefer-arrow-functions': 'off',
-        // In tests the last step of a Promise is to run "expect".
-        // TODO: This rule can be improved by allowing configuring functions when Promise<void> is expected.
+        // In tests, the last step of a promise chain runs expect().
+        // TODO: Enable the rule when it can allow the functions that return Promise<void>.
         'promise/always-return': 'off',
-        // Passing promise is required for async testing
+        // Async tests need to pass a promise.
         'rxjs-x/no-topromise': 'off',
     };
 }
