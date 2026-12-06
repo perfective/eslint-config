@@ -1,12 +1,12 @@
 /**
- * Nominal type for the `replacements` option of the `unicorn/prevent-abbreviation` rule.
+ * Nominal type for the `replacements` option of the `unicorn/name-replacements` rule.
  */
 export type UnicornPreventAbbreviationReplacements = Record<string, boolean | Record<string, boolean>>;
 
 /**
- * Configuration options for the `unicorn/prevent-abbreviation` rule.
+ * Configuration options for the `unicorn/name-replacements` rule.
  *
- * @see {@link https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prevent-abbreviations.md}
+ * @see {@link https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/name-replacements.md}
  *
  * @since v0.11.0
  */
@@ -25,12 +25,12 @@ export interface UnicornPreventAbbreviations {
 }
 
 /**
- * Creates configuration for the `unicorn/prevent-abbreviation` rule with the given replacements and options.
+ * Creates the configuration for the `unicorn/name-replacements` rule with the given replacements and options.
  *
- * @param replacements - List of additional replacements.
+ * @param replacements - A list of additional replacements.
  * @param options - Additional properties to override.
  *
- * @see {@link https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prevent-abbreviations.md}
+ * @see {@link https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/name-replacements.md}
  *
  * @since v0.11.0
  */
@@ -63,14 +63,14 @@ export function unicornPreventAbbreviations(
         checkShorthandImports: 'internal',
         checkShorthandProperties: false,
         // This rule checks properties even on external types.
-        // If it's once fixed, it should be enabled.
+        // Enable this option once the rule is fixed.
         checkProperties: false,
         checkVariables: true,
         checkFilenames: true,
         ...options,
         ignore: [
-            // The unicorn/prevent-abbreviations rule considers each "e" as an abbreviation ("error" or "event"),
-            // so it has to be ignored as "e2e" RegExp
+            // The unicorn/name-replacements rule considers each "e" as an abbreviation ("error" or "event"),
+            // so "e2e" has to be ignored with a RegExp.
             /e2e/u,
         ],
     };

@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import { unicornPreventAbbreviations } from './prevent-abbreviations';
 
 describe(unicornPreventAbbreviations, () => {
-    it('creates a configuration for the unicorn/prevent-abbreviations rule', () => {
+    it('creates a configuration for the unicorn/name-replacements rule', () => {
         expect(unicornPreventAbbreviations())
             .toStrictEqual({
                 checkDefaultAndNamespaceImports: 'internal',

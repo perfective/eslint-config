@@ -32,7 +32,7 @@ as they conflict with `unicorn/name-replacements`.
 
 | `link:{eslint-unicorn-rules}/consistent-arrow-return-style.md[unicorn/consistent-arrow-return-style]` [fixable]
 | Off
-2+| Conflicts with arrow-body-style.
+2+| Conflicts with `arrow-body-style`.
 
 | `link:{eslint-unicorn-rules}/consistent-assert.md[unicorn/consistent-assert]` [recommended] [fixable]
 | Warning
@@ -45,7 +45,7 @@ but a boolean prefix on them must be correct.
 
 | `link:{eslint-unicorn-rules}/consistent-class-member-order.md[unicorn/consistent-class-member-order]` [recommended]
 | Off
-2+| Use @typescript-eslint/member-ordering.
+2+| Use `@typescript-eslint/member-ordering`.
 
 | `link:{eslint-unicorn-rules}/consistent-compound-words.md[unicorn/consistent-compound-words]` [recommended]
 | Error
@@ -73,7 +73,7 @@ but a boolean prefix on them must be correct.
 
 | `link:{eslint-unicorn-rules}/consistent-function-style.md[unicorn/consistent-function-style]`
 | Off
-2+| Use func-style.
+2+| Use `func-style`.
 
 | `link:{eslint-unicorn-rules}/consistent-json-file-read.md[unicorn/consistent-json-file-read]` [recommended] [fixable]
 | Warning
@@ -122,7 +122,7 @@ TODO comments without an expiration condition are allowed.
 
 | `link:{eslint-unicorn-rules}/id-match.md[unicorn/id-match]`
 | Off
-2+| Extends id-match, which is off.
+2+| Extends `id-match`, which is off.
 
 | `link:{eslint-unicorn-rules}/import-style.md[unicorn/import-style]` [recommended]
 | Off
@@ -143,7 +143,7 @@ TODO comments without an expiration condition are allowed.
 
 | `link:{eslint-unicorn-rules}/logical-assignment-operators.md[unicorn/logical-assignment-operators]` [recommended] [fixable]
 | Off
-2+| Use logical-assignment-operators.
+2+| Use `logical-assignment-operators`.
 
 | `link:{eslint-unicorn-rules}/max-nested-calls.md[unicorn/max-nested-calls]` [recommended]
 | Error
@@ -168,7 +168,7 @@ is overridden and errors for: `acc`, `arr`, `attr`/`attrs`, `btn`, `cb`, `conf`,
 
 | `link:{eslint-unicorn-rules}/no-accidental-bitwise-operator.md[unicorn/no-accidental-bitwise-operator]` [recommended]
 | Off
-2+| See no-bitwise.
+2+| See `no-bitwise`.
 
 | `link:{eslint-unicorn-rules}/no-anonymous-default-export.md[unicorn/no-anonymous-default-export]` [recommended]
 | Error
@@ -209,11 +209,11 @@ is overridden and errors for: `acc`, `arr`, `attr`/`attrs`, `btn`, `cb`, `conf`,
 
 | `link:{eslint-unicorn-rules}/no-array-splice.md[unicorn/no-array-splice]` [recommended]
 | Off
-2+| Requires ECMAScript 2023
+2+| Requires ECMAScript 2023.
 
 | `link:{eslint-unicorn-rules}/no-asterisk-prefix-in-documentation-comments.md[unicorn/no-asterisk-prefix-in-documentation-comments]` [recommended] [fixable]
 | Off
-2+| Conflicts with jsdoc/require-asterisk-prefix.
+2+| Conflicts with `jsdoc/require-asterisk-prefix`.
 
 | `link:{eslint-unicorn-rules}/no-async-iterator-callback.md[unicorn/no-async-iterator-callback]` [recommended]
 | Error
@@ -229,7 +229,7 @@ is overridden and errors for: `acc`, `arr`, `attr`/`attrs`, `btn`, `cb`, `conf`,
 
 | `link:{eslint-unicorn-rules}/no-barrel-files.md[unicorn/no-barrel-files]`
 | Off
-2+| Conflicts with index.ts entry points of packages.
+2+| Conflicts with `index.ts` entry points of packages.
 
 | `link:{eslint-unicorn-rules}/no-blob-to-file.md[unicorn/no-blob-to-file]` [recommended]
 | Error
@@ -349,7 +349,9 @@ Applies only to CSS files.
 | Error
 
 | `link:{eslint-unicorn-rules}/no-instanceof-array.md[unicorn/no-instanceof-array]` [deprecated]
-| Off as deprecated.
+| Off
+2+| Deprecated since v57.0.0.
+Use `unicorn/no-instanceof-builtins` instead.
 
 | `link:{eslint-unicorn-rules}/no-instanceof-builtins.md[unicorn/no-instanceof-builtins]` [recommended] [fixable]
 | Warning
@@ -419,7 +421,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/no-leading-empty-lines.md[unicorn/no-leading-empty-lines]` [recommended] [fixable]
 | Off
-2+| Use @stylistic/no-multiple-empty-lines.
+2+| Use `@stylistic/no-multiple-empty-lines`.
 
 | `link:{eslint-unicorn-rules}/no-length-as-slice-end.md[unicorn/no-length-as-slice-end]` [deprecated]
 | Off
@@ -434,7 +436,7 @@ Applies only to CSS files.
 | `link:{eslint-unicorn-rules}/no-loss-of-precision.md[unicorn/no-loss-of-precision]`
 | Off
 2+| Applies only to CSS, JSON, TOML, and SOML files.
-Use no-loss-of-precision.
+Use `no-loss-of-precision`.
 
 | `link:{eslint-unicorn-rules}/no-magic-array-flat-depth.md[unicorn/no-magic-array-flat-depth]` [recommended]
 | Error
@@ -454,7 +456,7 @@ Use no-loss-of-precision.
 
 | `link:{eslint-unicorn-rules}/no-multiple-promise-resolver-calls.md[unicorn/no-multiple-promise-resolver-calls]` [recommended]
 | Off
-2+| Use promise/no-multiple-resolved.
+2+| Use `promise/no-multiple-resolved`.
 
 | `link:{eslint-unicorn-rules}/no-named-default.md[unicorn/no-named-default]` [recommended] [fixable]
 | Warning
@@ -560,7 +562,7 @@ as they include pure helpers that build exported constants (for example, rule op
 
 | `link:{eslint-unicorn-rules}/no-typeof-undefined.md[unicorn/no-typeof-undefined]` [recommended] [fixable]
 | Warning
-2+| Checks global variables
+2+| Checks global variables.
 
 | `link:{eslint-unicorn-rules}/no-uncalled-method.md[unicorn/no-uncalled-method]` [recommended]
 | Error
@@ -592,7 +594,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/no-unnecessary-boolean-comparison.md[unicorn/no-unnecessary-boolean-comparison]` [recommended] [fixable]
 | Off
-2+| Use @typescript-eslint/no-unnecessary-boolean-literal-compare.
+2+| Use `@typescript-eslint/no-unnecessary-boolean-literal-compare`.
 
 | `link:{eslint-unicorn-rules}/no-unnecessary-default-arguments.md[unicorn/no-unnecessary-default-arguments]` [fixable]
 | Warning
@@ -681,11 +683,11 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/no-useless-boolean-cast.md[unicorn/no-useless-boolean-cast]` [recommended] [fixable]
 | Off
-2+| Conflicts with @typescript-eslint/strict-boolean-expressions.
+2+| Conflicts with `@typescript-eslint/strict-boolean-expressions`.
 
 | `link:{eslint-unicorn-rules}/no-useless-coercion.md[unicorn/no-useless-coercion]` [recommended] [fixable]
 | Off
-2+| Use @typescript-eslint/no-unnecessary-type-conversion.
+2+| Use `@typescript-eslint/no-unnecessary-type-conversion`.
 
 | `link:{eslint-unicorn-rules}/no-useless-collection-argument.md[unicorn/no-useless-collection-argument]` [recommended] [fixable]
 | Warning
@@ -695,7 +697,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/no-useless-concat.md[unicorn/no-useless-concat]` [recommended] [fixable]
 | Off
-2+| Use no-useless-concat.
+2+| Use `no-useless-concat`.
 
 | `link:{eslint-unicorn-rules}/no-useless-continue.md[unicorn/no-useless-continue]` [recommended] [fixable]
 | Warning
@@ -744,7 +746,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/no-useless-template-literals.md[unicorn/no-useless-template-literals]` [recommended] [fixable]
 | Off
-2+| Use @typescript-eslint/no-unnecessary-template-expression.
+2+| Use `@typescript-eslint/no-unnecessary-template-expression`.
 
 | `link:{eslint-unicorn-rules}/no-useless-undefined.md[unicorn/no-useless-undefined]` [recommended] [fixable]
 | Off
@@ -754,7 +756,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/no-xor-as-exponentiation.md[unicorn/no-xor-as-exponentiation]` [recommended]
 | Off
-2+| See no-bitwise.
+2+| See `no-bitwise`.
 
 | `link:{eslint-unicorn-rules}/no-zero-fractions.md[unicorn/no-zero-fractions]` [recommended] [fixable]
 | Off
@@ -767,7 +769,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/operator-assignment.md[unicorn/operator-assignment]` [recommended] [fixable]
 | Off
-2+| Use operator-assignment.
+2+| Use `operator-assignment`.
 
 | `link:{eslint-unicorn-rules}/prefer-abort-signal-any.md[unicorn/prefer-abort-signal-any]` [recommended]
 | Off
@@ -799,7 +801,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-array-from-async.md[unicorn/prefer-array-from-async]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2024
+2+| Requires ECMAScript 2024.
 
 | `link:{eslint-unicorn-rules}/prefer-array-from-map.md[unicorn/prefer-array-from-map]` [recommended] [fixable]
 | Warning
@@ -823,7 +825,7 @@ Applies only to CSS files.
 | Error
 
 | `link:{eslint-unicorn-rules}/prefer-at.md[unicorn/prefer-at]` [recommended] [fixable]
-|
+| Off
 2+| `String#at()` is experimental.
 
 | `link:{eslint-unicorn-rules}/prefer-await.md[unicorn/prefer-await]` [recommended]
@@ -856,7 +858,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-continue.md[unicorn/prefer-continue]` [recommended] [fixable]
 | Off
-2+| Conflicts with no-continue.
+2+| Conflicts with `no-continue`.
 
 | `link:{eslint-unicorn-rules}/prefer-date-now.md[unicorn/prefer-date-now]` [recommended] [fixable]
 | Warning
@@ -899,7 +901,7 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-error-is-error.md[unicorn/prefer-error-is-error]` [fixable]
 | Off
-2+| Requires ECMAScript 2026
+2+| Requires ECMAScript 2026.
 
 | `link:{eslint-unicorn-rules}/prefer-escaped-irregular-whitespace.md[unicorn/prefer-escaped-irregular-whitespace]` [recommended] [fixable]
 | Warning
@@ -920,18 +922,18 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-get-or-insert-computed.md[unicorn/prefer-get-or-insert-computed]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2026
+2+| Requires ECMAScript 2026.
 
 | `link:{eslint-unicorn-rules}/prefer-global-number-constants.md[unicorn/prefer-global-number-constants]` [recommended] [fixable]
 | Off
-2+| Conflicts with unicorn/prefer-number-properties.
+2+| Conflicts with `unicorn/prefer-number-properties`.
 
 | `link:{eslint-unicorn-rules}/prefer-global-this.md[unicorn/prefer-global-this]` [recommended] [fixable]
 | Warning
 
 | `link:{eslint-unicorn-rules}/prefer-group-by.md[unicorn/prefer-group-by]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2024
+2+| Requires ECMAScript 2024.
 
 | `link:{eslint-unicorn-rules}/prefer-has-check.md[unicorn/prefer-has-check]` [recommended] [fixable]
 | Warning
@@ -959,26 +961,26 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-iterator-concat.md[unicorn/prefer-iterator-concat]` [fixable]
 | Off
-2+| Requires ECMAScript 2026
+2+| Requires ECMAScript 2026.
 
 | `link:{eslint-unicorn-rules}/prefer-iterator-helpers.md[unicorn/prefer-iterator-helpers]` [recommended]
 | Off
-2+| Requires ECMAScript 2025
+2+| Requires ECMAScript 2025.
 
 | `link:{eslint-unicorn-rules}/prefer-iterator-to-array.md[unicorn/prefer-iterator-to-array]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2025
+2+| Requires ECMAScript 2025.
 
 | `link:{eslint-unicorn-rules}/prefer-iterator-to-array-at-end.md[unicorn/prefer-iterator-to-array-at-end]` [recommended]
 | Error
 
 | `link:{eslint-unicorn-rules}/prefer-iterator-zip.md[unicorn/prefer-iterator-zip]` [recommended]
 | Off
-2+| Requires a polyfill for Iterator.zip().
+2+| Requires a polyfill for `Iterator.zip()`.
 
 | `link:{eslint-unicorn-rules}/prefer-json-import.md[unicorn/prefer-json-import]` [fixable]
 | Off
-2+| Requires ECMAScript 2025
+2+| Requires ECMAScript 2025.
 
 | `link:{eslint-unicorn-rules}/prefer-json-parse-buffer.md[unicorn/prefer-json-parse-buffer]` [deprecated]
 | Off
@@ -1078,11 +1080,11 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-promise-try.md[unicorn/prefer-promise-try]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2025
+2+| Requires ECMAScript 2025.
 
 | `link:{eslint-unicorn-rules}/prefer-promise-with-resolvers.md[unicorn/prefer-promise-with-resolvers]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2024
+2+| Requires ECMAScript 2024.
 
 | `link:{eslint-unicorn-rules}/prefer-prototype-methods.md[unicorn/prefer-prototype-methods]` [recommended] [fixable]
 | Warning
@@ -1100,11 +1102,11 @@ as the fix moves a macrotask to a microtask, which changes the execution order.
 
 | `link:{eslint-unicorn-rules}/prefer-regexp-escape.md[unicorn/prefer-regexp-escape]` [fixable]
 | Off
-2+| Requires ECMAScript 2025
+2+| Requires ECMAScript 2025.
 
 | `link:{eslint-unicorn-rules}/prefer-regexp-exec.md[unicorn/prefer-regexp-exec]` [recommended] [fixable]
 | Off
-2+| Use @typescript-eslint/prefer-regexp-exec.
+2+| Use `@typescript-eslint/prefer-regexp-exec`.
 
 | `link:{eslint-unicorn-rules}/prefer-regexp-test.md[unicorn/prefer-regexp-test]` [recommended] [fixable]
 | Off
@@ -1120,14 +1122,14 @@ as the fix moves a macrotask to a microtask, which changes the execution order.
 
 | `link:{eslint-unicorn-rules}/prefer-set-methods.md[unicorn/prefer-set-methods]` [recommended] [fixable]
 | Off
-2+| Requires ECMAScript 2025
+2+| Requires ECMAScript 2025.
 
 | `link:{eslint-unicorn-rules}/prefer-set-size.md[unicorn/prefer-set-size]` [recommended] [fixable]
 | Warning
 
 | `link:{eslint-unicorn-rules}/prefer-short-arrow-method.md[unicorn/prefer-short-arrow-method]` [fixable]
 | Off
-2+| Conflicts with object-shorthand.
+2+| Conflicts with `object-shorthand`.
 
 | `link:{eslint-unicorn-rules}/prefer-short-escape-sequences.md[unicorn/prefer-short-escape-sequences]` [recommended] [fixable]
 | Warning
@@ -1191,7 +1193,7 @@ as `expand` overlaps `unicorn/no-negated-comparison` with `checkLogicalExpressio
 
 | `link:{eslint-unicorn-rules}/prefer-structured-clone.md[unicorn/prefer-structured-clone]` [recommended]
 | Off
-2+| Requires polyfill for older browsers.
+2+| Requires a polyfill for older browsers.
 
 | `link:{eslint-unicorn-rules}/prefer-switch.md[unicorn/prefer-switch]` [recommended] [fixable]
 | Error
@@ -1205,19 +1207,19 @@ as `expand` overlaps `unicorn/no-negated-comparison` with `checkLogicalExpressio
 
 | `link:{eslint-unicorn-rules}/prefer-ternary.md[unicorn/prefer-ternary]` [recommended] [fixable]
 | Off
-2+| Reduces readability for `yield`, `await`, `throw` statements.
+2+| Reduces readability for `yield`, `await`, and `throw` statements.
 
 | `link:{eslint-unicorn-rules}/prefer-then-catch.md[unicorn/prefer-then-catch]` [recommended]
 | Off
-2+| Use promise/prefer-catch.
+2+| Use `promise/prefer-catch`.
 
 | `link:{eslint-unicorn-rules}/prefer-toggle-attribute.md[unicorn/prefer-toggle-attribute]` [recommended] [fixable]
 | Warning
 
 | `link:{eslint-unicorn-rules}/prefer-ternary.md[unicorn/prefer-top-level-await]`
 | Off
-2+| https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await#top-level-await[Top level]
-is only supported by the latest browsers.
+2+| https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await#top-level-await[Top-level `await`]
+is supported only by the latest browsers.
 
 | `link:{eslint-unicorn-rules}/prefer-type-error.md[unicorn/prefer-type-error]` [recommended] [fixable]
 | Warning
@@ -1227,11 +1229,11 @@ is only supported by the latest browsers.
 
 | `link:{eslint-unicorn-rules}/prefer-uint8array-base64.md[unicorn/prefer-uint8array-base64]` [fixable]
 | Off
-2+| Requires ECMAScript 2026
+2+| Requires ECMAScript 2026.
 
 | `link:{eslint-unicorn-rules}/prefer-uint8array-hex.md[unicorn/prefer-uint8array-hex]` [fixable]
 | Off
-2+| Requires ECMAScript 2026
+2+| Requires ECMAScript 2026.
 
 | `link:{eslint-unicorn-rules}/prefer-unary-minus.md[unicorn/prefer-unary-minus]` [recommended] [fixable]
 | Warning
@@ -1258,14 +1260,14 @@ is only supported by the latest browsers.
 
 | `link:{eslint-unicorn-rules}/relative-url-style.md[unicorn/relative-url-style]` [recommended] [fixable]
 | Warning
-2+| Always use the `./` prefix for the relative URLs for clarity.
+2+| Always use the `./` prefix in relative URLs for clarity.
 
 | `link:{eslint-unicorn-rules}/require-array-join-separator.md[unicorn/require-array-join-separator]` [recommended] [fixable]
 | Warning
 
 | `link:{eslint-unicorn-rules}/require-array-sort-compare.md[unicorn/require-array-sort-compare]` [recommended]
 | Off
-2+| Use @typescript-eslint/require-array-sort-compare.
+2+| Use `@typescript-eslint/require-array-sort-compare`.
 
 | `link:{eslint-unicorn-rules}/require-css-escape.md[unicorn/require-css-escape]` [recommended] [fixable]
 | Warning
@@ -1300,7 +1302,7 @@ is only supported by the latest browsers.
 
 | `link:{eslint-unicorn-rules}/single-line-block-comment-style.md[unicorn/single-line-block-comment-style]` [recommended] [fixable]
 | Off
-2+| Use @stylistic/multiline-comment-style and jsdoc/multiline-blocks.
+2+| Use `@stylistic/multiline-comment-style` and `jsdoc/multiline-blocks`.
 
 | `link:{eslint-unicorn-rules}/string-content.md[unicorn/string-content]` [fixable]
 | Off

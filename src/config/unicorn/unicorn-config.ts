@@ -157,12 +157,12 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             // Deprecated since v59.0.0. Use unicorn/prefer-single-call.
             'unicorn/no-array-push-push': 'off',
             'unicorn/no-array-reduce': 'off',
-            // Requires ECMAScript 2023
+            // Requires ECMAScript 2023.
             'unicorn/no-array-reverse': 'off',
-            // Requires ECMAScript 2023
+            // Requires ECMAScript 2023.
             'unicorn/no-array-sort': 'off',
             'unicorn/no-array-sort-for-min-max': 'error',
-            // Requires ECMAScript 2023
+            // Requires ECMAScript 2023.
             'unicorn/no-array-splice': 'off',
             // Conflicts with jsdoc/require-asterisk-prefix.
             'unicorn/no-asterisk-prefix-in-documentation-comments': 'off',
@@ -223,7 +223,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/no-incorrect-query-selector': 'warn',
             'unicorn/no-incorrect-template-string-interpolation': 'error',
             'unicorn/no-ineffective-csp-directives': 'error',
-            // Deprecated since v57.0.0
+            // Deprecated since v57.0.0. Use unicorn/no-instanceof-builtins.
             'unicorn/no-instanceof-array': 'off',
             'unicorn/no-instanceof-builtins': ['warn', {
                 // Error.isError() requires ECMAScript 2026.
@@ -254,7 +254,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/no-invalid-well-known-symbol-methods': 'warn',
             // Applies only to Markdown files.
             'unicorn/no-javascript-url': 'off',
-            // Benefit of this rule is questionable and it's being overridden all the time.
+            // The benefit of this rule is questionable, and it is overridden all the time.
             'unicorn/no-keyword-prefix': ['off', {
                 disallowedPrefixes: ['new', 'class'],
                 checkProperties: true,
@@ -297,7 +297,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 ignore: [],
             }],
             'unicorn/no-nonstandard-builtin-properties': 'error',
-            // TODO: Consider enabling this rule to promote using Just/Nothing
+            // TODO: Consider enabling this rule to promote Just/Nothing.
             'unicorn/no-null': 'off',
             'unicorn/no-object-as-default-parameter': 'error',
             'unicorn/no-object-methods-with-collections': 'error',
@@ -416,7 +416,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             }],
             'unicorn/numeric-separators-style': ['warn', {
                 hexadecimal: {
-                    // Keep RGB colors as is
+                    // Keep RGB colors as is.
                     minimumDigits: 6,
                     groupLength: 2,
                 },
@@ -449,13 +449,13 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/prefer-array-find': ['warn', {
                 checkFromLast: true,
             }],
-            // Array.prototype.flat() is not supported in the ES6 library for TypeScript
-            // See: 'array-func/prefer-flat'
+            // Array.prototype.flat() is not supported in the ES6 library for TypeScript.
+            // See array-func/prefer-flat.
             'unicorn/prefer-array-flat': 'off',
-            // Array.prototype.flatMap() is not supported in the ES6 library for TypeScript
-            // See: 'array-func/prefer-flat-map'
+            // Array.prototype.flatMap() is not supported in the ES6 library for TypeScript.
+            // See array-func/prefer-flat-map.
             'unicorn/prefer-array-flat-map': 'off',
-            // Requires ECMAScript 2024
+            // Requires ECMAScript 2024.
             'unicorn/prefer-array-from-async': 'off',
             'unicorn/prefer-array-from-map': 'warn',
             'unicorn/prefer-array-from-range': 'warn',
@@ -500,7 +500,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 checkShortBodies: true,
             }],
             'unicorn/prefer-else-if': 'warn',
-            // Requires ECMAScript 2026
+            // Requires ECMAScript 2026.
             'unicorn/prefer-error-is-error': 'off',
             'unicorn/prefer-escaped-irregular-whitespace': 'warn',
             'unicorn/prefer-event-target': 'error',
@@ -511,12 +511,12 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 checkUsedVariables: true,
             }],
             'unicorn/prefer-flat-math-min-max': 'warn',
-            // Requires ECMAScript 2026
+            // Requires ECMAScript 2026.
             'unicorn/prefer-get-or-insert-computed': 'off',
             // Conflicts with unicorn/prefer-number-properties.
             'unicorn/prefer-global-number-constants': 'off',
             'unicorn/prefer-global-this': 'warn',
-            // Requires ECMAScript 2024
+            // Requires ECMAScript 2024.
             'unicorn/prefer-group-by': 'off',
             'unicorn/prefer-has-check': 'warn',
             'unicorn/prefer-hoisting-branch-code': 'warn',
@@ -530,16 +530,16 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 minimumComparisons: 2,
             }],
             'unicorn/prefer-iterable-in-constructor': 'warn',
-            // Requires ECMAScript 2026
+            // Requires ECMAScript 2026.
             'unicorn/prefer-iterator-concat': 'off',
-            // Requires ECMAScript 2025
+            // Requires ECMAScript 2025.
             'unicorn/prefer-iterator-helpers': 'off',
-            // Requires ECMAScript 2025
+            // Requires ECMAScript 2025.
             'unicorn/prefer-iterator-to-array': 'off',
             'unicorn/prefer-iterator-to-array-at-end': 'error',
             // Requires a polyfill for Iterator.zip().
             'unicorn/prefer-iterator-zip': 'off',
-            // Requires ECMAScript 2025
+            // Requires ECMAScript 2025.
             'unicorn/prefer-json-import': 'off',
             // Deprecated since v65.0.0. Use unicorn/consistent-json-file-read.
             'unicorn/prefer-json-parse-buffer': 'off',
@@ -573,7 +573,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             }],
             'unicorn/prefer-object-define-properties': 'warn',
             'unicorn/prefer-object-destructuring-defaults': 'error',
-            // TBD: Check if Object.fromEntries() is part of the ES6 spec
+            // TBD: Check if Object.fromEntries() is part of the ES6 spec.
             'unicorn/prefer-object-from-entries': ['off', {
                 functions: [],
             }],
@@ -586,9 +586,9 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/prefer-path2d': 'error',
             'unicorn/prefer-private-class-fields': 'warn',
             'unicorn/prefer-promise-static-methods': 'warn',
-            // Requires ECMAScript 2025
+            // Requires ECMAScript 2025.
             'unicorn/prefer-promise-try': 'off',
-            // Requires ECMAScript 2024
+            // Requires ECMAScript 2024.
             'unicorn/prefer-promise-with-resolvers': 'off',
             'unicorn/prefer-prototype-methods': 'warn',
             'unicorn/prefer-query-selector': ['warn', {
@@ -600,18 +600,18 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 checkSetTimeout: false,
             }],
             'unicorn/prefer-reflect-apply': 'warn',
-            // Requires ECMAScript 2025
+            // Requires ECMAScript 2025.
             'unicorn/prefer-regexp-escape': 'off',
             // Use @typescript-eslint/prefer-regexp-exec.
             'unicorn/prefer-regexp-exec': 'off',
-            // TBD: Conflicts with @typescript-eslint/prefer-regexp-exec
+            // TBD: Conflicts with @typescript-eslint/prefer-regexp-exec.
             'unicorn/prefer-regexp-test': 'off',
             'unicorn/prefer-response-static-json': 'warn',
             'unicorn/prefer-scoped-selector': 'error',
             'unicorn/prefer-set-has': ['warn', {
                 minimumItems: 0,
             }],
-            // Requires ECMAScript 2025
+            // Requires ECMAScript 2025.
             'unicorn/prefer-set-methods': 'off',
             'unicorn/prefer-set-size': 'warn',
             // Conflicts with object-shorthand.
@@ -633,7 +633,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 checkTypeAliases: true,
             }],
             'unicorn/prefer-split-limit': 'warn',
-            // Autofix does not always work correctly
+            // The fix does not always work correctly.
             'unicorn/prefer-spread': 'off',
             'unicorn/prefer-string-match-all': 'warn',
             'unicorn/prefer-string-pad-start-end': 'warn',
@@ -662,9 +662,9 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/prefer-top-level-await': 'off',
             'unicorn/prefer-type-error': 'warn',
             'unicorn/prefer-type-literal-last': 'warn',
-            // Requires ECMAScript 2026
+            // Requires ECMAScript 2026.
             'unicorn/prefer-uint8array-base64': 'off',
-            // Requires ECMAScript 2026
+            // Requires ECMAScript 2026.
             'unicorn/prefer-uint8array-hex': 'off',
             'unicorn/prefer-unary-minus': 'warn',
             'unicorn/prefer-unicode-code-point-escapes': 'warn',
