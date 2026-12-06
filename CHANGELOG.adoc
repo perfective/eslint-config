@@ -16,6 +16,16 @@
 :eslint-testing-library-rules: https://github.com/testing-library/eslint-plugin-testing-library/blob/main/docs/rules
 :eslint-unicorn-rules: https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules
 
+== v0.35.1
+
+* Disabled the `unicorn` rules that are incompatible with the Perfective development style:
+** `link:{eslint-unicorn-rules}/consistent-boolean-name.md[unicorn/consistent-boolean-name]`;
+** `link:{eslint-unicorn-rules}/max-nested-calls.md[unicorn/max-nested-calls]`.
+* Fixed the `README` "Rules configuration functions" example,
+which imported `perfectiveEslintConfig` as a default export.
+* Proofread the rule documentation, the JSDoc, the READMEs, the changelog, and the migration guide.
+
+
 == v0.35.0
 
 * Removed Node.js v20 support.
