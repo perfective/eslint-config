@@ -2,7 +2,7 @@
 :eslint-plugin-array-func: https://github.com/freaktechnik/eslint-plugin-array-func
 
 The `link:{eslint-plugin-array-func}[eslint-plugin-array-func]`
-provides rules for Array functions and methods.
+provides rules for array functions and methods.
 
 
 [cols="~,1"]
@@ -11,7 +11,7 @@ provides rules for Array functions and methods.
 
 | `link:{eslint-plugin-array-func}#from-map[array-func/from-map]` [recommended] [fixable]
 | Off
-2+| Use unicorn/prefer-array-from-map.
+2+| Use `unicorn/prefer-array-from-map` instead.
 
 | `link:{eslint-plugin-array-func}#no-unnecessary-this-arg[array-func/no-unnecessary-this-arg]` [recommended] [partially fixable]
 | Error
