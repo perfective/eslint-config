@@ -130,7 +130,10 @@ It should not affect "namespaced" packages with a `package.json` generated durin
 | `link:{eslint-import-x-rules}/no-restricted-paths.md[import-x/no-restricted-paths]`
 | Off
 
-| `link:{eslint-import-x-rules}/no-self-import.md[import-x/no-self-import]`
+| `link:{eslint-import-x-rules}/no-self-import.md[import-x/no-self-import]` [recommended]
+| Error
+
+| `link:{eslint-import-x-rules}/no-self-package-import.md[import-x/no-self-package-import]`
 | Error
 
 | `link:{eslint-import-x-rules}/no-unresolved.md[import-x/no-unresolved]` [recommended]

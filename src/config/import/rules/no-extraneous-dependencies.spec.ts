@@ -11,6 +11,7 @@ describe(importNoExtraneousDependencies, () => {
                     devDependencies: false,
                     optionalDependencies: false,
                     peerDependencies: false,
+                    transitiveDependencies: {},
                     whitelist: [],
                 });
         });
@@ -26,6 +27,7 @@ describe(importNoExtraneousDependencies, () => {
                 devDependencies: ['./*.js'],
                 optionalDependencies: false,
                 peerDependencies: true,
+                transitiveDependencies: {},
                 whitelist: [],
             });
         });

@@ -23,6 +23,7 @@ export const styleGuideRules: Linter.RulesRecord = {
     //  Should this rule be enabled by default?
     'import-x/no-duplicates': ['warn', {
         'considerQueryString': true,
+        'considerReexports': true,
         'prefer-inline': true,
     }],
     'import-x/no-named-default': 'error',

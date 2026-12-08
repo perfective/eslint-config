@@ -12,6 +12,7 @@ export interface ImportNoExtraneousDependencies {
     bundledDependencies: boolean | Glob[];
     packageDir?: string;
     whitelist: string[];
+    transitiveDependencies: Record<string, string[]>;
 }
 
 /**
@@ -29,6 +30,7 @@ export function importNoExtraneousDependencies(
         devDependencies: false,
         optionalDependencies: false,
         peerDependencies: false,
+        transitiveDependencies: {},
         whitelist: [],
         ...overrides,
     };
