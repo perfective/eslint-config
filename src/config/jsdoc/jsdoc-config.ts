@@ -175,7 +175,9 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 requireSeparateTemplates: false,
             }],
             'jsdoc/require-template-description': 'off',
-            'jsdoc/require-throws': 'error',
+            'jsdoc/require-throws': ['error', {
+                publicOnly: false,
+            }],
             'jsdoc/require-throws-description': 'error',
             'jsdoc/require-throws-type': 'error',
             'jsdoc/require-yields': 'error',
