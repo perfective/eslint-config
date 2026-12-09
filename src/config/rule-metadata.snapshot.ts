@@ -607,6 +607,7 @@ export const ruleMetadata: Record<string, RuleFlag[]> = {
     'import-x/no-rename-default': [],
     'import-x/no-restricted-paths': [],
     'import-x/no-self-import': [],
+    'import-x/no-self-package-import': [],
     'import-x/no-unassigned-import': [],
     'import-x/no-unresolved': [],
     'import-x/no-unused-modules': [],
