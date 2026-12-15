@@ -875,7 +875,7 @@ export const ruleMetadata: Record<string, RuleFlag[]> = {
     'rxjs-x/no-ignored-takewhile-value': [],
     'rxjs-x/no-implicit-any-catch': ['fixable', 'suggestions', 'type-checking'],
     'rxjs-x/no-index': [],
-    'rxjs-x/no-internal': ['fixable', 'suggestions'],
+    'rxjs-x/no-internal': ['suggestions'],
     'rxjs-x/no-misused-observables': ['type-checking'],
     'rxjs-x/no-nested-subscribe': ['type-checking'],
     'rxjs-x/no-redundant-notify': ['type-checking'],

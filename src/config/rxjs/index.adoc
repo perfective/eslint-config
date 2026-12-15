@@ -72,8 +72,8 @@ ESLint rules for https://rxjs.dev[RxJS].
 | `link:{eslint-rxjs-rules}/no-index.md[rxjs-x/no-index]` [recommended]
 | Error
 
-| `link:{eslint-rxjs-rules}/no-internal.md[rxjs-x/no-internal]` [recommended] [fixable]
-| Warning
+| `link:{eslint-rxjs-rules}/no-internal.md[rxjs-x/no-internal]` [recommended]
+| Error
 
 | `link:{eslint-rxjs-rules}/no-misused-observables.md[rxjs-x/no-misused-observables]` [strict]
 | Error
