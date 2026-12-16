@@ -56,7 +56,7 @@ export function rxjsConfig(files: Glob[] = typescriptFiles): Linter.Config {
                 allowExplicitError: false,
             }],
             'rxjs-x/no-index': 'error',
-            'rxjs-x/no-internal': 'warn',
+            'rxjs-x/no-internal': 'error',
             'rxjs-x/no-misused-observables': 'error',
             'rxjs-x/no-nested-subscribe': 'error',
             'rxjs-x/no-redundant-notify': 'error',
