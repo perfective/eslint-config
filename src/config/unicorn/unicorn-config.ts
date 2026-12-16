@@ -69,7 +69,9 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/consistent-optional-chaining': 'error',
             'unicorn/consistent-template-literal-escape': 'warn',
             'unicorn/consistent-tuple-labels': 'error',
-            'unicorn/custom-error-definition': 'warn',
+            'unicorn/custom-error-definition': ['warn', {
+                checkNamePlacement: true,
+            }],
             'unicorn/default-export-style': ['warn', {
                 functions: 'inline',
                 classes: 'inline',
@@ -122,6 +124,9 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/no-accessor-recursion': 'error',
             // See no-bitwise.
             'unicorn/no-accidental-bitwise-operator': 'off',
+            'unicorn/no-adjacent-block-comments': ['warn', {
+                ignore: [],
+            }],
             'unicorn/no-anonymous-default-export': 'error',
             'unicorn/no-array-callback-reference': 'off',
             'unicorn/no-array-concat-in-loop': 'error',
@@ -153,6 +158,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 checkContinue: true,
             }],
             'unicorn/no-canvas-to-image': 'error',
+            'unicorn/no-caught-error-message-rewrite': 'error',
             'unicorn/no-chained-comparison': 'error',
             'unicorn/no-collection-bracket-access': 'error',
             'unicorn/no-computed-property-existence-check': 'error',
@@ -247,11 +253,14 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             // Use no-loss-of-precision.
             'unicorn/no-loss-of-precision': 'off',
             'unicorn/no-magic-array-flat-depth': 'error',
+            'unicorn/no-magic-escape-sequences': 'error',
             // Conflicts with semantic line breaks in comments.
             'unicorn/no-manually-wrapped-comments': 'off',
             'unicorn/no-mismatched-map-key': 'error',
             'unicorn/no-misrefactored-assignment': 'error',
-            'unicorn/no-missing-local-resource': 'warn',
+            'unicorn/no-missing-local-resource': ['warn', {
+                ignore: [],
+            }],
             // Use promise/no-multiple-resolved.
             'unicorn/no-multiple-promise-resolver-calls': 'off',
             'unicorn/no-named-default': 'warn',
@@ -300,6 +309,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 allow: {},
             }],
             'unicorn/no-transition-all': 'error',
+            'unicorn/no-two-element-array-literal-loop': 'error',
             'unicorn/no-typeof-undefined': ['warn', {
                 checkGlobalVariables: true,
             }],
@@ -377,7 +387,9 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/no-useless-re-export': 'error',
             'unicorn/no-useless-recursion': 'error',
             'unicorn/no-useless-set-construction': 'warn',
-            'unicorn/no-useless-spread': 'warn',
+            'unicorn/no-useless-spread': ['warn', {
+                checkConditionalPushSpreads: true,
+            }],
             'unicorn/no-useless-switch-case': 'error',
             // Use @typescript-eslint/no-unnecessary-template-expression.
             'unicorn/no-useless-template-literals': 'off',
@@ -456,7 +468,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             // Conflicts with no-continue.
             'unicorn/prefer-continue': 'off',
             'unicorn/prefer-date-now': 'warn',
-            'unicorn/prefer-default-parameters': ['error', {
+            'unicorn/prefer-default-parameters': ['warn', {
                 checkFallbackExpressions: true,
             }],
             'unicorn/prefer-direct-iteration': 'warn',
@@ -523,6 +535,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/prefer-location-assign': 'warn',
             'unicorn/prefer-logical-operator-over-ternary': 'warn',
             'unicorn/prefer-map-from-entries': 'warn',
+            'unicorn/prefer-map-get': 'error',
             'unicorn/prefer-math-abs': 'error',
             'unicorn/prefer-math-constants': 'error',
             'unicorn/prefer-math-min-max': 'error',
@@ -537,6 +550,9 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/prefer-modern-dom-apis': 'warn',
             'unicorn/prefer-modern-math-apis': 'warn',
             'unicorn/prefer-module': 'off',
+            'unicorn/prefer-named-character-references': ['warn', {
+                checkStrings: true,
+            }],
             'unicorn/prefer-native-coercion-functions': 'warn',
             'unicorn/prefer-negative-index': 'warn',
             'unicorn/prefer-node-protocol': 'warn',
@@ -610,6 +626,7 @@ export function unicornConfig(files: Glob[] = ecmaFiles): Linter.Config {
             'unicorn/prefer-split-limit': 'warn',
             // The fix does not always work correctly.
             'unicorn/prefer-spread': 'off',
+            'unicorn/prefer-string-coercion': 'warn',
             'unicorn/prefer-string-match-all': 'warn',
             'unicorn/prefer-string-pad-start-end': 'warn',
             'unicorn/prefer-string-raw': 'off',
