@@ -85,7 +85,7 @@ as they conflict with `unicorn/name-replacements`.
 | `link:{eslint-unicorn-rules}/consistent-tuple-labels.md[unicorn/consistent-tuple-labels]` [recommended]
 | Error
 
-| `link:{eslint-unicorn-rules}/custom-error-definition.md[unicorn/custom-error-definition]` [fixable]
+| `link:{eslint-unicorn-rules}/custom-error-definition.md[unicorn/custom-error-definition]` [partially fixable]
 | Warning
 
 | `link:{eslint-unicorn-rules}/default-export-style.md[unicorn/default-export-style]` [recommended] [fixable]
@@ -168,6 +168,9 @@ is overridden and errors for: `acc`, `arr`, `attr`/`attrs`, `btn`, `cb`, `conf`,
 | Off
 2+| See `no-bitwise`.
 
+| `link:{eslint-unicorn-rules}/no-adjacent-block-comments.md[unicorn/no-adjacent-block-comments]` [recommended] [fixable]
+| Warning
+
 | `link:{eslint-unicorn-rules}/no-anonymous-default-export.md[unicorn/no-anonymous-default-export]` [recommended]
 | Error
 
@@ -239,6 +242,9 @@ is overridden and errors for: `acc`, `arr`, `attr`/`attrs`, `btn`, `cb`, `conf`,
 | Error
 
 | `link:{eslint-unicorn-rules}/no-canvas-to-image.md[unicorn/no-canvas-to-image]` [recommended]
+| Error
+
+| `link:{eslint-unicorn-rules}/no-caught-error-message-rewrite.md[unicorn/no-caught-error-message-rewrite]`
 | Error
 
 | `link:{eslint-unicorn-rules}/no-chained-comparison.md[unicorn/no-chained-comparison]` [recommended]
@@ -439,6 +445,9 @@ Use `no-loss-of-precision`.
 | `link:{eslint-unicorn-rules}/no-magic-array-flat-depth.md[unicorn/no-magic-array-flat-depth]` [recommended]
 | Error
 
+| `link:{eslint-unicorn-rules}/no-magic-escape-sequences.md[unicorn/no-magic-escape-sequences]` [recommended]
+| Error
+
 | `link:{eslint-unicorn-rules}/no-manually-wrapped-comments.md[unicorn/no-manually-wrapped-comments]` [fixable]
 | Off
 2+| Conflicts with semantic line breaks in comments.
@@ -556,6 +565,9 @@ Applies only to CSS files.
 as they include pure helpers that build exported constants (for example, rule options).
 
 | `link:{eslint-unicorn-rules}/no-transition-all.md[unicorn/no-transition-all]` [recommended]
+| Error
+
+| `link:{eslint-unicorn-rules}/no-two-element-array-literal-loop.md[unicorn/no-two-element-array-literal-loop]`
 | Error
 
 | `link:{eslint-unicorn-rules}/no-typeof-undefined.md[unicorn/no-typeof-undefined]` [recommended] [fixable]
@@ -861,8 +873,8 @@ Applies only to CSS files.
 | `link:{eslint-unicorn-rules}/prefer-date-now.md[unicorn/prefer-date-now]` [recommended] [fixable]
 | Warning
 
-| `link:{eslint-unicorn-rules}/prefer-default-parameters.md[unicorn/prefer-default-parameters]` [recommended]
-| Error
+| `link:{eslint-unicorn-rules}/prefer-default-parameters.md[unicorn/prefer-default-parameters]` [recommended] [partially fixable]
+| Warning
 
 | `link:{eslint-unicorn-rules}/prefer-direct-iteration.md[unicorn/prefer-direct-iteration]` [recommended] [fixable]
 | Warning
@@ -999,6 +1011,9 @@ Applies only to CSS files.
 | `link:{eslint-unicorn-rules}/prefer-map-from-entries.md[unicorn/prefer-map-from-entries]` [recommended] [fixable]
 | Warning
 
+| `link:{eslint-unicorn-rules}/prefer-map-get.md[unicorn/prefer-map-get]` [recommended]
+| Error
+
 | `link:{eslint-unicorn-rules}/prefer-math-abs.md[unicorn/prefer-math-abs]` [recommended]
 | Error
 
@@ -1027,6 +1042,9 @@ Applies only to CSS files.
 
 | `link:{eslint-unicorn-rules}/prefer-module.md[unicorn/prefer-module]` [recommended] [fixable]
 | Off
+
+| `link:{eslint-unicorn-rules}/prefer-named-character-references.md[unicorn/prefer-named-character-references]` [recommended] [fixable]
+| Warning
 
 | `link:{eslint-unicorn-rules}/prefer-native-coercion-functions.md[unicorn/prefer-native-coercion-functions]` [recommended] [fixable]
 | Warning
@@ -1163,6 +1181,9 @@ as `expand` overlaps `unicorn/no-negated-comparison` with `checkLogicalExpressio
 
 | `link:{eslint-unicorn-rules}/prefer-spread.md[unicorn/prefer-spread]` [recommended] [partially fixable]
 | Off
+
+| `link:{eslint-unicorn-rules}/prefer-string-coercion.md[unicorn/prefer-string-coercion]` [recommended] [fixable]
+| Warning
 
 | `link:{eslint-unicorn-rules}/prefer-string-match-all.md[unicorn/prefer-string-match-all]` [recommended] [fixable]
 | Warning
