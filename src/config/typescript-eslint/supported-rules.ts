@@ -334,6 +334,7 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/strict-boolean-expressions': ['error', {
         allowString: false,
         allowNumber: false,
+        allowEnum: false,
         allowNullableEnum: false,
         allowNullableObject: true,
         allowNullableBoolean: false,
