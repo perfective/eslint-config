@@ -898,7 +898,7 @@ function extendRow(state: TableState, line: string): void {
  */
 function completeRow(file: string, state: TableState): void {
     const row = state.row;
-    if (row !== null && row.length === state.columns.length) {
+    if (row?.length === state.columns.length) {
         state.rows.push(documentedRow(file, row, state.notes));
     }
     state.row = null;
