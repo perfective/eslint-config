@@ -552,6 +552,7 @@ export const ruleMetadata: Record<string, RuleFlag[]> = {
     'cypress/no-unnecessary-assertions': ['fixable'],
     'cypress/no-unnecessary-waiting': [],
     'cypress/no-xpath': ['deprecated'],
+    'cypress/prefer-cypress-actions': ['suggestions'],
     'cypress/require-data-selectors': [],
     'cypress/unsafe-to-chain-command': [],
 

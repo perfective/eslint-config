@@ -46,6 +46,9 @@ some of the https://docs.cypress.io/guides/references/best-practices.html[best p
 2+| The rule has no replacement, as `cy.xpath()` is no longer supported.
 Use `cy.get()` with data selectors (`cypress/require-data-selectors`) instead.
 
+| `link:{eslint-plugin-cypress-rules}/prefer-cypress-actions.md[cypress/prefer-cypress-actions]`
+| Error
+
 | `link:{eslint-plugin-cypress-rules}/require-data-selectors.md[cypress/require-data-selectors]`
 | Error
 

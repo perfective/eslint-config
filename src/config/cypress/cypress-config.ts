@@ -32,6 +32,7 @@ export function cypressConfig(files: Glob[] = [cypressFiles]): Linter.Config {
             // Deprecated since v6.2.0. No replacement.
             // Use cy.get() with data selectors (cypress/require-data-selectors) instead.
             'cypress/no-xpath': 'off',
+            'cypress/prefer-cypress-actions': 'error',
             'cypress/require-data-selectors': 'error',
             'cypress/unsafe-to-chain-command': 'error',
             ...perfectiveRules(),
