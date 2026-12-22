@@ -111,7 +111,12 @@ export function jestConfig(files: Glob[] = jestFiles): Linter.Config {
             'jest/valid-describe-callback': 'error',
             'jest/valid-expect-in-promise': 'error',
             'jest/valid-expect': 'error',
-            'jest/valid-mock-module-path': 'error',
+            // `rootDir` is not set: its default is the ESLint working directory,
+            // and a shareable config cannot give a static value for it.
+            'jest/valid-mock-module-path': ['error', {
+                moduleFileExtensions: ['.js', '.ts', '.tsx', '.jsx', '.json'],
+                moduleNameMapper: {},
+            }],
             'jest/valid-title': ['warn', {
                 ignoreTypeOfDescribeName: true,
                 ignoreTypeOfTestName: false,
