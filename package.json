@@ -104,6 +104,9 @@
         "typescript": "~6.0.3",
         "typescript-eslint": "8.76.0"
     },
+    "overrides": {
+        "minimatch": "11.0.21"
+    },
     "dependencies": {
         "globals": "^17.15.0"
     }
