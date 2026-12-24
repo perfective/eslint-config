@@ -418,6 +418,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
                 functionOrClassTypeParameterSpacing: ' ',
                 genericAndTupleElementSpacing: ' ',
                 genericDot: false,
+                ignoreMultilineTuples: false,
                 // As @stylistic/key-spacing and @stylistic/type-annotation-spacing.
                 keyValuePostColonSpacing: ' ',
                 keyValuePostKeySpacing: '',
