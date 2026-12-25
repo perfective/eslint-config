@@ -231,6 +231,9 @@ as type inferences should be minimized and types must be declared explicitly.
 | `link:{ts-eslint-rules}/no-unsafe-member-access/[@typescript-eslint/no-unsafe-member-access]` [recommended]
 | Error
 
+| `link:{ts-eslint-rules}/no-unsafe-operand/[@typescript-eslint/no-unsafe-operand]`
+| Error
+
 | `link:{ts-eslint-rules}/no-unsafe-return/[@typescript-eslint/no-unsafe-return]` [recommended]
 | Error
 
@@ -240,6 +243,9 @@ as type inferences should be minimized and types must be declared explicitly.
 and in general, type assertions are only needed when they _are_ unsafe.
 
 | `link:{ts-eslint-rules}/no-unsafe-unary-minus/[@typescript-eslint/no-unsafe-unary-minus]`
+| Error
+
+| `link:{ts-eslint-rules}/no-unused-destructure-type-properties/[@typescript-eslint/no-unused-destructure-type-properties]` [strict]
 | Error
 
 | `link:{ts-eslint-rules}/no-useless-default-assignment/[@typescript-eslint/no-useless-default-assignment]` [strict]
