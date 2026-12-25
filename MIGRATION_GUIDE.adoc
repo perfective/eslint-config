@@ -74,7 +74,8 @@ export const importNoExtraneousDependenciesOptions: ImportNoExtraneousDependenci
 The example turns off the newly enabled rules,
 and the existing rules that report more problems:
 the rule that changed from a warning to an error,
-and the rules with stricter options.
+the rules with stricter options,
+and the rules that report more after the plugin updates.
 +
 Merge these entries into the `rules` of your existing config objects:
 a key that is already in the object fails `no-dupe-keys`.
@@ -90,12 +91,20 @@ const eslintConfig = perfectiveEslintConfig([
     {
         rules: {
             // Existing rules that report more problems
+            'no-proto': 'off',
+            '@typescript-eslint/no-redundant-type-constituents': 'off',
+            'import-x/export': 'off',
+            'import-x/namespace': 'off',
             'import-x/no-cycle': 'off',
             'import-x/no-duplicates': 'off',
             'import-x/no-unresolved': 'off',
+            'jsdoc/imports-as-dependencies': 'off',
             'rxjs-x/no-internal': 'off',
             'unicorn/custom-error-definition': 'off',
+            'unicorn/no-unnecessary-default-arguments': 'off',
             'unicorn/no-useless-spread': 'off',
+            'unicorn/prefer-class-fields': 'off',
+            'unicorn/prefer-default-parameters': 'off',
             // New rules
             // typescript-eslint
             '@typescript-eslint/no-unsafe-operand': 'off',

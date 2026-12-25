@@ -23,13 +23,16 @@ to the `ImportNoExtraneousDependencies` interface in `@perfective/eslint-config/
 `importNoExtraneousDependencies()` sets it to `{}`.
 * Updated `globals` to `17.15.1`.
 +
-* Updated `eslint` to `10.17.0`.
+* Updated `eslint` to `10.17.0`:
+** The `no-proto` rule reports `__proto__` in destructuring patterns in this version.
 +
 * Updated `typescript-eslint` to `8.77.0`:
 ** Enabled the `link:{ts-eslint-rules}/no-unsafe-operand/[@typescript-eslint/no-unsafe-operand]` rule as an error.
 ** Enabled the `link:{ts-eslint-rules}/no-unused-destructure-type-properties/[@typescript-eslint/no-unused-destructure-type-properties]`
 rule as an error.
 ** Set the new `allowEnum` option of the `@typescript-eslint/strict-boolean-expressions` rule to `false` (the default).
+** The `@typescript-eslint/no-redundant-type-constituents` rule reports tuples made redundant by array types
+in this version.
 +
 * Updated `@stylistic/eslint-plugin` to `6.1.1`.
 +
@@ -48,6 +51,10 @@ as an error (with no `allowInFiles` and with `ignoreTypeImports: false`).
 ** Set the `includeTypes` option of the `import-x/no-unresolved` rule to `true`
 (it checks type-only imports and exports).
 ** Set the `transitiveDependencies` option of the `import-x/no-extraneous-dependencies` rule to `{}`.
+** The `import-x/export` rule checks the members of the declarations of one namespace together,
+and reports a name that `export * as X from` exports and that is also exported another way, in this version.
+** The `import-x/namespace` rule checks heritage clauses against JSDoc `@typedef` and `@callback` names,
+and checks nested destructuring patterns with defaults, in this version.
 +
 * Updated `eslint-plugin-jest` to `29.18.3`:
 ** Set the `moduleFileExtensions` and `moduleNameMapper` options
@@ -58,6 +65,7 @@ of the `jest/valid-mock-module-path` rule explicitly (the defaults).
 * Updated `eslint-plugin-jsdoc` to `65.9.1`:
 ** Set the `publicOnly` option of the `jsdoc/require-throws` rule to `false` explicitly.
 ** Set the `ignoreMultilineTuples` option of the `jsdoc/type-formatting` rule to `false` explicitly.
+** The `jsdoc/imports-as-dependencies` rule checks the packages of `@import` tags in this version.
 +
 * Updated `eslint-plugin-rxjs-x` to `1.0.8`:
 ** Changed the `link:{eslint-rxjs-x-rules}/no-internal.md[rxjs-x/no-internal]` rule severity to an error,
@@ -82,6 +90,11 @@ rule as a warning.
 ** Set the `ignore` option of the `unicorn/no-missing-local-resource` rule to `[]` explicitly.
 ** Changed the `link:{eslint-unicorn-rules}/prefer-default-parameters.md[unicorn/prefer-default-parameters]`
 rule severity to a warning, as a fixer is now available.
+The rule supports more fallbacks in this version,
+including `undefined` checks, ternaries, imports, `this`, and properties.
+** The `unicorn/no-unnecessary-default-arguments` rule checks JSX props in this version.
+** The `unicorn/prefer-class-fields` rule reports consecutive literal defaults at the start of the constructor
+in this version.
 
 
 == v0.35.1
