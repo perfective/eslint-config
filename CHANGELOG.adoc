@@ -33,6 +33,8 @@ rule as an error.
 ** Set the new `allowEnum` option of the `@typescript-eslint/strict-boolean-expressions` rule to `false` (the default).
 ** The `@typescript-eslint/no-redundant-type-constituents` rule reports tuples made redundant by array types
 in this version.
+** The `@typescript-eslint/no-unnecessary-type-assertion` rule compares the signatures of function types,
+and reports more assertions (for example, `& {}` on a function type), in this version.
 +
 * Updated `@stylistic/eslint-plugin` to `6.1.1`.
 +

@@ -93,6 +93,7 @@ const eslintConfig = perfectiveEslintConfig([
             // Existing rules that report more problems
             'no-proto': 'off',
             '@typescript-eslint/no-redundant-type-constituents': 'off',
+            '@typescript-eslint/no-unnecessary-type-assertion': 'off',
             'import-x/export': 'off',
             'import-x/namespace': 'off',
             'import-x/no-cycle': 'off',
