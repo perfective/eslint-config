@@ -108,6 +108,6 @@
         "minimatch": "11.0.21"
     },
     "dependencies": {
-        "globals": "^17.15.0"
+        "globals": "^17.15.1"
     }
 }
