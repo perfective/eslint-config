@@ -16,6 +16,74 @@
 :eslint-testing-library-rules: https://github.com/testing-library/eslint-plugin-testing-library/blob/main/docs/rules
 :eslint-unicorn-rules: https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules
 
+== v0.36.0
+
+* Added the required `transitiveDependencies: Record<string, string[]>` property
+to the `ImportNoExtraneousDependencies` interface in `@perfective/eslint-config/import`.
+`importNoExtraneousDependencies()` sets it to `{}`.
+* Updated `globals` to `17.15.1`.
++
+* Updated `eslint` to `10.17.0`.
++
+* Updated `typescript-eslint` to `8.77.0`:
+** Enabled the `link:{ts-eslint-rules}/no-unsafe-operand/[@typescript-eslint/no-unsafe-operand]` rule as an error.
+** Enabled the `link:{ts-eslint-rules}/no-unused-destructure-type-properties/[@typescript-eslint/no-unused-destructure-type-properties]`
+rule as an error.
+** Set the new `allowEnum` option of the `@typescript-eslint/strict-boolean-expressions` rule to `false` (the default).
++
+* Updated `@stylistic/eslint-plugin` to `6.1.1`.
++
+* Updated `eslint-import-resolver-typescript` to `4.4.6`.
++
+* Updated `eslint-plugin-cypress` to `7.3.0`:
+** Enabled the `link:{eslint-cypress-rules}/prefer-cypress-actions.md[cypress/prefer-cypress-actions]` rule as an error.
++
+* Updated `eslint-plugin-import-x` to `4.20.4`:
+** Enabled the `link:{eslint-import-x-rules}/no-self-package-import.md[import-x/no-self-package-import]` rule
+as an error (with no `allowInFiles` and with `ignoreTypeImports: false`).
+** Set the `includeTypes` option of the `import-x/no-cycle` rule to `true`
+(it reports cycles through type-only imports and re-exports).
+** Set the `considerReexports` option of the `import-x/no-duplicates` rule to `true`
+(it reports and merges repeated named re-exports).
+** Set the `includeTypes` option of the `import-x/no-unresolved` rule to `true`
+(it checks type-only imports and exports).
+** Set the `transitiveDependencies` option of the `import-x/no-extraneous-dependencies` rule to `{}`.
++
+* Updated `eslint-plugin-jest` to `29.18.3`:
+** Set the `moduleFileExtensions` and `moduleNameMapper` options
+of the `jest/valid-mock-module-path` rule explicitly (the defaults).
++
+* Updated `eslint-plugin-jest-dom` to `5.12.5`.
++
+* Updated `eslint-plugin-jsdoc` to `65.9.1`:
+** Set the `publicOnly` option of the `jsdoc/require-throws` rule to `false` explicitly.
+** Set the `ignoreMultilineTuples` option of the `jsdoc/type-formatting` rule to `false` explicitly.
++
+* Updated `eslint-plugin-rxjs-x` to `1.0.8`:
+** Changed the `link:{eslint-rxjs-x-rules}/no-internal.md[rxjs-x/no-internal]` rule severity to an error,
+as v1.0.8 replaced its autofix with a suggestion.
++
+* Upgraded `eslint-plugin-unicorn` to `81.0.2`:
+** Enabled the `link:{eslint-unicorn-rules}/no-adjacent-block-comments.md[unicorn/no-adjacent-block-comments]`
+rule as a warning.
+** Enabled the `link:{eslint-unicorn-rules}/no-caught-error-message-rewrite.md[unicorn/no-caught-error-message-rewrite]`
+rule as an error.
+** Enabled the `link:{eslint-unicorn-rules}/no-magic-escape-sequences.md[unicorn/no-magic-escape-sequences]`
+rule as an error.
+** Enabled the `link:{eslint-unicorn-rules}/no-two-element-array-literal-loop.md[unicorn/no-two-element-array-literal-loop]`
+rule as an error.
+** Enabled the `link:{eslint-unicorn-rules}/prefer-map-get.md[unicorn/prefer-map-get]` rule as an error.
+** Enabled the `link:{eslint-unicorn-rules}/prefer-named-character-references.md[unicorn/prefer-named-character-references]`
+rule as a warning (with `checkStrings: true`).
+** Enabled the `link:{eslint-unicorn-rules}/prefer-string-coercion.md[unicorn/prefer-string-coercion]`
+rule as a warning.
+** Enabled the `checkNamePlacement` option of the `unicorn/custom-error-definition` rule.
+** Enabled the `checkConditionalPushSpreads` option of the `unicorn/no-useless-spread` rule.
+** Set the `ignore` option of the `unicorn/no-missing-local-resource` rule to `[]` explicitly.
+** Changed the `link:{eslint-unicorn-rules}/prefer-default-parameters.md[unicorn/prefer-default-parameters]`
+rule severity to a warning, as a fixer is now available.
+
+
 == v0.35.1
 
 * Disabled the `unicorn` rules that are incompatible with the Perfective development style:
