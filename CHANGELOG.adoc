@@ -36,7 +36,9 @@ in this version.
 ** The `@typescript-eslint/no-unnecessary-type-assertion` rule compares the signatures of function types,
 and reports more assertions (for example, `& {}` on a function type), in this version.
 +
-* Updated `@stylistic/eslint-plugin` to `6.1.1`.
+* Updated `@stylistic/eslint-plugin` to `6.1.1`:
+** The `ignoreUrls` option of the `@stylistic/max-len` rule skips a line only when `://` follows a URL scheme,
+so the rule reports long lines with a bare `://` (for example, `item.includes('://')`) in this version.
 +
 * Updated `eslint-import-resolver-typescript` to `4.4.6`.
 +
@@ -57,6 +59,7 @@ as an error (with no `allowInFiles` and with `ignoreTypeImports: false`).
 and reports a name that `export * as X from` exports and that is also exported another way, in this version.
 ** The `import-x/namespace` rule checks heritage clauses against JSDoc `@typedef` and `@callback` names,
 and checks nested destructuring patterns with defaults, in this version.
+** The `import-x/no-default-export` rule reports `export * as default from` in this version.
 +
 * Updated `eslint-plugin-jest` to `29.18.3`:
 ** Set the `moduleFileExtensions` and `moduleNameMapper` options
@@ -68,6 +71,8 @@ of the `jest/valid-mock-module-path` rule explicitly (the defaults).
 ** Set the `publicOnly` option of the `jsdoc/require-throws` rule to `false` explicitly.
 ** Set the `ignoreMultilineTuples` option of the `jsdoc/type-formatting` rule to `false` explicitly.
 ** The `jsdoc/imports-as-dependencies` rule checks the packages of `@import` tags in this version.
+** In JavaScript files, the `jsdoc/no-undefined-types` rule checks the default types of `@template` tags
+in this version.
 +
 * Updated `eslint-plugin-rxjs-x` to `1.0.8`:
 ** Changed the `link:{eslint-rxjs-x-rules}/no-internal.md[rxjs-x/no-internal]` rule severity to an error,
@@ -94,9 +99,16 @@ rule as a warning.
 rule severity to a warning, as a fixer is now available.
 The rule supports more fallbacks in this version,
 including `undefined` checks, ternaries, imports, `this`, and properties.
+** The `unicorn/no-unnecessary-array-flat-map` rule recognizes array types that interfaces declare
+(for example, an interface that extends `ReadonlyArray`) in this version.
 ** The `unicorn/no-unnecessary-default-arguments` rule checks JSX props in this version.
+** The `unicorn/no-unsafe-string-replacement` rule recognizes more replacement callbacks and receivers
+(from local code, TypeScript types, and JSDoc) in this version.
 ** The `unicorn/prefer-class-fields` rule reports consecutive literal defaults at the start of the constructor
 in this version.
+** The `unicorn/prefer-minimal-ternary` rule reports calls whose rest parameter is a plain array in this version.
+** The `unicorn/prefer-modern-dom-apis` rule reports `insertBefore()` with a `null` or `firstChild` reference,
+and suggests `append()` or `prepend()`, in this version.
 
 
 == v0.35.1

@@ -92,20 +92,27 @@ const eslintConfig = perfectiveEslintConfig([
         rules: {
             // Existing rules that report more problems
             'no-proto': 'off',
+            '@stylistic/max-len': 'off',
             '@typescript-eslint/no-redundant-type-constituents': 'off',
             '@typescript-eslint/no-unnecessary-type-assertion': 'off',
             'import-x/export': 'off',
             'import-x/namespace': 'off',
             'import-x/no-cycle': 'off',
+            'import-x/no-default-export': 'off',
             'import-x/no-duplicates': 'off',
             'import-x/no-unresolved': 'off',
             'jsdoc/imports-as-dependencies': 'off',
+            'jsdoc/no-undefined-types': 'off',
             'rxjs-x/no-internal': 'off',
             'unicorn/custom-error-definition': 'off',
+            'unicorn/no-unnecessary-array-flat-map': 'off',
             'unicorn/no-unnecessary-default-arguments': 'off',
+            'unicorn/no-unsafe-string-replacement': 'off',
             'unicorn/no-useless-spread': 'off',
             'unicorn/prefer-class-fields': 'off',
             'unicorn/prefer-default-parameters': 'off',
+            'unicorn/prefer-minimal-ternary': 'off',
+            'unicorn/prefer-modern-dom-apis': 'off',
             // New rules
             // typescript-eslint
             '@typescript-eslint/no-unsafe-operand': 'off',
