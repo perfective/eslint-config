@@ -65,7 +65,9 @@ as an error (with no `allowInFiles` and with `ignoreTypeImports: false`).
 ** The `import-x/export` rule checks the members of the declarations of one namespace together,
 and reports a name that `export * as X from` exports and that is also exported another way, in this version.
 ** The `import-x/namespace` rule checks heritage clauses against JSDoc `@typedef` and `@callback` names,
-and checks nested destructuring patterns with defaults, in this version.
+checks nested destructuring patterns with defaults,
+and reports a computed key in the destructuring of a namespace (for example, `const { [key]: value } = names`)
+as a computed reference, in this version.
 ** The `import-x/no-default-export` rule reports `export * as default from` in this version.
 ** The `import-x/no-import-module-exports` rule looks up `module` and `exports` in the scope where they are used,
 so a parameter named `module` elsewhere in the file no longer hides a top-level `module.exports`, in this version.
