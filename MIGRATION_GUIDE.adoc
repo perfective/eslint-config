@@ -9,6 +9,152 @@ Migration between minor versions follows the same steps:
 ** fix errors or check auto-fixes of warnings;
 ** check for the regressions.
 
+== From v0.35.0 to v0.36.0
+
+* *Update the peer dependencies*
++
+** Update `@perfective/eslint-config`.
+npm installs its required peer dependencies,
+including `eslint-plugin-unicorn` v81 (a new major version).
+** Install the optional plugins that you use in the same command,
+with the versions in the `peerDependencies`
+(for example, `eslint-plugin-jest@^29.18.3` and `eslint-plugin-cypress@^7.3.0`).
+** If your `package.json` lists a required peer dependency
+(for example, `eslint`, `typescript-eslint`, or `eslint-plugin-unicorn`),
+update it in the same command too.
+Otherwise, npm fails with `ERESOLVE`.
++
+[source,bash]
+----
+npm install --save-dev \
+    @perfective/eslint-config@^0.36.0 \
+    eslint-plugin-jest@^29.18.3 \
+    # ...and the other optional plugins that you use
+----
++
+* *Add `transitiveDependencies` to the `ImportNoExtraneousDependencies` objects*
++
+The `ImportNoExtraneousDependencies` interface (`@perfective/eslint-config/import`)
+has a new required `transitiveDependencies: Record<string, string[]>` property.
+`importNoExtraneousDependencies()` sets it to `{}`.
+An object that you type with the interface fails to compile (`TS2741`)
+until it has `transitiveDependencies`.
++
+.Before
+[source,typescript]
+----
+import { ImportNoExtraneousDependencies } from '@perfective/eslint-config/import';
+
+export const importNoExtraneousDependenciesOptions: ImportNoExtraneousDependencies = {
+    bundledDependencies: true,
+    devDependencies: true,
+    optionalDependencies: false,
+    peerDependencies: false,
+    whitelist: [],
+};
+----
++
+.After
+[source,typescript]
+----
+import { ImportNoExtraneousDependencies } from '@perfective/eslint-config/import';
+
+export const importNoExtraneousDependenciesOptions: ImportNoExtraneousDependencies = {
+    bundledDependencies: true,
+    devDependencies: true,
+    optionalDependencies: false,
+    peerDependencies: false,
+    transitiveDependencies: {},
+    whitelist: [],
+};
+----
++
+* *Remove the `import-x/no-unused-modules` workaround*
++
+`eslint-plugin-import-x` v4.19.0 no longer prints a warning about the `FileEnumerator` API on ESLint v10.
+If you followed the "From v0.34.0 to v0.35.0" guide to hide that warning, remove the workaround:
+** remove the `'import-x/no-unused-modules': 'off'` entry that you added only to hide the warning;
+** remove the `suppressMissingFileEnumeratorAPIWarning` option: it is deprecated and has no effect.
++
+The config enables neither `missingExports` nor `unusedExports`,
+so the rule still reports nothing by default.
++
+* *Disable and gradually enable new and stricter rules*
++
+The example turns off the newly enabled rules,
+and the existing rules that report more problems:
+the rule that changed from a warning to an error,
+the rules with stricter options,
+and the rules that report more after the plugin updates.
++
+Merge these entries into the `rules` of your existing config objects:
+a key that is already in the object fails `no-dupe-keys`.
+ESLint accepts `'off'` for a rule of a plugin that no config registers,
+so you can keep the entries of the optional plugins that you do not use.
++
+[source,typescript]
+----
+import { perfectiveEslintConfig } from '@perfective/eslint-config';
+
+const eslintConfig = perfectiveEslintConfig([
+    // ...Optional plugins configs...
+    {
+        rules: {
+            // Existing rules that report more problems
+            'func-name-matching': 'off',
+            'no-proto': 'off',
+            '@stylistic/indent': 'off',
+            '@stylistic/max-len': 'off',
+            '@typescript-eslint/no-redundant-type-constituents': 'off',
+            '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+            '@typescript-eslint/prefer-optional-chain': 'off',
+            'import-x/export': 'off',
+            'import-x/namespace': 'off',
+            'import-x/no-cycle': 'off',
+            'import-x/no-default-export': 'off',
+            'import-x/no-duplicates': 'off',
+            'import-x/no-import-module-exports': 'off',
+            'import-x/no-unresolved': 'off',
+            'jsdoc/check-param-names': 'off',
+            'jsdoc/imports-as-dependencies': 'off',
+            'jsdoc/no-undefined-types': 'off',
+            'jsdoc/require-description-complete-sentence': 'off',
+            'jsdoc/require-rejects': 'off',
+            'rxjs-x/no-internal': 'off',
+            'unicorn/custom-error-definition': 'off',
+            'unicorn/no-invalid-argument-count': 'off',
+            'unicorn/no-unnecessary-array-flat-map': 'off',
+            'unicorn/no-unnecessary-default-arguments': 'off',
+            'unicorn/no-unsafe-string-replacement': 'off',
+            'unicorn/no-useless-spread': 'off',
+            'unicorn/prefer-class-fields': 'off',
+            'unicorn/prefer-default-parameters': 'off',
+            'unicorn/prefer-import-meta-properties': 'off',
+            'unicorn/prefer-minimal-ternary': 'off',
+            'unicorn/prefer-modern-dom-apis': 'off',
+            // New rules
+            // typescript-eslint
+            '@typescript-eslint/no-unsafe-operand': 'off',
+            '@typescript-eslint/no-unused-destructure-type-properties': 'off',
+            // eslint-plugin-cypress
+            'cypress/prefer-cypress-actions': 'off',
+            // eslint-plugin-import-x
+            'import-x/no-self-package-import': 'off',
+            // eslint-plugin-unicorn
+            'unicorn/no-adjacent-block-comments': 'off',
+            'unicorn/no-caught-error-message-rewrite': 'off',
+            'unicorn/no-magic-escape-sequences': 'off',
+            'unicorn/no-two-element-array-literal-loop': 'off',
+            'unicorn/prefer-map-get': 'off',
+            'unicorn/prefer-named-character-references': 'off',
+            'unicorn/prefer-string-coercion': 'off',
+        },
+    },
+]);
+
+export default eslintConfig;
+----
+
 == From v0.34.0 to v0.35.0
 
 * *Update Node.js and the peer dependencies*
