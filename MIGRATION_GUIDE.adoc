@@ -69,6 +69,16 @@ export const importNoExtraneousDependenciesOptions: ImportNoExtraneousDependenci
 };
 ----
 +
+* *Remove the `import-x/no-unused-modules` workaround*
++
+`eslint-plugin-import-x` v4.19.0 no longer prints a warning about the `FileEnumerator` API on ESLint v10.
+If you followed the "From v0.34.0 to v0.35.0" guide to hide that warning, remove the workaround:
+** remove the `'import-x/no-unused-modules': 'off'` entry that you added only to hide the warning;
+** remove the `suppressMissingFileEnumeratorAPIWarning` option: it is deprecated and has no effect.
++
+The config enables neither `missingExports` nor `unusedExports`,
+so the rule still reports nothing by default.
++
 * *Disable and gradually enable new and stricter rules*
 +
 The example turns off the newly enabled rules,
@@ -91,26 +101,35 @@ const eslintConfig = perfectiveEslintConfig([
     {
         rules: {
             // Existing rules that report more problems
+            'func-name-matching': 'off',
             'no-proto': 'off',
+            '@stylistic/indent': 'off',
             '@stylistic/max-len': 'off',
             '@typescript-eslint/no-redundant-type-constituents': 'off',
             '@typescript-eslint/no-unnecessary-type-assertion': 'off',
+            '@typescript-eslint/prefer-optional-chain': 'off',
             'import-x/export': 'off',
             'import-x/namespace': 'off',
             'import-x/no-cycle': 'off',
             'import-x/no-default-export': 'off',
             'import-x/no-duplicates': 'off',
+            'import-x/no-import-module-exports': 'off',
             'import-x/no-unresolved': 'off',
+            'jsdoc/check-param-names': 'off',
             'jsdoc/imports-as-dependencies': 'off',
             'jsdoc/no-undefined-types': 'off',
+            'jsdoc/require-description-complete-sentence': 'off',
+            'jsdoc/require-rejects': 'off',
             'rxjs-x/no-internal': 'off',
             'unicorn/custom-error-definition': 'off',
+            'unicorn/no-invalid-argument-count': 'off',
             'unicorn/no-unnecessary-array-flat-map': 'off',
             'unicorn/no-unnecessary-default-arguments': 'off',
             'unicorn/no-unsafe-string-replacement': 'off',
             'unicorn/no-useless-spread': 'off',
             'unicorn/prefer-class-fields': 'off',
             'unicorn/prefer-default-parameters': 'off',
+            'unicorn/prefer-import-meta-properties': 'off',
             'unicorn/prefer-minimal-ternary': 'off',
             'unicorn/prefer-modern-dom-apis': 'off',
             // New rules
