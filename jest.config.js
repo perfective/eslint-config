@@ -8,6 +8,11 @@ import { config } from '@perfective/build/jest';
  */
 const jestConfig = {
     ...config,
+    // Jest resolves the `module-sync` export of `minimatch` v11.0.22 and later to its ES module build,
+    // and fails on a `require()` cycle that Node.js does not report.
+    moduleNameMapper: {
+        '^minimatch$': '<rootDir>/../node_modules/minimatch/dist/commonjs/index.min.js',
+    },
     extensionsToTreatAsEsm: ['.ts'],
     transform: {
         '^.+\\.tsx?$': [

@@ -56,6 +56,16 @@ Align those lists when revising the maintenance workflow.
 The manifest pins ESLint plugins but still uses ranges for several development tools;
 clarify the scope of the root guide's exact-version requirement before changing those ranges.
 
+== Jest mapping of `minimatch`
+
+`jest.config.js` maps `minimatch` to its CommonJS build.
+Since v11.0.22, `minimatch` has a `module-sync` export that points to its ES module build.
+On Node.js 24 and later, Jest 30.5 resolves this export when ESLint calls `require('minimatch')`,
+and reports a `require()` cycle that Node.js does not report.
+The mapping depends on the file layout of `minimatch`.
+Proposed follow-up: remove the mapping when the rule audit passes without it on a later Jest version,
+and then examine if the `minimatch` override in `package.json` is still necessary.
+
 == Agent guidance maintenance
 
 Keep shared instructions in the root `AGENTS.md`, source details in `src/AGENTS.md`,
