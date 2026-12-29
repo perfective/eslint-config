@@ -880,7 +880,7 @@ The subject verb follows the SemVer change of the dependency:
 - `Patch X to vA.B.C` for a patch version.
 - `Update X to vA.B.C` for a minor version.
 - `Upgrade X to vA.B.C` for a major version.
-- `Refresh the lockfile` for lock file maintenance (only `package-lock.json` changes).
+- `Update package-lock.json` for lock file maintenance (only `package-lock.json` changes).
 
 Write the package name as it is, without backticks
 (`Patch eslint-plugin-array-func to v5.1.1`, not ``Patch `eslint-plugin-array-func` to v5.1.1``).
@@ -938,9 +938,10 @@ This rule also stops the vulnerability-fix PRs for those packages.
 The rule lists the packages by name:
 when `@perfective/build` adds or removes a peer or a dependency, update the list in the same commit.
 The ESLint plugins are the peers of this package, so Renovate keeps updating them.
-Each week, Renovate also opens a lock file maintenance PR (`lockFileMaintenance`),
-titled `Refresh the lockfile`, on the `renovate/lock-file-maintenance` branch.
-This PR regenerates `package-lock.json` and is the only path for transitive dependency updates.
+Lock file maintenance (`lockFileMaintenance`) waits for approval in the Dependency Dashboard.
+After approval, Renovate opens a pull request titled `Update package-lock.json`
+on the `renovate/lock-file-maintenance` branch.
+This pull request regenerates `package-lock.json` and is the only path for transitive dependency updates.
 
 ### Agent skills
 
