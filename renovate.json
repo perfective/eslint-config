@@ -12,7 +12,7 @@
     "osvVulnerabilityAlerts": true,
     "lockFileMaintenance": {
         "enabled": true,
-        "commitMessageAction": "Update package-lock.json",
+        "commitMessageAction": "Update package-lock.json dependencies",
         "dependencyDashboardApproval": true
     },
     "vulnerabilityAlerts": {
