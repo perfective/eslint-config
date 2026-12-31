@@ -262,9 +262,8 @@ export const supportedRules: Linter.RulesRecord = {
         prefer: 'parameter-property',
     }],
     '@typescript-eslint/prefer-as-const': 'warn',
-    '@typescript-eslint/prefer-at': ['error', {
-        ignoreSideEffects: false,
-    }],
+    // Requires ECMAScript 2022. See unicorn/prefer-at.
+    '@typescript-eslint/prefer-at': 'off',
     '@typescript-eslint/prefer-enum-initializers': 'error',
     '@typescript-eslint/prefer-find': 'error',
     '@typescript-eslint/prefer-for-of': 'error',

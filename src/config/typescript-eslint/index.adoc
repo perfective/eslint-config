@@ -280,7 +280,8 @@ and in general, type assertions are only needed when they _are_ unsafe.
 | Warning
 
 | `link:{ts-eslint-rules}/prefer-at/[@typescript-eslint/prefer-at]`
-| Error
+| Off
+2+| Requires ECMAScript 2022 (`Array#at()` and `String#at()`).
 
 | `link:{ts-eslint-rules}/prefer-enum-initializers/[@typescript-eslint/prefer-enum-initializers]`
 | Error
