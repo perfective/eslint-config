@@ -237,10 +237,10 @@ as type inferences should be minimized and types must be declared explicitly.
 | `link:{ts-eslint-rules}/no-unsafe-member-access/[@typescript-eslint/no-unsafe-member-access]` [recommended]
 | Error
 
-| `link:{ts-eslint-rules}/no-unsafe-operand/[@typescript-eslint/no-unsafe-operand]`
+| `link:{ts-eslint-rules}/no-unsafe-never/[@typescript-eslint/no-unsafe-never]` [strict]
 | Error
 
-| `link:{ts-eslint-rules}/no-unsafe-never/[@typescript-eslint/no-unsafe-never]` [strict]
+| `link:{ts-eslint-rules}/no-unsafe-operand/[@typescript-eslint/no-unsafe-operand]`
 | Error
 
 | `link:{ts-eslint-rules}/no-unsafe-return/[@typescript-eslint/no-unsafe-return]` [recommended]
@@ -347,7 +347,8 @@ not checking arrow functions causes `require-await` to miss async functions.
 | Error
 
 | `link:{ts-eslint-rules}/require-types-exports/[@typescript-eslint/require-types-exports]`
-| Error
+| Off
+2+| Experimental.
 
 | `link:{ts-eslint-rules}/restrict-comparison-operands/[@typescript-eslint/restrict-comparison-operands]` [strict]
 | Error

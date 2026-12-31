@@ -243,8 +243,8 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/no-unsafe-member-access': ['error', {
         allowOptionalChaining: false,
     }],
-    '@typescript-eslint/no-unsafe-operand': 'error',
     '@typescript-eslint/no-unsafe-never': 'error',
+    '@typescript-eslint/no-unsafe-operand': 'error',
     '@typescript-eslint/no-unsafe-return': 'error',
     // Type assertions are only needed when they are unsafe, because they hint the types that the compiler cannot infer.
     '@typescript-eslint/no-unsafe-type-assertion': 'off',
@@ -320,7 +320,8 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/require-array-sort-compare': ['error', {
         ignoreStringArrays: true,
     }],
-    '@typescript-eslint/require-types-exports': 'error',
+    // TODO: Enable once the rule is not experimental.
+    '@typescript-eslint/require-types-exports': 'off',
     '@typescript-eslint/restrict-comparison-operands': 'error',
     '@typescript-eslint/restrict-plus-operands': ['error', {
         allowAny: false,
