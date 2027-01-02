@@ -224,7 +224,8 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/no-unnecessary-parameter-property-assignment': 'error',
     '@typescript-eslint/no-unnecessary-qualifier': 'warn',
     '@typescript-eslint/no-unnecessary-template-expression': 'error',
-    '@typescript-eslint/no-unnecessary-type-annotations': 'warn',
+    // Types must be declared explicitly. See @typescript-eslint/no-inferrable-types.
+    '@typescript-eslint/no-unnecessary-type-annotations': 'off',
     '@typescript-eslint/no-unnecessary-type-arguments': 'warn',
     '@typescript-eslint/no-unnecessary-type-assertion': ['warn', {
         checkLiteralConstAssertions: true,

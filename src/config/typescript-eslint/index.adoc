@@ -193,7 +193,8 @@ as type inferences should be minimized and types must be declared explicitly.
 | Error
 
 | `link:{ts-eslint-rules}/no-unnecessary-type-annotations/[@typescript-eslint/no-unnecessary-type-annotations]` [strict] [fixable]
-| Warning
+| Off
+2+| Type inferences should be minimized and types must be declared explicitly.
 
 | `link:{ts-eslint-rules}/no-unnecessary-type-arguments/[@typescript-eslint/no-unnecessary-type-arguments]` [strict] [fixable]
 | Warning
