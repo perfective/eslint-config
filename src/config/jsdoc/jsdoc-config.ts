@@ -38,6 +38,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
             // NOTE: The plugin does not implement "never" yet.
             'jsdoc/check-line-alignment': ['off', 'never'],
             'jsdoc/check-param-names': ['error', {
+                allowCommentedOutParams: false,
                 allowExtraTrailingParamDocs: false,
                 // The fixer would rename a @param without updating its description.
                 badParamNames: false,
@@ -176,6 +177,7 @@ export function jsdocConfig(files: Glob[] = ecmaFiles): Linter.Config {
             }],
             'jsdoc/require-template-description': 'off',
             'jsdoc/require-throws': ['error', {
+                checkLocalCalls: true,
                 publicOnly: false,
             }],
             'jsdoc/require-throws-description': 'error',
