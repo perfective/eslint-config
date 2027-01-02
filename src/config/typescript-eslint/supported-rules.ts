@@ -170,6 +170,7 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/no-meaningless-void-operator': ['warn', {
         checkNever: true,
     }],
+    '@typescript-eslint/no-misleading-return-type': 'error',
     '@typescript-eslint/no-misused-new': 'error',
     '@typescript-eslint/no-misused-promises': ['error', {
         checksConditionals: {
@@ -223,6 +224,8 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/no-unnecessary-parameter-property-assignment': 'error',
     '@typescript-eslint/no-unnecessary-qualifier': 'warn',
     '@typescript-eslint/no-unnecessary-template-expression': 'error',
+    // Types must be declared explicitly. See @typescript-eslint/no-inferrable-types.
+    '@typescript-eslint/no-unnecessary-type-annotations': 'off',
     '@typescript-eslint/no-unnecessary-type-arguments': 'warn',
     '@typescript-eslint/no-unnecessary-type-assertion': ['warn', {
         checkLiteralConstAssertions: true,
@@ -241,6 +244,7 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/no-unsafe-member-access': ['error', {
         allowOptionalChaining: false,
     }],
+    '@typescript-eslint/no-unsafe-never': 'error',
     '@typescript-eslint/no-unsafe-operand': 'error',
     '@typescript-eslint/no-unsafe-return': 'error',
     // Type assertions are only needed when they are unsafe, because they hint the types that the compiler cannot infer.
@@ -259,6 +263,8 @@ export const supportedRules: Linter.RulesRecord = {
         prefer: 'parameter-property',
     }],
     '@typescript-eslint/prefer-as-const': 'warn',
+    // Requires ECMAScript 2022. See unicorn/prefer-at.
+    '@typescript-eslint/prefer-at': 'off',
     '@typescript-eslint/prefer-enum-initializers': 'error',
     '@typescript-eslint/prefer-find': 'error',
     '@typescript-eslint/prefer-for-of': 'error',
@@ -288,6 +294,7 @@ export const supportedRules: Linter.RulesRecord = {
         checkNumber: true,
         checkBoolean: true,
         checkBigInt: true,
+        checkIfStatements: true,
         requireNullish: false,
     }],
     '@typescript-eslint/prefer-readonly': 'warn',
@@ -313,6 +320,9 @@ export const supportedRules: Linter.RulesRecord = {
     '@typescript-eslint/require-array-sort-compare': ['error', {
         ignoreStringArrays: true,
     }],
+    // TODO: Enable once the rule is not experimental.
+    '@typescript-eslint/require-types-exports': 'off',
+    '@typescript-eslint/restrict-comparison-operands': 'error',
     '@typescript-eslint/restrict-plus-operands': ['error', {
         allowAny: false,
         allowBoolean: false,
@@ -360,6 +370,7 @@ export const supportedRules: Linter.RulesRecord = {
     // Use the noImplicitAny and strictPropertyInitialization compiler options instead.
     '@typescript-eslint/typedef': 'off',
     '@typescript-eslint/unbound-method': ['error', {
+        checkImplementations: true,
         ignoreStatic: false,
     }],
     // TODO: This rule needs support for ignoring functions with JSDoc.

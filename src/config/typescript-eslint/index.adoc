@@ -134,6 +134,9 @@ as type inferences should be minimized and types must be declared explicitly.
 | `link:{ts-eslint-rules}/no-meaningless-void-operator/[@typescript-eslint/no-meaningless-void-operator]` [strict] [fixable]
 | Warning
 
+| `link:{ts-eslint-rules}/no-misleading-return-type/[@typescript-eslint/no-misleading-return-type]`
+| Error
+
 | `link:{ts-eslint-rules}/no-misused-new/[@typescript-eslint/no-misused-new]` [recommended]
 | Error
 
@@ -189,6 +192,10 @@ as type inferences should be minimized and types must be declared explicitly.
 | `link:{ts-eslint-rules}/no-unnecessary-template-expression/[@typescript-eslint/no-unnecessary-template-expression]` [fixable]
 | Error
 
+| `link:{ts-eslint-rules}/no-unnecessary-type-annotations/[@typescript-eslint/no-unnecessary-type-annotations]` [strict] [fixable]
+| Off
+2+| Type inferences should be minimized and types must be declared explicitly.
+
 | `link:{ts-eslint-rules}/no-unnecessary-type-arguments/[@typescript-eslint/no-unnecessary-type-arguments]` [strict] [fixable]
 | Warning
 
@@ -231,6 +238,9 @@ as type inferences should be minimized and types must be declared explicitly.
 | `link:{ts-eslint-rules}/no-unsafe-member-access/[@typescript-eslint/no-unsafe-member-access]` [recommended]
 | Error
 
+| `link:{ts-eslint-rules}/no-unsafe-never/[@typescript-eslint/no-unsafe-never]` [strict]
+| Error
+
 | `link:{ts-eslint-rules}/no-unsafe-operand/[@typescript-eslint/no-unsafe-operand]`
 | Error
 
@@ -269,6 +279,10 @@ and in general, type assertions are only needed when they _are_ unsafe.
 
 | `link:{ts-eslint-rules}/prefer-as-const/[@typescript-eslint/prefer-as-const]` [recommended] [fixable]
 | Warning
+
+| `link:{ts-eslint-rules}/prefer-at/[@typescript-eslint/prefer-at]`
+| Off
+2+| Requires ECMAScript 2022 (`Array#at()` and `String#at()`).
 
 | `link:{ts-eslint-rules}/prefer-enum-initializers/[@typescript-eslint/prefer-enum-initializers]`
 | Error
@@ -332,6 +346,13 @@ not checking arrow functions causes `require-await` to miss async functions.
 | Error
 
 | `link:{ts-eslint-rules}/require-array-sort-compare/[@typescript-eslint/require-array-sort-compare]`
+| Error
+
+| `link:{ts-eslint-rules}/require-types-exports/[@typescript-eslint/require-types-exports]`
+| Off
+2+| Experimental.
+
+| `link:{ts-eslint-rules}/restrict-comparison-operands/[@typescript-eslint/restrict-comparison-operands]` [strict]
 | Error
 
 | `link:{ts-eslint-rules}/restrict-plus-operands/[@typescript-eslint/restrict-plus-operands]` [recommended]
